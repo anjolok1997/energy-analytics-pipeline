@@ -146,4 +146,10 @@ orchestration/   Dagster reference (not deployed)
 docker-compose.yml, requirements.txt, Makefile
 ```
 
-Data: Our World in Data — Energy, CC BY 4.0.
+## Data
+
+Country-year figures come from [Our World in Data's energy dataset](https://github.com/owid/energy-data), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Our World in Data. That license covers the data; the Apache license below covers this repository's code.
+
+## License
+
+Apache License 2.0. Copyright 2026 Angelina Lok. See [LICENSE](LICENSE).
