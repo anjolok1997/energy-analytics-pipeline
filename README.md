@@ -19,7 +19,7 @@ on your own machine.
 | Ingest of OWID energy CSV → DuckDB or Postgres | **Works and runs in CI.** Retries, skips unchanged files (ETag), records a sha256 per load, and fails loudly if upstream renames columns |
 | dbt staging + marts | **Built in CI on both DuckDB and Postgres**, using a small sample of real OWID rows (`tests/fixtures/`), plus a separate CI job on the full live file |
 | dbt tests | **41 data tests (one is warning-only) + 1 source freshness check, run in CI**: keys, joins, value ranges (shares 0–100, carbon intensity 0–1500 g/kWh), shares adding up to 100, row-count floors, and data-year freshness. A CI step also feeds in deliberately bad data and checks that the build fails and the marts aren't built |
-| Python tests | **18 pytest tests, run in CI**, no network (download, retry, ETag, skip only after a pass, fail-then-re-run, candidate/promote, idempotent reload, schema-drift and load logic) |
+| Python tests | **19 pytest tests, run in CI**, no network (download, retry, ETag, skip only after a pass, fail-then-re-run, candidate/promote, idempotent reload, schema-drift and load logic) |
 | Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Two DAGs (Airflow 3.4): `owid_energy` (download with retries → load into a *candidate* table → dbt quality gate → promote only if it passes) and `dbt_marts` (runs only after a promotion). Run it with `make airflow-ui` (no Docker) or `make airflow-docker`. **Tested in CI:** 8 DAG integrity tests, plus a smoke run of both DAGs with `airflow dags test` on the sample file: load, marts, skip-if-unchanged, the gate blocking bad data, the same bad file failing again on a re-run (not skipped), and a fixed file being promoted |
 | Metabase dashboards | **Local only.** Built by `make dashboard` on your machine via Docker Compose. Nothing is hosted |
 | Hero chart in this README | **Static image** from a local run on the current OWID file |
@@ -174,7 +174,7 @@ downstream of it, so bad data never reaches the marts. 41 tests:
 - **Freshness:** the newest data year is at most 3 years old (singular test), and
   `dbt source freshness` checks the load ran in the last 8 days (warn) / 35 days (error)
 
-Python: 18 pytest tests cover the download, retry, ETag, skip-after-pass, candidate/promote, schema-drift and load logic (plus 8 Airflow DAG tests in `tests/dags/`)
+Python: 19 pytest tests cover the download, retry, ETag, skip-after-pass, candidate/promote, schema-drift and load logic (plus 8 Airflow DAG tests in `tests/dags/`)
 with no network.
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
