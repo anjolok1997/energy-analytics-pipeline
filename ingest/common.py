@@ -171,12 +171,22 @@ def load_table(df: pd.DataFrame, table: str, engine, landed: LandedFile) -> int:
     df["_source_url"] = landed.url
     df["_source_sha256"] = landed.sha256
     df["_source_last_modified"] = landed.last_modified
-    # Drop-then-append instead of to_sql(if_exists="replace"): "replace" reflects
-    # the existing table, and on DuckDB that reflection hits a Postgres-only
-    # catalog and fails on re-runs. An explicit DROP is portable. Both steps run in
-    # one transaction, so a failed load leaves the previous table in place.
+    # If the table already exists with the same columns, empty it and append
+    # (DELETE + INSERT). That keeps the table, so views built on it survive:
+    # Postgres refuses to DROP a table that dbt's staging view depends on.
+    # Otherwise drop and recreate. (Not to_sql(if_exists="replace"): it reflects the
+    # table, which fails on DuckDB re-runs.) Everything runs in one transaction, so a
+    # failed load leaves the previous rows in place.
+    try:
+        with engine.connect() as conn:
+            existing = list(conn.execute(text(f"SELECT * FROM {table} LIMIT 0")).keys())
+    except Exception:  # table doesn't exist yet
+        existing = None
     with engine.begin() as conn:
-        conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
+        if existing == list(df.columns):
+            conn.exec_driver_sql(f"DELETE FROM {table}")
+        else:
+            conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
         df.to_sql(table, conn, if_exists="append", index=False)
     with engine.connect() as conn:
         n = conn.execute(text(f"SELECT count(*) FROM {table}")).scalar()
