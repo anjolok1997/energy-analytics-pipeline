@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+pythonpath = ["ingest"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["dbt/target", "dbt/dbt_packages"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["common", "owid_energy", "load_energy_data", "briefings"]

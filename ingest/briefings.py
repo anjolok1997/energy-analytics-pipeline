@@ -163,7 +163,12 @@ def _template(ctx: dict) -> str:
     else:
         pace = "essentially no shift toward renewables"
     top = ctx["rank"] <= ctx["countries"] * 0.25
-    standing = "near the top of" if top else "in the middle of" if ctx["rank"] <= ctx["countries"] * 0.6 else "near the bottom of"
+    if top:
+        standing = "near the top of"
+    elif ctx["rank"] <= ctx["countries"] * 0.6:
+        standing = "in the middle of"
+    else:
+        standing = "near the bottom of"
     change_str = "roughly flat" if abs(chg) < 0.5 else f"{chg:+.0f} points"
     return (
         f"{ctx['country']} ranks {ctx['rank']} of {ctx['countries']} for growth in renewable "
@@ -190,7 +195,7 @@ def main() -> int:
         rows.append({
             "country": ctx["country"], "snapshot_year": ctx["year"],
             "briefing": text, "model_backend": BACKEND,
-            "generated_at": dt.datetime.now(dt.timezone.utc),
+            "generated_at": dt.datetime.now(dt.UTC),
         })
         md += [f"### {ctx['country']}", text, ""]
         print(f"[brief]   {ctx['country']}")

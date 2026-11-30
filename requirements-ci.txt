@@ -1,0 +1,15 @@
+# Exact versions CI installs, so builds are repeatable. These are the versions the
+# pipeline was last tested with locally (Nov 2026). requirements.txt keeps looser
+# ranges for local installs.
+pandas==3.1.1
+requests==2.34.2
+urllib3==2.8.0
+SQLAlchemy==2.1.9
+duckdb==2.0.1
+duckdb_engine==0.17.0
+psycopg2-binary==2.9.13
+dbt-core==1.12.7
+dbt-duckdb==1.11.1
+dbt-postgres==1.11.0
+pytest==9.2.0
+ruff==0.17.6

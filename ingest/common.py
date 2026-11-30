@@ -1,0 +1,184 @@
+"""
+Shared download and load helpers used by every source module.
+
+- `fetch()` downloads a file with retries and exponential backoff. It sends the
+  last ETag it saw, so an unchanged upstream file isn't downloaded again. It lands
+  the file under data/raw/<source>/ and records a sha256 manifest.
+- `fetch()` also accepts a local file path instead of a URL. CI uses that to run
+  the pipeline on small sample files, without the network.
+- `load_table()` replaces a raw table and adds load metadata columns
+  (_loaded_at, _source_url, _source_sha256, _source_last_modified) so every row
+  can be traced back to the exact file it came from.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import os
+import shutil
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import pandas as pd
+import requests
+from requests.adapters import HTTPAdapter
+from sqlalchemy import create_engine, text
+from urllib3.util.retry import Retry
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_RAW_DIR = REPO_ROOT / "data" / "raw"
+USER_AGENT = "energy-analytics-pipeline (+https://github.com/anjolok1997/energy-analytics-pipeline)"
+
+
+class SchemaDriftError(RuntimeError):
+    """The source file no longer has the columns this pipeline expects."""
+
+
+@dataclass
+class LandedFile:
+    source: str
+    url: str
+    path: str
+    sha256: str
+    etag: str | None
+    last_modified: str | None
+    fetched_at: str
+    from_cache: bool
+
+
+def get_engine(url: str | None = None):
+    url = url or os.environ.get("WAREHOUSE_URL", "duckdb:///warehouse.duckdb")
+    print(f"[ingest] target warehouse: {url.split('@')[-1]}")
+    return create_engine(url)
+
+
+def make_session(retries: int = 4, backoff: float = 2.0) -> requests.Session:
+    """A session that retries timeouts, 429s and 5xx with exponential backoff."""
+    retry = Retry(
+        total=retries,
+        connect=retries,
+        read=retries,
+        status=retries,
+        backoff_factor=backoff,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset({"GET", "HEAD"}),
+        respect_retry_after_header=True,
+        raise_on_status=False,
+    )
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.mount("http://", HTTPAdapter(max_retries=retry))
+    session.headers["User-Agent"] = USER_AGENT
+    return session
+
+
+def sha256_of(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _manifest_path(source_dir: Path) -> Path:
+    return source_dir / "manifest.json"
+
+
+def _read_manifest(source_dir: Path) -> dict | None:
+    p = _manifest_path(source_dir)
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def fetch(
+    source: str,
+    location: str,
+    filename: str,
+    raw_dir: Path | None = None,
+    session: requests.Session | None = None,
+    timeout: int = 120,
+) -> LandedFile:
+    """Land `location` (an http(s) URL or a local path) under raw_dir/source/filename."""
+    source_dir = Path(raw_dir or DEFAULT_RAW_DIR) / source
+    source_dir.mkdir(parents=True, exist_ok=True)
+    target = source_dir / filename
+    now = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
+
+    if not location.startswith(("http://", "https://")):
+        src = Path(location)
+        if not src.exists():
+            raise FileNotFoundError(f"[ingest] local source file not found: {src}")
+        if src.resolve() != target.resolve():
+            shutil.copyfile(src, target)
+        landed = LandedFile(source, f"file://{src.resolve()}", str(target), sha256_of(target),
+                            None, None, now, from_cache=False)
+        _manifest_path(source_dir).write_text(json.dumps(asdict(landed), indent=2))
+        print(f"[ingest] {source}: using local file {src}")
+        return landed
+
+    session = session or make_session()
+    previous = _read_manifest(source_dir)
+    headers = {}
+    if previous and previous.get("url") == location and previous.get("etag") and target.exists():
+        headers["If-None-Match"] = previous["etag"]
+
+    print(f"[ingest] {source}: downloading {location}")
+    resp = session.get(location, headers=headers, timeout=timeout, stream=True)
+
+    if resp.status_code == 304:
+        print(f"[ingest] {source}: unchanged upstream (ETag match), reusing {target.name}")
+        landed = LandedFile(**{**previous, "fetched_at": now, "from_cache": True})
+        _manifest_path(source_dir).write_text(json.dumps(asdict(landed), indent=2))
+        return landed
+
+    resp.raise_for_status()
+    tmp = target.with_suffix(target.suffix + ".part")
+    with open(tmp, "wb") as f:
+        for chunk in resp.iter_content(1 << 20):
+            f.write(chunk)
+    tmp.replace(target)  # atomic: a failed download never leaves a half file behind
+
+    landed = LandedFile(
+        source=source,
+        url=location,
+        path=str(target),
+        sha256=sha256_of(target),
+        etag=resp.headers.get("ETag"),
+        last_modified=resp.headers.get("Last-Modified"),
+        fetched_at=now,
+        from_cache=False,
+    )
+    _manifest_path(source_dir).write_text(json.dumps(asdict(landed), indent=2))
+    size = target.stat().st_size
+    print(f"[ingest] {source}: landed {target.name} ({size:,} bytes, sha256 {landed.sha256[:12]})")
+    return landed
+
+
+def require_columns(df_columns, expected, source: str) -> None:
+    """Fail loudly, with the missing names, if upstream renamed or dropped columns."""
+    missing = [c for c in expected if c not in set(df_columns)]
+    if missing:
+        raise SchemaDriftError(
+            f"{source}: {len(missing)} expected column(s) missing from the source file: "
+            f"{', '.join(missing)}. The upstream schema has changed; update the column list."
+        )
+
+
+def load_table(df: pd.DataFrame, table: str, engine, landed: LandedFile) -> int:
+    """Replace `table` with df plus load-metadata columns. Returns the row count."""
+    df = df.copy()
+    df["_loaded_at"] = dt.datetime.now(dt.UTC).replace(tzinfo=None)
+    df["_source_url"] = landed.url
+    df["_source_sha256"] = landed.sha256
+    df["_source_last_modified"] = landed.last_modified
+    # Drop-then-append instead of to_sql(if_exists="replace"): "replace" reflects
+    # the existing table, and on DuckDB that reflection hits a Postgres-only
+    # catalog and fails on re-runs. An explicit DROP is portable. Both steps run in
+    # one transaction, so a failed load leaves the previous table in place.
+    with engine.begin() as conn:
+        conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
+        df.to_sql(table, conn, if_exists="append", index=False)
+    with engine.connect() as conn:
+        n = conn.execute(text(f"SELECT count(*) FROM {table}")).scalar()
+    print(f"[ingest] loaded {n:,} rows into '{table}'")
+    return n

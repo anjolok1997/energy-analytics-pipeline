@@ -24,3 +24,6 @@ venv/
 
 # dbt local user id
 dbt/.user.yml
+
+# landed source files (ingest/common.py)
+data/

@@ -1,5 +1,7 @@
 version: 2
 
+# Shares get a 0.01-point tolerance above 100: OWID publishes a few values like
+# 100.00001 from floating-point rounding.
 models:
   - name: stg_energy
     description: "Cleaned, typed, country-only energy observations at country-year grain."
@@ -15,3 +17,52 @@ models:
       - name: year
         data_tests:
           - not_null
+          - value_between:
+              arguments: {min_value: 1700, max_value: "{{ modules.datetime.date.today().year }}"}
+      - name: population
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0}
+      - name: electricity_generation_twh
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 20000}
+      - name: electricity_demand_twh
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 20000}
+      - name: electricity_emissions_mtco2e
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0}
+      - name: electricity_carbon_intensity_gco2e_per_kwh
+        description: "Lifecycle gCO2e per kWh of electricity generated."
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 1500}
+      - name: renewables_share_pct
+        description: "Renewables' share of primary energy (total energy supply), %."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: low_carbon_share_pct
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: fossil_share_pct
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: solar_share_pct
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: wind_share_pct
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: renewables_electricity_share_pct
+        description: "Renewables' share of electricity generation, %."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: low_carbon_electricity_share_pct
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: fossil_electricity_share_pct
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}

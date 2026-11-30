@@ -1,7 +1,7 @@
 # Convenience commands. Run `make help` to list them.
 # Local dev uses DuckDB (no Docker). `make deploy-*` targets use Postgres.
 
-.PHONY: help install ingest transform briefings hero pipeline dashboard-up dashboard-down dashboard-build dashboard clean
+.PHONY: help install ingest transform briefings hero pipeline test gate-check dashboard-up dashboard-down dashboard-build dashboard clean
 
 help:
 	@echo "install          Install Python dependencies"
@@ -14,7 +14,9 @@ help:
 	@echo "dashboard-down   Stop Postgres + Metabase"
 	@echo "dashboard-build  Provision the Metabase dashboard via its API"
 	@echo "dashboard        Plug-and-play: containers -> load Postgres -> build dashboard"
-	@echo "clean            Remove the local DuckDB file and dbt artifacts"
+	@echo "test             Lint (ruff) and run the Python tests (pytest)"
+	@echo "gate-check       Prove that bad data fails dbt build and never reaches the marts"
+	@echo "clean            Remove the local DuckDB file, landed raw files and dbt artifacts"
 
 install:
 	pip install -r requirements.txt
@@ -57,6 +59,14 @@ dashboard: dashboard-up
 	python dashboard/hero_chart.py
 	python dashboard/build_dashboard.py
 
+test:
+	ruff check .
+	python -m pytest -q
+
+gate-check:
+	scripts/check_gate_blocks_bad_data.sh
+
 clean:
 	rm -f warehouse.duckdb
+	rm -rf data/raw
 	rm -rf dbt/target dbt/logs
