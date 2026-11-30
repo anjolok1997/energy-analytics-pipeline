@@ -96,6 +96,33 @@ jobs:
         run: dbt source freshness --profiles-dir . --target prod
       - name: Briefings (template backend)
         run: python ingest/briefings.py
+      - name: Quality gate blocks bad data (Postgres)
+        env:
+          GATE_TARGET: prod
+        run: scripts/check_gate_blocks_bad_data.sh
+
+  airflow:
+    # Airflow and the pipeline in separate virtualenvs, as locally. Runs the DAG
+    # integrity tests, then the DAGs themselves with `airflow dags test` on the
+    # sample: load, marts, skip-if-unchanged, and the quality gate blocking bad data.
+    runs-on: ubuntu-latest
+    env:
+      AIRFLOW_HOME: ${{ github.workspace }}/.airflow
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Set up Airflow + pipeline virtualenvs
+        run: scripts/airflow_local.sh setup
+      - name: Initialise Airflow (metadata DB, warehouse_writer pool)
+        run: scripts/airflow_local.sh init
+      - name: DAG integrity tests
+        run: .venv-airflow/bin/python -m pytest -q tests/dags
+      - name: Run the DAGs on the sample (smoke)
+        run: scripts/airflow_local.sh smoke
 
   live-smoke:
     # The full, live OWID file. Allowed to fail so an upstream outage doesn't block

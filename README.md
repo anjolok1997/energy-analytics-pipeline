@@ -19,13 +19,14 @@ on your own machine.
 | Ingest of OWID energy CSV → DuckDB or Postgres | **Works and runs in CI.** Retries, skips unchanged files (ETag), records a sha256 per load, and fails loudly if upstream renames columns |
 | dbt staging + marts | **Built in CI on both DuckDB and Postgres**, using a small sample of real OWID rows (`tests/fixtures/`), plus a separate CI job on the full live file |
 | dbt tests | **41 data tests (one is warning-only) + 1 source freshness check, run in CI**: keys, joins, value ranges (shares 0–100, carbon intensity 0–1500 g/kWh), shares adding up to 100, row-count floors, and data-year freshness. A CI step also feeds in deliberately bad data and checks that the build fails and the marts aren't built |
-| Python tests | **13 pytest tests, run in CI**, no network (download, retry, ETag, schema-drift and load logic) |
+| Python tests | **18 pytest tests, run in CI**, no network (download, retry, ETag, skip only after a pass, fail-then-re-run, candidate/promote, idempotent reload, schema-drift and load logic) |
+| Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Two DAGs (Airflow 3.4): `owid_energy` (download with retries → load into a *candidate* table → dbt quality gate → promote only if it passes) and `dbt_marts` (runs only after a promotion). Run it with `make airflow-ui` (no Docker) or `make airflow-docker`. **Tested in CI:** 8 DAG integrity tests, plus a smoke run of both DAGs with `airflow dags test` on the sample file: load, marts, skip-if-unchanged, the gate blocking bad data, the same bad file failing again on a re-run (not skipped), and a fixed file being promoted |
 | Metabase dashboards | **Local only.** Built by `make dashboard` on your machine via Docker Compose. Nothing is hosted |
 | Hero chart in this README | **Static image** from a local run on the current OWID file |
 | Metabase screenshots | **Static images** from a local run on OWID's **legacy** file (before Nov 2026); not yet regenerated |
 | dbt docs site | **Published** to GitHub Pages from `main` |
 | Country briefings | **Template text, no AI by default.** Optional LLM backends exist but are off. Being replaced (see Roadmap) |
-| Refresh | **Manual only** (`workflow_dispatch`). It rebuilds inside the CI runner and publishes nothing |
+| Refresh in GitHub Actions | **Manual only** (`workflow_dispatch`). It rebuilds inside the CI runner and publishes nothing |
 | Data | **Real** OWID data; nothing synthetic. OWID's current catalog energy file (see [Data](#data)) |
 | Hosted / "live" deployment | **None** |
 
@@ -51,13 +52,23 @@ The interactive Metabase version is described under [Dashboards](#dashboards)._
 
 ```mermaid
 flowchart LR
-    A[OWID energy CSV] -->|python ingest| B[(DuckDB / Postgres)]
-    B -->|dbt: staging + marts + tests| C[analytics tables]
+    subgraph AF["Airflow (local only)"]
+        direction LR
+        X[owid_energy: extract_load<br/>retries, skip if unchanged] --> G[quality_gate<br/>dbt source freshness +<br/>staging models & tests]
+        G -->|asset event,<br/>only if tests pass| M[dbt_marts:<br/>marts + tests]
+    end
+    A[OWID energy CSV] --> X
+    X --> B[(DuckDB / Postgres)]
+    G --> B
+    M --> C[analytics tables]
     C -->|briefing step| D[country_briefings]
-    C --> E[Metabase]
+    C --> E[Metabase, local]
     D --> E
     F[GitHub Actions: CI + on-demand refresh] -.-> A
 ```
+
+Every warehouse write (loads and dbt builds) takes the single slot of the Airflow
+pool `warehouse_writer`, because DuckDB allows one writer at a time.
 
 ## Stack
 
@@ -70,8 +81,9 @@ flowchart LR
 - GitHub Actions for CI and an on-demand refresh
 - Metabase for the dashboards (local)
 
-The dbt models run on both DuckDB and Postgres, and CI builds both. There's also a Dagster version of the pipeline in
-`orchestration/` as a reference; it isn't deployed or tested.
+The dbt models run on both DuckDB and Postgres, and CI builds both. An earlier Dagster
+version of the pipeline is kept in `docs/alternatives/dagster/` as the previous approach;
+it isn't deployed or tested.
 
 ## Run it locally
 
@@ -100,7 +112,8 @@ make gate-check  # proves bad data fails the build and never reaches the marts
 ```
 
 By default the briefing step uses no model — it just formats the numbers. To try
-the optional local LLM instead, run with `BRIEFING_BACKEND=local` (the first run
+the optional local LLM instead, `pip install -r requirements-llm.txt` (torch and
+transformers aren't in the core install) and run with `BRIEFING_BACKEND=local` (the first run
 downloads a small flan-t5 model, ~250MB, cached after; `LOCAL_MODEL=google/flan-t5-small`
 uses less memory).
 
@@ -161,7 +174,7 @@ downstream of it, so bad data never reaches the marts. 41 tests:
 - **Freshness:** the newest data year is at most 3 years old (singular test), and
   `dbt source freshness` checks the load ran in the last 8 days (warn) / 35 days (error)
 
-Python: 13 pytest tests cover the download, retry, ETag, schema-drift and load logic
+Python: 18 pytest tests cover the download, retry, ETag, skip-after-pass, candidate/promote, schema-drift and load logic (plus 8 Airflow DAG tests in `tests/dags/`)
 with no network.
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
@@ -170,15 +183,72 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
 |---|---|
 | `lint-and-unit` | ruff + pytest |
 | `dbt-duckdb` | ingest the sample file → `dbt build` → source freshness → briefings, then `scripts/check_gate_blocks_bad_data.sh` |
-| `dbt-postgres` | the same on a Postgres 16 service container (`--target prod`) |
+| `dbt-postgres` | the same on a Postgres 16 service container (`--target prod`), including the bad-data gate check |
 | `live-smoke` | the full live OWID file on DuckDB. Allowed to fail without blocking a PR, so an OWID outage doesn't block unrelated work |
 
 CI installs exact versions from `requirements-ci.txt`.
 
 Staging drops OWID's non-country aggregates (World, regions, etc.) by keeping only
-rows with a 3-letter ISO code.
+rows with a 3-letter ISO code. **Known gap:** OWID gives Kosovo no ISO code, so it's
+dropped too, although it has data for 2000–2025. Historical entities (USSR,
+Yugoslavia, Czechoslovakia, East and West Germany, Serbia and Montenegro) are also
+dropped, which is intended. Mapping Kosovo to the World Bank's code `XKX` is
+planned with the World Bank source (PR 3).
 
 ## Orchestration
+
+### Airflow (local only)
+
+Apache Airflow 3.4 orchestrates the pipeline **on your own machine**. Nothing is
+hosted, and no Airflow schedule runs unless you start Airflow yourself.
+
+| DAG | Schedule | Tasks |
+|---|---|---|
+| `owid_energy` | weekly (`@weekly`, no catchup, one run at a time) | 1. `extract_load`: download with retries (4 per request, plus 3 task retries with exponential backoff), land with sha256, load into **`raw_energy__candidate`**. Exits 99 → **skipped** only if this exact file is **the last one that passed the gate**. 2. `quality_gate`: `dbt source freshness` + `dbt build --select staging` against the candidate, in its own schema (`gate_owid_energy`). No retries, since a failed test is a data problem. 3. `promote`: copy the candidate into `raw_energy` and record its sha256 as passed (`pipeline_state`), in one transaction. 4. `publish_staging`: rebuild production staging, then emit the asset `warehouse_staging_owid_energy` |
+| `dbt_marts` | when that asset updates | `build_marts`: `dbt build --select marts` (marts + their tests) |
+
+So an unchecked file never reaches `raw_energy`, the production staging view or the
+marts: if the gate fails, all three keep the last data that passed, and the run is
+red. Because "unchanged" means "the same as the last file that *passed*", a file
+that failed is re-tested and fails again, visibly, on every run until upstream
+changes it. It isn't skipped as green. Every
+task that writes to the warehouse uses the 1-slot pool `warehouse_writer` (DuckDB
+allows one writer). Airflow and the pipeline run in **separate Python
+environments**: Airflow 3.4 pins SQLAlchemy 2.0 and the pipeline uses 2.1, so the
+DAGs call the pipeline's `python` and `dbt` as subprocesses.
+
+Run it without Docker:
+
+```bash
+make airflow-setup   # .venv-airflow + .venv-pipeline (Airflow 3.4.0 with its constraints file)
+make airflow-smoke   # runs both DAGs on the sample file and checks the 6 behaviours below
+make airflow-ui      # Airflow on http://localhost:8080 (login printed in the terminal)
+```
+
+Or in Docker (Airflow with its own Postgres metadata DB, the repo mounted at
+`/opt/pipeline`):
+
+```bash
+make airflow-docker  # = docker compose --profile airflow up -d --build airflow
+docker compose logs airflow | grep "Password for user"   # the generated admin login
+```
+
+The DAGs are created paused. Unpause `owid_energy` and `dbt_marts` in the UI to
+let the weekly schedule run.
+
+`make airflow-smoke` (also run in CI) checks six things:
+1. `owid_energy` loads the sample into the candidate, the gate passes, and it's promoted.
+2. `dbt_marts` builds and its tests pass.
+3. Running `owid_energy` again on the same file loads nothing ("nothing to load")
+   and emits no asset event.
+4. On a copy with a 140% share and a negative carbon intensity, the gate fails,
+   nothing is promoted, no asset event is emitted, and `raw_energy` and the marts
+   keep their previous values.
+5. **Fail, then re-run:** the same bad file on the next run is re-tested and fails
+   again. It isn't skipped as "unchanged".
+6. A fixed file passes, is promoted, and emits a new asset event.
+
+### GitHub Actions
 
 `.github/workflows/scheduled_refresh.yml` re-runs the whole pipeline on demand
 (`workflow_dispatch` — the "Run workflow" button in the Actions tab). There's no
@@ -187,8 +257,8 @@ scheduled refresh would almost always be a no-op — you kick it off manually wh
 upstream actually updates. The refresh builds a DuckDB file inside the CI runner
 and checks the tests; it doesn't publish data anywhere. `ci.yml` runs the pipeline
 on every push to `main` and on pull requests, and fails if any test fails.
-`orchestration/energy_orchestration/definitions.py` is the same pipeline expressed
-as Dagster assets, for reference only: it isn't deployed or tested.
+`docs/alternatives/dagster/definitions.py` is the earlier Dagster version of the
+pipeline, kept for comparison only: it isn't deployed or tested.
 
 ## Briefing step
 
@@ -206,7 +276,7 @@ and the committed sample use). The LLM backends are optional; set `BRIEFING_BACK
 switch:
 
 - `template` — no model, formats the facts (default)
-- `local` — flan-t5 via transformers, offline, no cost
+- `local` — flan-t5 via transformers, offline, no cost (needs `requirements-llm.txt`)
 - `hf` — Hugging Face inference API (`HF_TOKEN`)
 - `claude` — Anthropic API (`ANTHROPIC_API_KEY`)
 
@@ -214,13 +284,14 @@ switch:
 
 ```
 ingest/          common.py (download/load helpers), owid_energy.py (source), load_energy_data.py, briefings.py
-tests/           pytest + fixtures/ (sample of real OWID rows)
-scripts/         check_gate_blocks_bad_data.sh
+tests/           pytest + fixtures/ (sample of real OWID rows) + dags/ (Airflow DAG tests)
+scripts/         check_gate_blocks_bad_data.sh, airflow_local.sh
 docs/changes/    notes on upstream changes (OWID file switch)
 dbt/models/      staging/ + marts/ (dim_country, fct_country_energy, 3 marts)
 dbt/tests/       generic/value_between.sql + singular/ tests
 dashboard/       build_dashboard.py (Metabase API), hero_chart.py (PNG)
-orchestration/   Dagster reference (not deployed)
+orchestration/   airflow/dags/ (owid_energy, dbt_marts, pipeline_config) + airflow/Dockerfile
+docs/alternatives/dagster/   earlier Dagster version (not deployed)
 .github/         ci + scheduled refresh
 docker-compose.yml, requirements.txt, Makefile
 ```
@@ -240,11 +311,10 @@ for before/after numbers.
 
 Planned, **not built yet**:
 
-1. Apache Airflow (run locally) with one DAG per source, retries, and dbt tests as a
-   gate before the dashboard tables update.
-2. More open sources: OWID CO₂/greenhouse gases, World Bank population and GDP, Ember
-   electricity data, NASA GISTEMP temperature.
-3. A public static dashboard on GitHub Pages, built only when every test passes,
+1. More open sources: OWID CO₂/greenhouse gases, World Bank population and GDP, Ember
+   electricity data, NASA GISTEMP temperature. Each one gets its own Airflow DAG and
+   quality gate, feeding `dbt_marts`.
+2. A public static dashboard on GitHub Pages, built only when every test passes,
    including a data-health page.
 
 ## License

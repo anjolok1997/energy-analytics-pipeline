@@ -27,3 +27,8 @@ dbt/.user.yml
 
 # landed source files (ingest/common.py)
 data/
+
+# local Airflow (scripts/airflow_local.sh)
+.airflow/
+.venv-airflow/
+.venv-pipeline/

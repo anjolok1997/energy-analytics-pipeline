@@ -105,3 +105,33 @@ def test_load_table_replaces_and_adds_metadata(tmp_path):
     with engine.connect() as conn:
         row = conn.execute(text("select x, _source_sha256, _source_url from raw_demo")).one()
     assert tuple(row) == (9, "abc123", URL)
+
+
+
+def _landed(sha):
+    return common.LandedFile("demo", URL, "p", sha, None, None, "now", False)
+
+
+def test_promote_candidate_records_pass(tmp_path):
+    engine = create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+    assert common.last_passed_sha256(engine, "demo") is None
+    common.load_table(pd.DataFrame({"x": [1, 2]}), "raw_demo__candidate", engine, _landed("good1"))
+    assert common.promote_candidate(engine, "raw_demo", "demo") == "good1"
+    assert common.last_passed_sha256(engine, "demo") == "good1"
+
+    # a later candidate replaces the promoted rows (same shape: DELETE + INSERT)
+    common.load_table(pd.DataFrame({"x": [7, 8, 9]}), "raw_demo__candidate", engine, _landed("good2"))
+    common.promote_candidate(engine, "raw_demo", "demo")
+    with engine.connect() as conn:
+        assert conn.execute(text("select count(*) from raw_demo")).scalar() == 3
+    assert common.last_passed_sha256(engine, "demo") == "good2"
+
+
+def test_loading_a_candidate_never_touches_the_promoted_table(tmp_path):
+    engine = create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+    common.load_table(pd.DataFrame({"x": [1]}), "raw_demo__candidate", engine, _landed("good"))
+    common.promote_candidate(engine, "raw_demo", "demo")
+    common.load_table(pd.DataFrame({"x": [140]}), "raw_demo__candidate", engine, _landed("bad"))
+    with engine.connect() as conn:
+        assert conn.execute(text("select x from raw_demo")).scalar() == 1
+    assert common.last_passed_sha256(engine, "demo") == "good"

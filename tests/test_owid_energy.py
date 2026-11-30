@@ -50,3 +50,58 @@ def test_end_to_end_ingest_on_sample(tmp_path, monkeypatch):
         ).one()
     assert n == len(pd.read_csv(SAMPLE))
     assert shas == 1
+
+
+
+def _bad_copy(tmp_path):
+    bad = tmp_path / "bad.csv"
+    d = pd.read_csv(SAMPLE)
+    d.loc[(d.iso_code == "DEU") & (d.year == 2020), "renewables_energy_share_pct"] = 140
+    d.to_csv(bad, index=False)
+    return bad
+
+
+def _gated_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("WAREHOUSE_URL", f"duckdb:///{tmp_path / 'w.duckdb'}")
+    monkeypatch.setattr(common, "DEFAULT_RAW_DIR", tmp_path / "raw")
+    return create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+
+
+def test_skip_only_after_the_file_passed(tmp_path, monkeypatch):
+    _gated_env(tmp_path, monkeypatch)
+    args = ["--source-file", str(SAMPLE), "--candidate", "--skip-if-unchanged"]
+
+    assert load_energy_data.main(args) == 0  # never passed yet: load the candidate
+    assert load_energy_data.main(args) == 0  # still not passed (no promote): load again, don't skip
+    assert load_energy_data.main(["--promote"]) == 0  # gate passed
+    assert load_energy_data.main(args) == load_energy_data.UNCHANGED_EXIT_CODE  # now skip
+
+
+def test_fail_then_rerun_is_not_skipped(tmp_path, monkeypatch):
+    """Regression: a file that failed the gate must be re-checked on the next run,
+    not skipped as 'unchanged', and must never reach raw_energy."""
+    engine = _gated_env(tmp_path, monkeypatch)
+    good = ["--source-file", str(SAMPLE), "--candidate", "--skip-if-unchanged"]
+    assert load_energy_data.main(good) == 0
+    load_energy_data.main(["--promote"])
+
+    bad = ["--source-file", str(_bad_copy(tmp_path)), "--candidate", "--skip-if-unchanged"]
+    assert load_energy_data.main(bad) == 0  # loaded into the candidate; the gate would fail
+    # ...gate fails, so no --promote. Next week, same bad file:
+    assert load_energy_data.main(bad) == 0  # re-checked, not skipped
+
+    with engine.connect() as conn:
+        assert conn.execute(text("select max(renewables_energy_share_pct) from raw_energy")).scalar() <= 100
+        assert conn.execute(
+            text("select max(renewables_energy_share_pct) from raw_energy__candidate")).scalar() == 140
+
+def test_reload_is_idempotent(tmp_path, monkeypatch):
+    monkeypatch.setenv("WAREHOUSE_URL", f"duckdb:///{tmp_path / 'w.duckdb'}")
+    monkeypatch.setattr(common, "DEFAULT_RAW_DIR", tmp_path / "raw")
+    engine = create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+    counts = []
+    for _ in range(2):
+        load_energy_data.main(["--source-file", str(SAMPLE)])
+        with engine.connect() as conn:
+            counts.append(conn.execute(text("select count(*) from raw_energy")).scalar())
+    assert counts[0] == counts[1] == len(pd.read_csv(SAMPLE))

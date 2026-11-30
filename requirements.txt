@@ -16,12 +16,10 @@ dbt-core>=1.8          # `data_tests:` in the YAML needs dbt 1.8+
 dbt-duckdb>=1.8        # dev target
 dbt-postgres>=1.8      # prod target
 
-# --- optional LLM briefing backend (only needed for BRIEFING_BACKEND=local) ---
-# Kept here for convenience; comment out if you only ever use the
-# template / hf / claude backends.
-transformers>=4.40
-torch>=2.2
+# The optional local LLM briefing backend (BRIEFING_BACKEND=local) needs torch and
+# transformers. They're large, so they live in requirements-llm.txt:
+#   pip install -r requirements-llm.txt
 
-# --- orchestration reference artifact (optional; see orchestration/) ---
+# --- previous Dagster approach (optional; see docs/alternatives/dagster/) ---
 # dagster>=1.7
 # dagster-dbt>=0.23
