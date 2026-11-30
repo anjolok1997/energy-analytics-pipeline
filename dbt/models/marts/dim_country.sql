@@ -1,5 +1,5 @@
 -- One row per country with its most recent known population and GDP.
--- row_number (not QUALIFY) keeps this portable across DuckDB / Postgres / BigQuery.
+-- row_number (not QUALIFY) keeps this portable across DuckDB and Postgres.
 
 with ranked_pop as (
     select

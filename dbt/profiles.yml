@@ -1,8 +1,8 @@
 # Two targets, same models:
 #   dev  -> local DuckDB file (no setup; also what CI uses)
 #   prod -> Postgres (what Metabase reads)
-# Models are plain SQL and run unchanged on both. A BigQuery target would be a
-# third block here, no model changes.
+# The same models are written for both targets. CI builds only `dev` (DuckDB)
+# today; `prod` is run locally against the docker-compose Postgres.
 
 energy_analytics:
   target: dev

@@ -1,7 +1,9 @@
 """
-Dagster version of the same two steps (ingest, then dbt build). Not deployed --
-the scheduled runner for this repo is the GitHub Actions cron in
-.github/workflows/scheduled_refresh.yml. This is here as a local reference:
+Dagster version of the same two steps (ingest, then dbt build). Reference only:
+not deployed and not tested in CI. The repo has no scheduled runner today; the
+refresh is the manual GitHub Actions workflow in
+.github/workflows/scheduled_refresh.yml. The weekly schedule below only applies if
+you run Dagster yourself:
 
     pip install dagster dagster-webserver dagster-dbt
     dagster dev -f orchestration/energy_orchestration/definitions.py
