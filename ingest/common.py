@@ -184,12 +184,79 @@ def load_table(df: pd.DataFrame, table: str, engine, landed: LandedFile) -> int:
     return n
 
 
-def loaded_source_sha256(engine, table: str) -> str | None:
-    """sha256 of the source file currently loaded in `table`, or None if the table
-    is missing, empty, or mixes several files."""
+
+# --- candidate / promote: only data that passed the quality gate reaches raw_* ---
+#
+# The orchestrated path (Airflow) never writes an unchecked file into the table
+# that dbt's production models read. It loads each new file into
+# <table>__candidate, runs the dbt tests against the candidate in a separate
+# schema, and only if they all pass promotes the candidate into <table> and
+# records the file's sha256 in pipeline_state. "Unchanged" means "same file as the
+# last one that PASSED", so a file that failed the gate is re-checked (and fails
+# again, visibly) on every run until upstream fixes it.
+
+STATE_TABLE = "pipeline_state"
+
+
+def candidate_table(table: str) -> str:
+    return f"{table}__candidate"
+
+
+def _ensure_state_table(conn) -> None:
+    conn.exec_driver_sql(
+        f"CREATE TABLE IF NOT EXISTS {STATE_TABLE} ("
+        "source VARCHAR(100), sha256 VARCHAR(64), source_url TEXT, passed_at TIMESTAMP)"
+    )
+
+
+def last_passed_sha256(engine, source: str) -> str | None:
+    """sha256 of the last file for `source` that passed the quality gate, if any."""
+    with engine.begin() as conn:
+        _ensure_state_table(conn)
+        row = conn.execute(
+            text(f"SELECT sha256 FROM {STATE_TABLE} WHERE source = :s"), {"s": source}
+        ).fetchone()
+    return row[0] if row else None
+
+
+def _single_sha(conn, table: str) -> str:
+    shas = [r[0] for r in conn.execute(text(f"SELECT DISTINCT _source_sha256 FROM {table}"))]
+    if len(shas) != 1:
+        raise RuntimeError(f"{table}: expected rows from exactly one source file, found {len(shas)}")
+    return shas[0]
+
+
+def _columns(conn, table: str) -> list[str]:
+    return list(conn.execute(text(f"SELECT * FROM {table} LIMIT 0")).keys())
+
+
+def promote_candidate(engine, table: str, source: str) -> str:
+    """Copy <table>__candidate into <table> and record its sha256 as passed, in one
+    transaction. Only call this after the quality gate passed. Returns the sha256."""
+    cand = candidate_table(table)
+    # Compare shapes outside the transaction: a failed lookup (target missing)
+    # would abort the transaction on some engines.
     try:
         with engine.connect() as conn:
-            rows = conn.execute(text(f"SELECT DISTINCT _source_sha256 FROM {table}")).fetchall()
-    except Exception:  # table (or column) doesn't exist yet
-        return None
-    return rows[0][0] if len(rows) == 1 else None
+            same_shape = _columns(conn, table) == _columns(conn, cand)
+    except Exception:  # target doesn't exist yet
+        same_shape = False
+    with engine.begin() as conn:
+        _ensure_state_table(conn)
+        sha = _single_sha(conn, cand)
+        url = conn.execute(text(f"SELECT MIN(_source_url) FROM {cand}")).scalar()
+        if same_shape:
+            # DELETE + INSERT keeps the table (and any views on it, e.g. Postgres)
+            conn.exec_driver_sql(f"DELETE FROM {table}")
+            conn.exec_driver_sql(f"INSERT INTO {table} SELECT * FROM {cand}")
+        else:
+            conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table}")
+            conn.exec_driver_sql(f"CREATE TABLE {table} AS SELECT * FROM {cand}")
+        conn.execute(text(f"DELETE FROM {STATE_TABLE} WHERE source = :s"), {"s": source})
+        conn.execute(
+            text(f"INSERT INTO {STATE_TABLE} VALUES (:s, :sha, :url, :ts)"),
+            {"s": source, "sha": sha, "url": url,
+             "ts": dt.datetime.now(dt.UTC).replace(tzinfo=None)},
+        )
+    print(f"[ingest] {source}: promoted {cand} -> {table} (sha256 {sha[:12]}), recorded as passed")
+    return sha

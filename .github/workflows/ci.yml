@@ -96,6 +96,10 @@ jobs:
         run: dbt source freshness --profiles-dir . --target prod
       - name: Briefings (template backend)
         run: python ingest/briefings.py
+      - name: Quality gate blocks bad data (Postgres)
+        env:
+          GATE_TARGET: prod
+        run: scripts/check_gate_blocks_bad_data.sh
 
   airflow:
     # Airflow and the pipeline in separate virtualenvs, as locally. Runs the DAG

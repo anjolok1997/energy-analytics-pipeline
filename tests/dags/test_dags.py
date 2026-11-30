@@ -57,12 +57,21 @@ def test_extract_retries_and_skips_unchanged(dagbag):
 
 def test_quality_gate_blocks_downstream(dagbag):
     dag = dagbag.get_dag("owid_energy")
+    order = ["extract_load", "quality_gate", "promote", "publish_staging"]
+    for up, down in zip(order, order[1:], strict=False):
+        assert dag.get_task(down).upstream_task_ids == {up}
+    extract = dag.get_task("extract_load")
+    assert "--candidate" in extract.bash_command  # new files never go straight to raw_energy
     gate = dag.get_task("quality_gate")
-    assert gate.upstream_task_ids == {"extract_load"}
     assert gate.retries == 0  # test failures are data problems, not transient
     assert "build --select staging" in gate.bash_command
     assert "source freshness" in gate.bash_command
-    assert [a.name for a in gate.outlets] == ["warehouse_staging_owid_energy"]
+    assert "raw_energy_table: raw_energy__candidate" in gate.bash_command
+    assert gate.env["DBT_SCHEMA"] == "gate_owid_energy"  # isolated from production models
+    assert not gate.outlets  # the gate alone never triggers the marts
+    assert "--promote" in dag.get_task("promote").bash_command
+    publish = dag.get_task("publish_staging")
+    assert [a.name for a in publish.outlets] == ["warehouse_staging_owid_energy"]
 
 
 def test_marts_run_only_on_the_gate_asset(dagbag):

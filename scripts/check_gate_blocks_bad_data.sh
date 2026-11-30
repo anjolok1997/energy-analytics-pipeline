@@ -4,9 +4,15 @@
 #   1. dbt build fails, and
 #   2. the downstream tables (fct_country_energy) are never built.
 # Exits 0 only if the gate blocked the bad data.
+#
+# DuckDB (default): uses a throwaway DuckDB file.
+# Postgres: set GATE_TARGET=prod and WAREHOUSE_URL / POSTGRES_* to the database.
+#   The models are built into a throwaway schema (gate_check) so the job's own
+#   analytics schema is untouched; note the bad rows replace public.raw_energy.
 set -uo pipefail
 
 workdir=$(mktemp -d)
+target="${GATE_TARGET:-dev}"
 python - "$workdir/bad.csv" <<'PY'
 import sys
 import pandas as pd
@@ -16,30 +22,36 @@ d.loc[(d.iso_code == "FRA") & (d.year == 2020), "electricity_carbon_intensity_gc
 d.to_csv(sys.argv[1], index=False)
 PY
 
-cat > "$workdir/profiles.yml" <<YML
-energy_analytics:
-  target: gate
-  outputs:
-    gate: {type: duckdb, path: "$workdir/bad.duckdb", threads: 4}
-YML
+if [ "$target" = "dev" ]; then
+  export WAREHOUSE_URL="duckdb:///$workdir/bad.duckdb"
+  export DUCKDB_PATH="$workdir/bad.duckdb"
+  schema=main
+else
+  : "${WAREHOUSE_URL:?set WAREHOUSE_URL for the Postgres gate check}"
+  schema=gate_check
+fi
+export DBT_SCHEMA="$schema"
 
-WAREHOUSE_URL="duckdb:///$workdir/bad.duckdb" \
-  python ingest/load_energy_data.py --source-file "$workdir/bad.csv" >/dev/null || exit 1
+python ingest/load_energy_data.py --source-file "$workdir/bad.csv" >/dev/null || exit 1
 
-(cd dbt && dbt build --profiles-dir "$workdir" --target-path "$workdir/target" \
+(cd dbt && dbt build --profiles-dir . --target "$target" --target-path "$workdir/target" \
   --vars '{min_countries: 10, min_countries_ranked: 5}' > "$workdir/build.log" 2>&1)
 status=$?
 grep -E "FAIL [0-9]" "$workdir/build.log" || true
 
 if [ "$status" -eq 0 ]; then
-  echo "GATE BROKEN: dbt build passed on bad data"; exit 1
+  echo "GATE BROKEN ($target): dbt build passed on bad data"; exit 1
 fi
 built=$(python -c "
-import duckdb
-c = duckdb.connect('$workdir/bad.duckdb', read_only=True)
-print(c.execute(\"select count(*) from information_schema.tables where table_name = 'fct_country_energy'\").fetchone()[0])
+import os
+from sqlalchemy import create_engine, text
+e = create_engine(os.environ['WAREHOUSE_URL'])
+with e.connect() as c:
+    print(c.execute(text(\"select count(*) from information_schema.tables \"
+                         \"where table_schema = :s and table_name = 'fct_country_energy'\"),
+                    {'s': '$schema'}).scalar())
 ") || { echo "could not inspect the warehouse"; exit 1; }
 if [ "$built" != "0" ]; then
-  echo "GATE BROKEN: fct_country_energy was built from bad data"; exit 1
+  echo "GATE BROKEN ($target): fct_country_energy was built from bad data"; exit 1
 fi
-echo "Gate OK: dbt build failed on bad data and the marts were not built."
+echo "Gate OK ($target): dbt build failed on bad data and the marts were not built."

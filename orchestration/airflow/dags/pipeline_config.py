@@ -40,7 +40,20 @@ UNCHANGED_EXIT_CODE = 99
 # is scheduled on these, so failed tests never reach the marts.
 OWID_ENERGY_STAGED = Asset("warehouse_staging_owid_energy")
 
-DBT_COMMON = f"--profiles-dir . --target {DBT_TARGET} --vars '{DBT_VARS}'"
+
+
+def dbt_args(**extra_vars: str) -> str:
+    """Common dbt CLI args, with DBT_VARS plus any extra vars merged into one --vars."""
+    parts = [DBT_VARS.strip()[1:-1].strip()] if DBT_VARS.strip() not in ("", "{}") else []
+    parts += [f"{k}: {v}" for k, v in extra_vars.items()]
+    return f"--profiles-dir . --target {DBT_TARGET} --vars '{{{', '.join(parts)}}}'"
+
+
+DBT_COMMON = dbt_args()
+
+# The quality gate tests each new file in its own schema, reading the candidate
+# table, so the production staging view and marts never see an unchecked file.
+GATE_SCHEMA = "gate_owid_energy"
 
 EXTRACT_RETRY_ARGS = {
     # Downloads can fail transiently (timeouts, 429s, 5xx). common.fetch already

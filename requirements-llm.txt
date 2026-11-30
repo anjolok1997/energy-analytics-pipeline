@@ -1,0 +1,5 @@
+# Optional: only for the local LLM briefing backend (BRIEFING_BACKEND=local).
+# The default template backend, CI and the Airflow DAGs don't need these.
+-r requirements.txt
+transformers>=4.40
+torch>=2.2

@@ -8,6 +8,10 @@ sources:
     schema: "{{ 'main' if target.type == 'duckdb' else 'public' }}"
     tables:
       - name: raw_energy
+        # The orchestrated gate (Airflow) points this at raw_energy__candidate with
+        # --vars '{raw_energy_table: raw_energy__candidate}' and DBT_SCHEMA=<gate schema>,
+        # so it tests a new file without touching the production models.
+        identifier: "{{ var('raw_energy_table', 'raw_energy') }}"
         description: >
           Curated subset of OWID's energy dataset (country x year), from OWID's data
           catalog file (owid_energy.csv). Column names are the catalog's names; see

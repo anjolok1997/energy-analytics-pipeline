@@ -12,6 +12,9 @@ energy_analytics:
       # Override with DUCKDB_PATH (absolute) to point dbt at another DuckDB file,
       # e.g. the Airflow container or the Airflow smoke test.
       path: "{{ env_var('DUCKDB_PATH', '../warehouse.duckdb') }}"
+      # DBT_SCHEMA lets the quality gate build into its own schema (see
+      # orchestration/airflow/dags/owid_energy.py).
+      schema: "{{ env_var('DBT_SCHEMA', 'main') }}"
       threads: 4
 
     prod:
@@ -21,5 +24,5 @@ energy_analytics:
       user: "{{ env_var('POSTGRES_USER', 'energy') }}"
       password: "{{ env_var('POSTGRES_PASSWORD', 'energy') }}"
       dbname: "{{ env_var('POSTGRES_DB', 'energy') }}"
-      schema: "analytics"
+      schema: "{{ env_var('DBT_SCHEMA', 'analytics') }}"
       threads: 4

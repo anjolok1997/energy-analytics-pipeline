@@ -19,8 +19,8 @@ on your own machine.
 | Ingest of OWID energy CSV → DuckDB or Postgres | **Works and runs in CI.** Retries, skips unchanged files (ETag), records a sha256 per load, and fails loudly if upstream renames columns |
 | dbt staging + marts | **Built in CI on both DuckDB and Postgres**, using a small sample of real OWID rows (`tests/fixtures/`), plus a separate CI job on the full live file |
 | dbt tests | **41 data tests (one is warning-only) + 1 source freshness check, run in CI**: keys, joins, value ranges (shares 0–100, carbon intensity 0–1500 g/kWh), shares adding up to 100, row-count floors, and data-year freshness. A CI step also feeds in deliberately bad data and checks that the build fails and the marts aren't built |
-| Python tests | **16 pytest tests, run in CI**, no network (download, retry, ETag, skip-if-unchanged, idempotent reload, schema-drift and load logic) |
-| Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Two DAGs (Airflow 3.4): `owid_energy` (download with retries → load, skipped if the file is unchanged → dbt quality gate) and `dbt_marts` (runs only when the gate passes). Run it with `make airflow-ui` (no Docker) or `make airflow-docker`. **Tested in CI:** 8 DAG integrity tests, plus a smoke run of both DAGs with `airflow dags test` on the sample file, covering load, marts, skip-if-unchanged, and the gate blocking bad data |
+| Python tests | **18 pytest tests, run in CI**, no network (download, retry, ETag, skip only after a pass, fail-then-re-run, candidate/promote, idempotent reload, schema-drift and load logic) |
+| Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Two DAGs (Airflow 3.4): `owid_energy` (download with retries → load into a *candidate* table → dbt quality gate → promote only if it passes) and `dbt_marts` (runs only after a promotion). Run it with `make airflow-ui` (no Docker) or `make airflow-docker`. **Tested in CI:** 8 DAG integrity tests, plus a smoke run of both DAGs with `airflow dags test` on the sample file: load, marts, skip-if-unchanged, the gate blocking bad data, the same bad file failing again on a re-run (not skipped), and a fixed file being promoted |
 | Metabase dashboards | **Local only.** Built by `make dashboard` on your machine via Docker Compose. Nothing is hosted |
 | Hero chart in this README | **Static image** from a local run on the current OWID file |
 | Metabase screenshots | **Static images** from a local run on OWID's **legacy** file (before Nov 2026); not yet regenerated |
@@ -112,7 +112,8 @@ make gate-check  # proves bad data fails the build and never reaches the marts
 ```
 
 By default the briefing step uses no model — it just formats the numbers. To try
-the optional local LLM instead, run with `BRIEFING_BACKEND=local` (the first run
+the optional local LLM instead, `pip install -r requirements-llm.txt` (torch and
+transformers aren't in the core install) and run with `BRIEFING_BACKEND=local` (the first run
 downloads a small flan-t5 model, ~250MB, cached after; `LOCAL_MODEL=google/flan-t5-small`
 uses less memory).
 
@@ -173,7 +174,7 @@ downstream of it, so bad data never reaches the marts. 41 tests:
 - **Freshness:** the newest data year is at most 3 years old (singular test), and
   `dbt source freshness` checks the load ran in the last 8 days (warn) / 35 days (error)
 
-Python: 13 pytest tests cover the download, retry, ETag, schema-drift and load logic
+Python: 18 pytest tests cover the download, retry, ETag, skip-after-pass, candidate/promote, schema-drift and load logic (plus 8 Airflow DAG tests in `tests/dags/`)
 with no network.
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
@@ -182,13 +183,17 @@ CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
 |---|---|
 | `lint-and-unit` | ruff + pytest |
 | `dbt-duckdb` | ingest the sample file → `dbt build` → source freshness → briefings, then `scripts/check_gate_blocks_bad_data.sh` |
-| `dbt-postgres` | the same on a Postgres 16 service container (`--target prod`) |
+| `dbt-postgres` | the same on a Postgres 16 service container (`--target prod`), including the bad-data gate check |
 | `live-smoke` | the full live OWID file on DuckDB. Allowed to fail without blocking a PR, so an OWID outage doesn't block unrelated work |
 
 CI installs exact versions from `requirements-ci.txt`.
 
 Staging drops OWID's non-country aggregates (World, regions, etc.) by keeping only
-rows with a 3-letter ISO code.
+rows with a 3-letter ISO code. **Known gap:** OWID gives Kosovo no ISO code, so it's
+dropped too, although it has data for 2000–2025. Historical entities (USSR,
+Yugoslavia, Czechoslovakia, East and West Germany, Serbia and Montenegro) are also
+dropped, which is intended. Mapping Kosovo to the World Bank's code `XKX` is
+planned with the World Bank source (PR 3).
 
 ## Orchestration
 
@@ -199,10 +204,14 @@ hosted, and no Airflow schedule runs unless you start Airflow yourself.
 
 | DAG | Schedule | Tasks |
 |---|---|---|
-| `owid_energy` | weekly (`@weekly`, no catchup, one run at a time) | `extract_load`: download with retries (4 per request, plus 3 task retries with exponential backoff), land with sha256, replace `raw_energy`. Exits 99 → **skipped** when the warehouse already holds the exact same file, so nothing downstream runs. → `quality_gate`: `dbt source freshness` + `dbt build --select staging` (staging models and all their tests). No retries, since a failed test is a data problem. Emits the asset `warehouse_staging_owid_energy` **only if every test passes** |
+| `owid_energy` | weekly (`@weekly`, no catchup, one run at a time) | 1. `extract_load`: download with retries (4 per request, plus 3 task retries with exponential backoff), land with sha256, load into **`raw_energy__candidate`**. Exits 99 → **skipped** only if this exact file is **the last one that passed the gate**. 2. `quality_gate`: `dbt source freshness` + `dbt build --select staging` against the candidate, in its own schema (`gate_owid_energy`). No retries, since a failed test is a data problem. 3. `promote`: copy the candidate into `raw_energy` and record its sha256 as passed (`pipeline_state`), in one transaction. 4. `publish_staging`: rebuild production staging, then emit the asset `warehouse_staging_owid_energy` |
 | `dbt_marts` | when that asset updates | `build_marts`: `dbt build --select marts` (marts + their tests) |
 
-So a failed test stops at the gate, and the marts keep the last good data. Every
+So an unchecked file never reaches `raw_energy`, the production staging view or the
+marts: if the gate fails, all three keep the last data that passed, and the run is
+red. Because "unchanged" means "the same as the last file that *passed*", a file
+that failed is re-tested and fails again, visibly, on every run until upstream
+changes it. It isn't skipped as green. Every
 task that writes to the warehouse uses the 1-slot pool `warehouse_writer` (DuckDB
 allows one writer). Airflow and the pipeline run in **separate Python
 environments**: Airflow 3.4 pins SQLAlchemy 2.0 and the pipeline uses 2.1, so the
@@ -212,7 +221,7 @@ Run it without Docker:
 
 ```bash
 make airflow-setup   # .venv-airflow + .venv-pipeline (Airflow 3.4.0 with its constraints file)
-make airflow-smoke   # runs both DAGs on the sample file and checks the 4 behaviours below
+make airflow-smoke   # runs both DAGs on the sample file and checks the 6 behaviours below
 make airflow-ui      # Airflow on http://localhost:8080 (login printed in the terminal)
 ```
 
@@ -227,13 +236,17 @@ docker compose logs airflow | grep "Password for user"   # the generated admin l
 The DAGs are created paused. Unpause `owid_energy` and `dbt_marts` in the UI to
 let the weekly schedule run.
 
-`make airflow-smoke` (also run in CI) checks four things:
-1. `owid_energy` loads the sample and the gate passes.
+`make airflow-smoke` (also run in CI) checks six things:
+1. `owid_energy` loads the sample into the candidate, the gate passes, and it's promoted.
 2. `dbt_marts` builds and its tests pass.
 3. Running `owid_energy` again on the same file loads nothing ("nothing to load")
    and emits no asset event.
-4. On a copy with a 140% share and a negative carbon intensity, the gate fails, no
-   asset event is emitted, and the marts keep their previous values.
+4. On a copy with a 140% share and a negative carbon intensity, the gate fails,
+   nothing is promoted, no asset event is emitted, and `raw_energy` and the marts
+   keep their previous values.
+5. **Fail, then re-run:** the same bad file on the next run is re-tested and fails
+   again. It isn't skipped as "unchanged".
+6. A fixed file passes, is promoted, and emits a new asset event.
 
 ### GitHub Actions
 
@@ -263,7 +276,7 @@ and the committed sample use). The LLM backends are optional; set `BRIEFING_BACK
 switch:
 
 - `template` — no model, formats the facts (default)
-- `local` — flan-t5 via transformers, offline, no cost
+- `local` — flan-t5 via transformers, offline, no cost (needs `requirements-llm.txt`)
 - `hf` — Hugging Face inference API (`HF_TOKEN`)
 - `claude` — Anthropic API (`ANTHROPIC_API_KEY`)
 
