@@ -36,11 +36,12 @@ them; the chart below, the Metabase dashboards, and the per-country briefings al
 read from that model.
 
 Note on the metric: the ranking uses renewables' share of **primary energy** (total
-energy supply), not of electricity. Some Metabase titles say "electricity"; that
-wording is being fixed in the revamp. Electricity-generation shares are now also in
-`fct_country_energy`.
+energy supply, OWID's 2026 method), not of electricity. The Metabase overview was
+titled "Global electricity & the shift to renewables"; `build_dashboard.py` now names
+it "Renewables' share of total energy" (the screenshots still show the old title).
+Electricity-generation shares are now also in `fct_country_energy`.
 
-![Renewables' share of energy, 2000 vs latest, top 15 countries](dashboard/decarbonization_leaderboard.png)
+![Renewables' share of total energy supply, 2000 vs latest, top 15 countries](dashboard/decarbonization_leaderboard.png)
 
 _This is a matplotlib chart written by `dashboard/hero_chart.py` — not a Metabase
 screenshot. It's committed so the result shows on GitHub without running anything.
@@ -126,7 +127,7 @@ for the quick-start.
 
 `build_dashboard.py` provisions two dashboards through the Metabase API:
 
-**Global electricity & the shift to renewables** — who's decarbonising fastest
+**Renewables' share of total energy** (named "Global electricity & the shift to renewables" in the screenshot below) — who's decarbonising fastest
 (the leaderboard), the biggest electricity consumers, renewables share over time,
 and the per-country briefings.
 

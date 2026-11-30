@@ -2,7 +2,7 @@
 
 Two Metabase dashboards on the energy marts:
 
-- **Global electricity & the shift to renewables** — who's decarbonising fastest
+- **Renewables' share of total energy** — who's decarbonising fastest
   (the leaderboard), the biggest electricity consumers, renewables share over time,
   and the per-country briefings.
 - **Country deep-dive** — pick a country from a dropdown to see its plain-English
@@ -60,7 +60,7 @@ All optional — defaults match the local `docker-compose` stack:
 
 ## Tiles
 
-**Global electricity & the shift to renewables**
+**Renewables' share of total energy**
 
 | Tile | Type | Source |
 |---|---|---|

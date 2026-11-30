@@ -2,61 +2,61 @@
 _Backend: `template` · generated 2026-11-30_
 
 ### China
-China ranks 27 of 79 for growth in renewable energy since 2000 — in the middle of the pack, with only a slow shift toward renewables. Renewables went from 2% to 9% of its energy (+7 points), while it used 10,564 TWh of electricity in 2025 (88% still fossil).
+China ranks 27 of 79 for growth in renewables' share of total energy supply since 2000, in the middle of the pack. Renewables went from 2% to 9% of its total energy supply (+7 points). It used 10,564 TWh of electricity in 2025, 58% of it generated from fossil fuels.
 
 ### United States
-United States ranks 44 of 79 for growth in renewable energy since 2000 — in the middle of the pack, with only a slow shift toward renewables. Renewables went from 2% to 7% of its energy (+5 points), while it used 4,536 TWh of electricity in 2025 (83% still fossil).
+United States ranks 44 of 79 for growth in renewables' share of total energy supply since 2000, in the middle of the pack. Renewables went from 2% to 7% of its total energy supply (+5 points). It used 4,536 TWh of electricity in 2025, 57% of it generated from fossil fuels.
 
 ### India
-India ranks 52 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with only a slow shift toward renewables. Renewables went from 2% to 6% of its energy (+3 points), while it used 2,083 TWh of electricity in 2025 (93% still fossil).
+India ranks 52 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 2% to 6% of its total energy supply (+3 points). It used 2,083 TWh of electricity in 2025, 73% of it generated from fossil fuels.
 
 ### Russia
-Russia ranks 69 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with only a slow shift toward renewables. Renewables went from 2% to 3% of its energy (roughly flat), while it used 1,176 TWh of electricity in 2025 (90% still fossil).
+Russia ranks 69 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 2% to 3% of its total energy supply (roughly flat). It used 1,176 TWh of electricity in 2025, 64% of it generated from fossil fuels.
 
 ### Japan
-Japan ranks 41 of 79 for growth in renewable energy since 2000 — in the middle of the pack, with only a slow shift toward renewables. Renewables went from 2% to 8% of its energy (+6 points), while it used 1,030 TWh of electricity in 2025 (86% still fossil).
+Japan ranks 41 of 79 for growth in renewables' share of total energy supply since 2000, in the middle of the pack. Renewables went from 2% to 8% of its total energy supply (+6 points). It used 1,030 TWh of electricity in 2025, 67% of it generated from fossil fuels.
 
 ### Brazil
-Brazil ranks 9 of 79 for growth in renewable energy since 2000 — near the top of the pack, with a steady shift toward renewables. Renewables went from 23% to 36% of its energy (+13 points), while it used 762 TWh of electricity in 2025 (62% still fossil).
+Brazil ranks 9 of 79 for growth in renewables' share of total energy supply since 2000, near the top of the pack. Renewables went from 23% to 36% of its total energy supply (+13 points). It used 762 TWh of electricity in 2025, 11% of it generated from fossil fuels.
 
 ### Canada
-Canada ranks 59 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with only a slow shift toward renewables. Renewables went from 13% to 14% of its energy (+1 points), while it used 646 TWh of electricity in 2025 (78% still fossil).
+Canada ranks 59 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 13% to 14% of its total energy supply (+1 points). It used 646 TWh of electricity in 2025, 23% of it generated from fossil fuels.
 
 ### South Korea
-South Korea ranks 53 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with only a slow shift toward renewables. Renewables went from 0% to 3% of its energy (+3 points), while it used 625 TWh of electricity in 2025 (81% still fossil).
+South Korea ranks 53 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 0% to 3% of its total energy supply (+3 points). It used 625 TWh of electricity in 2025, 60% of it generated from fossil fuels.
 
 ### Germany
-Germany ranks 7 of 79 for growth in renewable energy since 2000 — near the top of the pack, with a steady shift toward renewables. Renewables went from 1% to 15% of its energy (+14 points), while it used 520 TWh of electricity in 2025 (85% still fossil).
+Germany ranks 7 of 79 for growth in renewables' share of total energy supply since 2000, near the top of the pack. Renewables went from 1% to 15% of its total energy supply (+14 points). It used 520 TWh of electricity in 2025, 41% of it generated from fossil fuels.
 
 ### France
-France ranks 38 of 79 for growth in renewable energy since 2000 — in the middle of the pack, with only a slow shift toward renewables. Renewables went from 3% to 8% of its energy (+6 points), while it used 477 TWh of electricity in 2025 (45% still fossil).
+France ranks 38 of 79 for growth in renewables' share of total energy supply since 2000, in the middle of the pack. Renewables went from 3% to 8% of its total energy supply (+6 points). It used 477 TWh of electricity in 2025, 5% of it generated from fossil fuels.
 
 ### Saudi Arabia
-Saudi Arabia ranks 66 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with only a slow shift toward renewables. Renewables went from 0% to 0% of its energy (+1 points), while it used 455 TWh of electricity in 2024 (100% still fossil).
+Saudi Arabia ranks 66 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 0% to 0% of its total energy supply (+1 points). It used 455 TWh of electricity in 2024, 98% of it generated from fossil fuels.
 
 ### Iran
-Iran ranks 70 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with only a slow shift toward renewables. Renewables went from 0% to 0% of its energy (roughly flat), while it used 396 TWh of electricity in 2025 (99% still fossil).
+Iran ranks 70 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 0% to 0% of its total energy supply (roughly flat). It used 396 TWh of electricity in 2025, 94% of it generated from fossil fuels.
 
 ### Indonesia
-Indonesia ranks 31 of 79 for growth in renewable energy since 2000 — in the middle of the pack, with only a slow shift toward renewables. Renewables went from 5% to 13% of its energy (+7 points), while it used 372 TWh of electricity in 2024 (87% still fossil).
+Indonesia ranks 31 of 79 for growth in renewables' share of total energy supply since 2000, in the middle of the pack. Renewables went from 5% to 13% of its total energy supply (+7 points). It used 372 TWh of electricity in 2024, 82% of it generated from fossil fuels.
 
 ### Mexico
-Mexico ranks 75 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with essentially no shift toward renewables. Renewables went from 6% to 6% of its energy (roughly flat), while it used 357 TWh of electricity in 2025 (93% still fossil).
+Mexico ranks 75 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 6% to 6% of its total energy supply (roughly flat). It used 357 TWh of electricity in 2025, 74% of it generated from fossil fuels.
 
 ### Turkey
-Turkey ranks 16 of 79 for growth in renewable energy since 2000 — near the top of the pack, with a steady shift toward renewables. Renewables went from 4% to 14% of its energy (+10 points), while it used 352 TWh of electricity in 2025 (86% still fossil).
+Turkey ranks 16 of 79 for growth in renewables' share of total energy supply since 2000, near the top of the pack. Renewables went from 4% to 14% of its total energy supply (+10 points). It used 352 TWh of electricity in 2025, 57% of it generated from fossil fuels.
 
 ### United Kingdom
-United Kingdom ranks 6 of 79 for growth in renewable energy since 2000 — near the top of the pack, with a steady shift toward renewables. Renewables went from 1% to 15% of its energy (+14 points), while it used 321 TWh of electricity in 2025 (79% still fossil).
+United Kingdom ranks 6 of 79 for growth in renewables' share of total energy supply since 2000, near the top of the pack. Renewables went from 1% to 15% of its total energy supply (+14 points). It used 321 TWh of electricity in 2025, 36% of it generated from fossil fuels.
 
 ### Vietnam
-Vietnam ranks 46 of 79 for growth in renewable energy since 2000 — in the middle of the pack, with only a slow shift toward renewables. Renewables went from 8% to 12% of its energy (+4 points), while it used 314 TWh of electricity in 2025 (88% still fossil).
+Vietnam ranks 46 of 79 for growth in renewables' share of total energy supply since 2000, in the middle of the pack. Renewables went from 8% to 12% of its total energy supply (+4 points). It used 314 TWh of electricity in 2025, 55% of it generated from fossil fuels.
 
 ### Italy
-Italy ranks 15 of 79 for growth in renewable energy since 2000 — near the top of the pack, with a steady shift toward renewables. Renewables went from 5% to 15% of its energy (+11 points), while it used 312 TWh of electricity in 2025 (85% still fossil).
+Italy ranks 15 of 79 for growth in renewables' share of total energy supply since 2000, near the top of the pack. Renewables went from 5% to 15% of its total energy supply (+11 points). It used 312 TWh of electricity in 2025, 51% of it generated from fossil fuels.
 
 ### Taiwan
-Taiwan ranks 54 of 79 for growth in renewable energy since 2000 — near the bottom of the pack, with only a slow shift toward renewables. Renewables went from 1% to 3% of its energy (+3 points), while it used 288 TWh of electricity in 2025 (96% still fossil).
+Taiwan ranks 54 of 79 for growth in renewables' share of total energy supply since 2000, near the bottom of the pack. Renewables went from 1% to 3% of its total energy supply (+3 points). It used 288 TWh of electricity in 2025, 87% of it generated from fossil fuels.
 
 ### Australia
-Australia ranks 33 of 79 for growth in renewable energy since 2000 — in the middle of the pack, with only a slow shift toward renewables. Renewables went from 2% to 8% of its energy (+6 points), while it used 286 TWh of electricity in 2025 (92% still fossil).
+Australia ranks 33 of 79 for growth in renewables' share of total energy supply since 2000, in the middle of the pack. Renewables went from 2% to 8% of its total energy supply (+6 points). It used 286 TWh of electricity in 2025, 61% of it generated from fossil fuels.

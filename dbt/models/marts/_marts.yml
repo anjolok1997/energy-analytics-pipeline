@@ -2,7 +2,9 @@ version: 2
 
 models:
   - name: dim_country
-    description: "One row per country with most recent population and GDP."
+    description: >
+      One row per country with most recent population and GDP. latest_gdp is OWID's
+      Maddison series (2011 international-$), which ends in 2022.
     columns:
       - name: iso_code
         description: "3-letter ISO country code (primary key)."
