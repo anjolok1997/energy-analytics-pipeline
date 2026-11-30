@@ -8,9 +8,26 @@ sources:
     schema: "{{ 'main' if target.type == 'duckdb' else 'public' }}"
     tables:
       - name: raw_energy
-        description: "Curated subset of the OWID global energy dataset (country x year)."
+        description: >
+          Curated subset of OWID's energy dataset (country x year), from OWID's data
+          catalog file (owid_energy.csv). Column names are the catalog's names; see
+          ingest/owid_energy.py for the mapping to OWID's legacy names.
+        # Freshness of the *load* (did the pipeline run recently?). Freshness of the
+        # *data* (latest year published) is checked by a singular test.
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 8, period: day}
+          error_after: {count: 35, period: day}
         columns:
           - name: country
-            description: "Entity name. Includes non-country aggregates (e.g. 'World', 'ASEAN (Ember)') that staging filters out."
+            description: "Entity name. Includes non-country aggregates (e.g. 'World', 'Europe (Ember)') that staging filters out."
+            data_tests:
+              - not_null
           - name: year
             description: "Calendar year of observation."
+            data_tests:
+              - not_null
+          - name: _source_sha256
+            description: "sha256 of the landed source file this row came from."
+            data_tests:
+              - not_null

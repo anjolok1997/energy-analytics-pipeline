@@ -1,5 +1,7 @@
 version: 2
 
+# Shares get a 0.01-point tolerance above 100: OWID publishes a few values like
+# 100.00001 from floating-point rounding.
 models:
   - name: stg_energy
     description: "Cleaned, typed, country-only energy observations at country-year grain."
@@ -15,3 +17,71 @@ models:
       - name: year
         data_tests:
           - not_null
+          - value_between:
+              arguments: {min_value: 1700, max_value: "{{ modules.datetime.date.today().year }}"}
+      - name: population
+        description: "Population (OWID)."
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0}
+      - name: gdp
+        description: >
+          OWID's GDP series: Maddison Project Database 2023, international-$ at 2011 prices.
+          Ends in 2022. Not used on the planned site, which uses World Bank GDP instead.
+      - name: energy_intensity_kwh_per_dollar
+        description: >
+          kWh of total energy supply per international-$ of GDP, computed by OWID from
+          Maddison GDP (2011 international-$). Ends in 2022. Kept for reference only;
+          the planned site doesn't show it (it will use World Bank GDP).
+      - name: electricity_generation_twh
+        description: "Electricity generation, TWh."
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 20000}
+      - name: electricity_demand_twh
+        description: "Electricity demand, TWh."
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 20000}
+      - name: electricity_emissions_mtco2e
+        description: "Lifecycle greenhouse-gas emissions from electricity generation, MtCO₂e (Ember via OWID)."
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0}
+      - name: electricity_carbon_intensity_gco2e_per_kwh
+        description: "Lifecycle carbon intensity of electricity generation, gCO₂e per kWh (Ember via OWID)."
+        data_tests:
+          - value_between:
+              arguments: {min_value: 0, max_value: 1500}
+      - name: renewables_share_pct
+        description: "% of total energy supply (primary energy, OWID's 2026 method). Not a share of electricity."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: low_carbon_share_pct
+        description: "% of total energy supply (primary energy, OWID's 2026 method). Not a share of electricity."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: fossil_share_pct
+        description: "% of total energy supply (primary energy, OWID's 2026 method). Not a share of electricity."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: solar_share_pct
+        description: "% of total energy supply (primary energy, OWID's 2026 method). Not a share of electricity."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: wind_share_pct
+        description: "% of total energy supply (primary energy, OWID's 2026 method). Not a share of electricity."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: renewables_electricity_share_pct
+        description: "% of electricity generation."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: low_carbon_electricity_share_pct
+        description: "% of electricity generation."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: fossil_electricity_share_pct
+        description: "% of electricity generation."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}

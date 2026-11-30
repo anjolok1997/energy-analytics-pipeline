@@ -31,7 +31,8 @@ select
     d.energy_intensity_kwh_per_dollar,
     d.electricity_emissions_mtco2e,
     d.renewables_share_pct,
-    d.fossil_share_pct
+    d.fossil_share_pct,
+    d.fossil_electricity_share_pct
 from demand_years d
 inner join {{ ref('dim_country') }} c
     on d.iso_code = c.iso_code

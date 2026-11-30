@@ -3,7 +3,7 @@ Provision the Metabase dashboards from scratch via the Metabase REST API.
 
 Builds two dashboards, each tile answering one plain question:
 
-  Overview — "Global electricity & the shift to renewables"
+  Overview — "Renewables' share of total energy"
     * Who's decarbonising fastest   (leaderboard: renewables growth since 2000)
     * Biggest electricity consumers
     * Renewables share over time
@@ -126,8 +126,8 @@ def archive_previous(session):
         items = api(session, "GET", coll)
         items = items.get("data", items) if isinstance(items, dict) else items
         for it in items:
-            if it.get("name", "").startswith(("Global electricity", "Country deep-dive",
-                                              "Global Energy Analytics")) or \
+            if it.get("name", "").startswith(("Global electricity", "Renewables' share of total energy",
+                                              "Country deep-dive", "Global Energy Analytics")) or \
                it.get("name") in CARD_NAMES:
                 try:
                     api(session, "PUT", f"{coll}/{it['id']}", json={"archived": True})
@@ -186,7 +186,7 @@ def build_overview(session, db_id):
     ), "row": 0, "col": 12, "size_x": 12, "size_y": 8})
 
     cards.append({"id": make_card(
-        session, db_id, "Renewables share of energy over time",
+        session, db_id, "Renewables' share of total energy supply over time",
         f"""select year, country, round(cast(renewables_share_pct as numeric), 1) as renewables_share_pct
             from {ANALYTICS}.mart_renewables_transition
             where country in ('Denmark','Germany','United Kingdom','China','United States','India')
@@ -204,7 +204,7 @@ def build_overview(session, db_id):
     ), "row": 8, "col": 12, "size_x": 12, "size_y": 8})
 
     dash = api(session, "POST", "/dashboard", json={
-        "name": "Global electricity & the shift to renewables",
+        "name": "Renewables' share of total energy",
         "description": "Which countries are moving to renewables the fastest, who uses "
                        "the most power, and how the mix has changed — from the OWID energy "
                        "dataset via dbt.",

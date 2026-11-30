@@ -39,7 +39,7 @@ def load_facts(engine):
     snapshot = pd.read_sql(
         f"""
         select iso_code, country, snapshot_year, electricity_demand_twh,
-               renewables_share_pct, fossil_share_pct
+               renewables_share_pct, fossil_electricity_share_pct
         from {schema}.mart_latest_snapshot
         order by electricity_demand_twh desc
         limit {TOP_N}
@@ -63,7 +63,10 @@ def build_context(row: pd.Series, board: pd.DataFrame) -> dict:
         "country": row["country"],
         "year": int(row["snapshot_year"]),
         "demand_twh": float(row["electricity_demand_twh"]),
-        "fossil_pct": float(row["fossil_share_pct"]),
+        # fossil share of *electricity generation*, so it can sit next to TWh of
+        # electricity; None when OWID has no electricity mix for that year
+        "fossil_elec_pct": (None if pd.isna(row["fossil_electricity_share_pct"])
+                            else float(row["fossil_electricity_share_pct"])),
         "renew_now": float(row["renewables_share_pct"]),
         "rank": None,
     }
@@ -82,15 +85,14 @@ def make_prompt(ctx: dict) -> str:
     if ctx["rank"] is not None:
         facts = (
             f"It ranks {ctx['rank']} of {ctx['countries']} countries for growth in "
-            f"renewables since 2000: renewables' share of energy went from "
+            f"renewables since 2000: renewables' share of total energy supply went from "
             f"{ctx['renew_2000']:.1f}% in 2000 to {ctx['renew_now']:.1f}% in {ctx['year']} "
-            f"({ctx['change_pts']:+.1f} points). It used {ctx['demand_twh']:.0f} TWh of "
-            f"electricity in {ctx['year']}, currently {ctx['fossil_pct']:.0f}% fossil."
+            f"({ctx['change_pts']:+.1f} points). {_electricity_clause(ctx)}"
         )
     else:
         facts = (
-            f"In {ctx['year']} it used {ctx['demand_twh']:.0f} TWh of electricity; "
-            f"renewables are {ctx['renew_now']:.1f}% of energy, fossil {ctx['fossil_pct']:.0f}%."
+            f"Renewables are {ctx['renew_now']:.1f}% of its total energy supply in "
+            f"{ctx['year']}. {_electricity_clause(ctx)}"
         )
     return (
         f"Write a plain-English two-sentence read on how {ctx['country']} is doing in "
@@ -144,33 +146,43 @@ def _claude(prompt: str) -> str:
     return msg.content[0].text.strip()
 
 
+def _electricity_clause(ctx: dict) -> str:
+    # Electricity facts only: TWh of electricity with the fossil share *of electricity*.
+    if ctx["fossil_elec_pct"] is None:
+        return f"It used {ctx['demand_twh']:,.0f} TWh of electricity in {ctx['year']}."
+    return (
+        f"It used {ctx['demand_twh']:,.0f} TWh of electricity in {ctx['year']}, "
+        f"{ctx['fossil_elec_pct']:.0f}% of it generated from fossil fuels."
+    )
+
+
 def _template(ctx: dict) -> str:
     # No model: phrase the leaderboard result straight from the numbers.
     # Deterministic, so it's what CI runs and what the committed sample uses.
+    # "Renewables share" is of total energy supply (OWID's 2026 method); the
+    # fossil figure is of electricity, and the two are never mixed in one clause.
+    # No "rapid/slow shift" adjectives: their point thresholds were set for OWID's
+    # old method and no longer mean the same thing.
     if ctx["rank"] is None:
         return (
-            f"{ctx['country']} used about {ctx['demand_twh']:,.0f} TWh of electricity in "
-            f"{ctx['year']}, currently {ctx['renew_now']:.0f}% renewables and "
-            f"{ctx['fossil_pct']:.0f}% fossil. (No 2000 baseline, so it isn't ranked.)"
+            f"{ctx['country']}: renewables are {ctx['renew_now']:.0f}% of its total energy "
+            f"supply in {ctx['year']}. {_electricity_clause(ctx)} "
+            f"(No 2000 baseline, so it isn't ranked.)"
         )
     chg = ctx["change_pts"]
-    if chg >= 20:
-        pace = "a rapid shift to renewables"
-    elif chg >= 8:
-        pace = "a steady shift toward renewables"
-    elif chg > 0:
-        pace = "only a slow shift toward renewables"
-    else:
-        pace = "essentially no shift toward renewables"
     top = ctx["rank"] <= ctx["countries"] * 0.25
-    standing = "near the top of" if top else "in the middle of" if ctx["rank"] <= ctx["countries"] * 0.6 else "near the bottom of"
+    if top:
+        standing = "near the top of"
+    elif ctx["rank"] <= ctx["countries"] * 0.6:
+        standing = "in the middle of"
+    else:
+        standing = "near the bottom of"
     change_str = "roughly flat" if abs(chg) < 0.5 else f"{chg:+.0f} points"
     return (
-        f"{ctx['country']} ranks {ctx['rank']} of {ctx['countries']} for growth in renewable "
-        f"energy since 2000 — {standing} the pack, with {pace}. Renewables went from "
-        f"{ctx['renew_2000']:.0f}% to {ctx['renew_now']:.0f}% of its energy "
-        f"({change_str}), while it used {ctx['demand_twh']:,.0f} TWh of electricity in "
-        f"{ctx['year']} ({ctx['fossil_pct']:.0f}% still fossil)."
+        f"{ctx['country']} ranks {ctx['rank']} of {ctx['countries']} for growth in renewables' "
+        f"share of total energy supply since 2000, {standing} the pack. Renewables went from "
+        f"{ctx['renew_2000']:.0f}% to {ctx['renew_now']:.0f}% of its total energy supply "
+        f"({change_str}). {_electricity_clause(ctx)}"
     )
 
 
@@ -190,7 +202,7 @@ def main() -> int:
         rows.append({
             "country": ctx["country"], "snapshot_year": ctx["year"],
             "briefing": text, "model_backend": BACKEND,
-            "generated_at": dt.datetime.now(dt.timezone.utc),
+            "generated_at": dt.datetime.now(dt.UTC),
         })
         md += [f"### {ctx['country']}", text, ""]
         print(f"[brief]   {ctx['country']}")

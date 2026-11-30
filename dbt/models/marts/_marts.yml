@@ -2,7 +2,9 @@ version: 2
 
 models:
   - name: dim_country
-    description: "One row per country with most recent population and GDP."
+    description: >
+      One row per country with most recent population and GDP. latest_gdp is OWID's
+      Maddison series (2011 international-$), which ends in 2022.
     columns:
       - name: iso_code
         description: "3-letter ISO country code (primary key)."
@@ -22,11 +24,15 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_country')
-              field: iso_code
+              arguments:
+                to: ref('dim_country')
+                field: iso_code
 
   - name: mart_renewables_transition
-    description: "Country-year generation-mix shares from 2000 onward for trend charts."
+    description: >
+      Country-year shares of primary energy (renewables, low-carbon, fossil) from
+      2000 onward, for trend charts. These are shares of all energy, not of
+      electricity generation.
 
   - name: mart_latest_snapshot
     description: "Latest reported year per country for ranking and comparison tiles."
@@ -37,14 +43,25 @@ models:
           - unique
 
   - name: mart_decarbonization_leaderboard
-    description: "Countries ranked by growth in renewables' share of energy since 2000."
+    description: "Countries ranked by growth in renewables' share of primary energy since 2000."
     columns:
+      - name: renewables_share_2000
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: renewables_share_latest
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.01}}
+      - name: renewables_change_pts
+        data_tests:
+          - value_between: {arguments: {min_value: -100, max_value: 100}}
       - name: iso_code
         data_tests:
           - not_null
           - unique
       - name: rank_fastest
-        description: "1 = biggest increase in renewables share since 2000."
+        description: >
+          1 = biggest increase in renewables share since 2000. Ties are broken by
+          row_number(), so ranks are always unique.
         data_tests:
           - not_null
           - unique

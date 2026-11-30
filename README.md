@@ -16,28 +16,32 @@ on your own machine.
 
 | Part | Status |
 |---|---|
-| Ingest of OWID energy CSV → DuckDB or Postgres | **Works and runs in CI** (DuckDB, live download on each run) |
-| dbt staging + marts | **Works and runs in CI** on DuckDB. The Postgres target works locally but is **not tested in CI** yet |
-| dbt tests | **16 tests, run in CI**: `not_null`, `unique` and one `relationships` test. No value-range, freshness or row-count tests yet |
+| Ingest of OWID energy CSV → DuckDB or Postgres | **Works and runs in CI.** Retries, skips unchanged files (ETag), records a sha256 per load, and fails loudly if upstream renames columns |
+| dbt staging + marts | **Built in CI on both DuckDB and Postgres**, using a small sample of real OWID rows (`tests/fixtures/`), plus a separate CI job on the full live file |
+| dbt tests | **41 data tests (one is warning-only) + 1 source freshness check, run in CI**: keys, joins, value ranges (shares 0–100, carbon intensity 0–1500 g/kWh), shares adding up to 100, row-count floors, and data-year freshness. A CI step also feeds in deliberately bad data and checks that the build fails and the marts aren't built |
+| Python tests | **13 pytest tests, run in CI**, no network (download, retry, ETag, schema-drift and load logic) |
 | Metabase dashboards | **Local only.** Built by `make dashboard` on your machine via Docker Compose. Nothing is hosted |
-| Screenshots and hero chart in this README | **Static images** from a local run, committed to the repo |
+| Hero chart in this README | **Static image** from a local run on the current OWID file |
+| Metabase screenshots | **Static images** from a local run on OWID's **legacy** file (before Nov 2026); not yet regenerated |
 | dbt docs site | **Published** to GitHub Pages from `main` |
 | Country briefings | **Template text, no AI by default.** Optional LLM backends exist but are off. Being replaced (see Roadmap) |
 | Refresh | **Manual only** (`workflow_dispatch`). It rebuilds inside the CI runner and publishes nothing |
-| Data | **Real** OWID data; nothing synthetic. It is OWID's **legacy** energy file, which OWID no longer updates (see [Data](#data)) |
+| Data | **Real** OWID data; nothing synthetic. OWID's current catalog energy file (see [Data](#data)) |
 | Hosted / "live" deployment | **None** |
 
-Data is [Our World in Data's energy dataset](https://github.com/owid/energy-data)
+Data is [Our World in Data's energy dataset](https://ourworldindata.org/energy)
 (country × year electricity and energy metrics). The main question it answers is
 which countries have moved to renewables the fastest since 2000. A dbt model ranks
 them; the chart below, the Metabase dashboards, and the per-country briefings all
 read from that model.
 
-Note on the metric: the ranking uses renewables' share of **primary energy** (all
-energy use), not of electricity. Some dashboard titles say "electricity"; that
-wording is being fixed in the revamp.
+Note on the metric: the ranking uses renewables' share of **primary energy** (total
+energy supply, OWID's 2026 method), not of electricity. The Metabase overview was
+titled "Global electricity & the shift to renewables"; `build_dashboard.py` now names
+it "Renewables' share of total energy" (the screenshots still show the old title).
+Electricity-generation shares are now also in `fct_country_energy`.
 
-![Renewables' share of energy, 2000 vs latest, top 15 countries](dashboard/decarbonization_leaderboard.png)
+![Renewables' share of total energy supply, 2000 vs latest, top 15 countries](dashboard/decarbonization_leaderboard.png)
 
 _This is a matplotlib chart written by `dashboard/hero_chart.py` — not a Metabase
 screenshot. It's committed so the result shows on GitHub without running anything.
@@ -66,8 +70,7 @@ flowchart LR
 - GitHub Actions for CI and an on-demand refresh
 - Metabase for the dashboards (local)
 
-The dbt models are written to run on both DuckDB and Postgres; only DuckDB is
-exercised in CI today. There's also a Dagster version of the pipeline in
+The dbt models run on both DuckDB and Postgres, and CI builds both. There's also a Dagster version of the pipeline in
 `orchestration/` as a reference; it isn't deployed or tested.
 
 ## Run it locally
@@ -83,6 +86,18 @@ python ingest/briefings.py                        # briefings -> warehouse + mar
 ```
 
 Or `make pipeline`. That leaves a `warehouse.duckdb` with the full model graph.
+
+The download lands in `data/raw/owid_energy/` with a `manifest.json` (URL, ETag,
+sha256). Re-running skips the download if OWID's file hasn't changed.
+
+Run offline on the bundled sample instead (what CI does), and run the tests:
+
+```bash
+python ingest/load_energy_data.py --source-file tests/fixtures/owid_energy_sample.csv
+cd dbt && dbt build --profiles-dir . --vars '{min_countries: 10, min_countries_ranked: 5}' && cd ..
+make test        # ruff + pytest
+make gate-check  # proves bad data fails the build and never reaches the marts
+```
 
 By default the briefing step uses no model — it just formats the numbers. To try
 the optional local LLM instead, run with `BRIEFING_BACKEND=local` (the first run
@@ -112,7 +127,7 @@ for the quick-start.
 
 `build_dashboard.py` provisions two dashboards through the Metabase API:
 
-**Global electricity & the shift to renewables** — who's decarbonising fastest
+**Renewables' share of total energy** (named "Global electricity & the shift to renewables" in the screenshot below) — who's decarbonising fastest
 (the leaderboard), the biggest electricity consumers, renewables share over time,
 and the per-country briefings.
 
@@ -124,20 +139,41 @@ read, its renewables-vs-fossil transition over time, and its leaderboard rank.
 ![Country deep-dive dashboard in Metabase](dashboard/screenshots/country-deep-dive.png)
 
 _These are screenshots from a local run of the Metabase dashboards this repo
-builds. Nothing is hosted: run `make dashboard` to get the interactive version on
-your own machine._
+builds, taken on OWID's legacy file before the November 2026 switch, so their numbers
+are out of date. Nothing is hosted: run `make dashboard` to get the interactive
+version on your own machine._
 
 ## Tests
 
-`dbt build` runs the tests as part of the build (also in CI, on DuckDB only):
+`dbt build` runs the tests as part of the build. A failing test stops everything
+downstream of it, so bad data never reaches the marts. 41 tests:
 
-- `not_null` + `unique` surrogate keys at staging and fact grain
-- `not_null` + `unique` on `dim_country.iso_code`
-- `relationships`: every fact row's `iso_code` exists in `dim_country`
+- **Keys and joins:** `not_null` + `unique` surrogate keys at staging and fact grain,
+  `dim_country.iso_code`, and `relationships` from facts to `dim_country`
+- **Value ranges** (custom generic test `value_between`): every share 0–100 (with a
+  0.01 tolerance for OWID's rounding), electricity carbon intensity 0–1500 gCO₂e/kWh,
+  TWh and population non-negative, years plausible
+- **Consistency:** low-carbon + fossil shares of primary energy add up to 100 ± 1
+  (error); the same for electricity ± 5 (warning only, since OWID's electricity
+  shares can be a few points off)
+- **Completeness:** at least 150 countries in staging and 60 in the leaderboard
+  (lower limits on the CI sample via `--vars`)
+- **Freshness:** the newest data year is at most 3 years old (singular test), and
+  `dbt source freshness` checks the load ran in the last 8 days (warn) / 35 days (error)
 
-That's 16 tests in total. They check keys and joins only: there are no tests yet on
-value ranges, data freshness or row counts, no Python unit tests, and the Postgres
-target isn't built in CI. Those are the first items on the [Roadmap](#roadmap).
+Python: 13 pytest tests cover the download, retry, ETag, schema-drift and load logic
+with no network.
+
+CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
+
+| Job | What it does |
+|---|---|
+| `lint-and-unit` | ruff + pytest |
+| `dbt-duckdb` | ingest the sample file → `dbt build` → source freshness → briefings, then `scripts/check_gate_blocks_bad_data.sh` |
+| `dbt-postgres` | the same on a Postgres 16 service container (`--target prod`) |
+| `live-smoke` | the full live OWID file on DuckDB. Allowed to fail without blocking a PR, so an OWID outage doesn't block unrelated work |
+
+CI installs exact versions from `requirements-ci.txt`.
 
 Staging drops OWID's non-country aggregates (World, regions, etc.) by keeping only
 rows with a 3-letter ISO code.
@@ -177,8 +213,12 @@ switch:
 ## Layout
 
 ```
-ingest/          load_energy_data.py, briefings.py
+ingest/          common.py (download/load helpers), owid_energy.py (source), load_energy_data.py, briefings.py
+tests/           pytest + fixtures/ (sample of real OWID rows)
+scripts/         check_gate_blocks_bad_data.sh
+docs/changes/    notes on upstream changes (OWID file switch)
 dbt/models/      staging/ + marts/ (dim_country, fct_country_energy, 3 marts)
+dbt/tests/       generic/value_between.sql + singular/ tests
 dashboard/       build_dashboard.py (Metabase API), hero_chart.py (PNG)
 orchestration/   Dagster reference (not deployed)
 .github/         ci + scheduled refresh
@@ -187,25 +227,24 @@ docker-compose.yml, requirements.txt, Makefile
 
 ## Data
 
-Country-year figures come from [Our World in Data's energy dataset](https://github.com/owid/energy-data), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Our World in Data. That license covers the data; the Apache license below covers this repository's code.
+Country-year figures come from [Our World in Data's energy dataset](https://github.com/owid/energy-data) (catalog file `https://catalog.ourworldindata.org/energy/owid_energy/owid_energy.csv`), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Our World in Data. That license covers the data; the Apache license below covers this repository's code.
 
-The ingest currently downloads OWID's **legacy** energy CSV. OWID has marked that file
-"no longer updated" and moved the dataset to new files with a different way of
-measuring primary energy, so its figures will differ from what OWID's website shows
-today. Switching to the new files is the next pull request on the roadmap.
+In November 2026 the pipeline switched from OWID's legacy CSV (no longer updated) to
+the catalog file. The catalog file measures primary energy differently (physical
+energy content instead of the substitution method), so renewables shares are lower
+than before and the leaderboard order changed. See
+[docs/changes/owid-catalog-migration.md](docs/changes/owid-catalog-migration.md)
+for before/after numbers.
 
 ## Roadmap
 
 Planned, **not built yet**:
 
-1. Switch to OWID's current data files, with shared download/load code, value-range
-   and freshness tests, Python unit tests, and CI on both DuckDB and Postgres using
-   small sample files.
-2. Apache Airflow (run locally) with one DAG per source, retries, and dbt tests as a
+1. Apache Airflow (run locally) with one DAG per source, retries, and dbt tests as a
    gate before the dashboard tables update.
-3. More open sources: OWID CO₂/greenhouse gases, World Bank population and GDP, Ember
+2. More open sources: OWID CO₂/greenhouse gases, World Bank population and GDP, Ember
    electricity data, NASA GISTEMP temperature.
-4. A public static dashboard on GitHub Pages, built only when every test passes,
+3. A public static dashboard on GitHub Pages, built only when every test passes,
    including a data-health page.
 
 ## License

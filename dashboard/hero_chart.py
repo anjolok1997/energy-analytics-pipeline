@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 
 import matplotlib
+
 matplotlib.use("Agg")  # headless: no display needed
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -65,17 +66,18 @@ def render(df: pd.DataFrame) -> None:
                     color=GREEN, fontweight="bold")
 
     ax.set_xlim(-2, xmax + 12)
-    ax.set_xlabel("Renewables' share of energy (%)", fontsize=11, color=INK)
+    ax.set_xlabel("Renewables' share of total energy supply (%)", fontsize=11, color=INK)
     ax.set_title("Who's winning the shift to renewables",
                  fontsize=18, fontweight="bold", color=INK, pad=16, loc="left")
-    ax.text(0, 1.015, f"Change in renewables' share of energy, 2000 → {latest_year}. "
+    ax.text(0, 1.015, f"Change in renewables' share of total energy supply, 2000 → {latest_year}. "
             f"Top {len(df)} countries.", transform=ax.transAxes, fontsize=11, color="#5b6472")
 
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.tick_params(left=False)
     ax.grid(axis="x", color="#eceef1", zorder=0)
     ax.legend(loc="lower right", frameon=False, fontsize=10)
-    ax.text(0, -0.09, "Source: Our World in Data — Energy (CC BY 4.0)",
+    ax.text(0, -0.09, "Source: Our World in Data — Energy (CC BY 4.0). OWID's 2026 method "
+            "(total energy supply): not comparable with older OWID charts.",
             transform=ax.transAxes, fontsize=8.5, color="#8a929c")
 
     fig.tight_layout()

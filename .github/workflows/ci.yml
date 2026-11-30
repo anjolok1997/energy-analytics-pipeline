@@ -1,5 +1,7 @@
-# Build the pipeline on DuckDB and run the dbt tests on every push / PR.
-# A failing test fails the build.
+# Lint, unit tests, and the full pipeline on DuckDB and Postgres using a small
+# sample of real OWID rows (tests/fixtures/), so PR builds don't depend on the
+# network. A separate job runs on the full live OWID file.
+# Any failing dbt test fails the build.
 
 name: ci
 
@@ -7,30 +9,109 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SAMPLE: tests/fixtures/owid_energy_sample.csv
+  SAMPLE_VARS: "{min_countries: 10, min_countries_ranked: 5}"
+  BRIEFING_BACKEND: template
 
 jobs:
-  build-and-test:
+  lint-and-unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
+      - run: pip install -r requirements-ci.txt
+      - name: ruff
+        run: ruff check .
+      - name: pytest
+        run: python -m pytest -q
 
-      - name: Install deps (core only)
-        run: |
-          pip install pandas requests SQLAlchemy duckdb duckdb-engine \
-                      dbt-core dbt-duckdb
+  dbt-duckdb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-ci.txt
+      - name: Ingest sample
+        run: python ingest/load_energy_data.py --source-file "$SAMPLE"
+      - name: dbt build + tests
+        working-directory: dbt
+        run: dbt build --profiles-dir . --vars "$SAMPLE_VARS"
+      - name: dbt source freshness
+        working-directory: dbt
+        run: dbt source freshness --profiles-dir .
+      - name: Briefings (template backend)
+        run: python ingest/briefings.py
+      - name: Quality gate blocks bad data
+        run: scripts/check_gate_blocks_bad_data.sh
 
-      - name: Ingest
+  dbt-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: energy
+          POSTGRES_PASSWORD: energy
+          POSTGRES_DB: energy
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U energy"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      WAREHOUSE_URL: postgresql+psycopg2://energy:energy@localhost:5432/energy
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: energy
+      POSTGRES_PASSWORD: energy
+      POSTGRES_DB: energy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-ci.txt
+      - name: Ingest sample
+        run: python ingest/load_energy_data.py --source-file "$SAMPLE"
+      - name: dbt build + tests (Postgres)
+        working-directory: dbt
+        run: dbt build --profiles-dir . --target prod --vars "$SAMPLE_VARS"
+      - name: dbt source freshness (Postgres)
+        working-directory: dbt
+        run: dbt source freshness --profiles-dir . --target prod
+      - name: Briefings (template backend)
+        run: python ingest/briefings.py
+
+  live-smoke:
+    # The full, live OWID file. Allowed to fail so an upstream outage doesn't block
+    # unrelated PRs; a red run here still shows up in the checks list.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-ci.txt
+      - name: Ingest live OWID file
         run: python ingest/load_energy_data.py
-
       - name: dbt build + tests
         working-directory: dbt
         run: dbt build --profiles-dir .
-
-      - name: Enrich (template backend, no model download)
-        env:
-          BRIEFING_BACKEND: template
-        run: python ingest/briefings.py
