@@ -1,0 +1,62 @@
+# Build the dbt project on DuckDB and publish its docs (lineage, models, tests)
+# to GitHub Pages. Runs on pushes to main and on demand.
+
+name: dbt-docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: read the repo, write only to Pages.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install deps (core only)
+        run: |
+          pip install pandas requests SQLAlchemy duckdb duckdb-engine \
+                      dbt-core dbt-duckdb
+
+      - name: Ingest
+        run: python ingest/load_energy_data.py
+
+      - name: dbt build + docs
+        working-directory: dbt
+        run: |
+          dbt build --profiles-dir .
+          dbt docs generate --profiles-dir . --static
+          mkdir -p ../site
+          cp target/static_index.html ../site/index.html
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

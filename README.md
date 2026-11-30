@@ -4,6 +4,8 @@ An end-to-end analytics pipeline on a public dataset: ingest, warehouse, transfo
 and test with dbt, add a text-enrichment step, and serve it to a Metabase dashboard.
 Runs locally on DuckDB with no setup, or on Postgres + Metabase via Docker.
 
+**Live dbt docs:** [model lineage, columns and tests](https://anjolok1997.github.io/energy-analytics-pipeline/), rebuilt from `main` on every push.
+
 Data is [Our World in Data's energy dataset](https://github.com/owid/energy-data)
 (country × year electricity and energy metrics). The main question it answers is
 which countries have moved to renewables the fastest since 2000. A dbt model ranks
