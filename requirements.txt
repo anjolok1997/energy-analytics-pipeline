@@ -22,6 +22,6 @@ dbt-postgres>=1.8      # prod target
 transformers>=4.40
 torch>=2.2
 
-# --- orchestration reference artifact (optional; see orchestration/) ---
+# --- previous Dagster approach (optional; see docs/alternatives/dagster/) ---
 # dagster>=1.7
 # dagster-dbt>=0.23

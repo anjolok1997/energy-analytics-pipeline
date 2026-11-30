@@ -9,7 +9,9 @@ energy_analytics:
   outputs:
     dev:
       type: duckdb
-      path: "../warehouse.duckdb"
+      # Override with DUCKDB_PATH (absolute) to point dbt at another DuckDB file,
+      # e.g. the Airflow container or the Airflow smoke test.
+      path: "{{ env_var('DUCKDB_PATH', '../warehouse.duckdb') }}"
       threads: 4
 
     prod:

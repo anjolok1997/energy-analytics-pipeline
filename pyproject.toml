@@ -11,4 +11,4 @@ extend-exclude = ["dbt/target", "dbt/dbt_packages"]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["common", "owid_energy", "load_energy_data", "briefings"]
+known-first-party = ["common", "owid_energy", "load_energy_data", "briefings", "pipeline_config"]

@@ -50,3 +50,28 @@ def test_end_to_end_ingest_on_sample(tmp_path, monkeypatch):
         ).one()
     assert n == len(pd.read_csv(SAMPLE))
     assert shas == 1
+
+
+def test_skip_if_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setenv("WAREHOUSE_URL", f"duckdb:///{tmp_path / 'w.duckdb'}")
+    monkeypatch.setattr(common, "DEFAULT_RAW_DIR", tmp_path / "raw")
+    args = ["--source-file", str(SAMPLE), "--skip-if-unchanged"]
+
+    assert load_energy_data.main(args) == 0  # first load
+    assert load_energy_data.main(args) == load_energy_data.UNCHANGED_EXIT_CODE  # same file
+
+    changed = tmp_path / "changed.csv"
+    pd.read_csv(SAMPLE).head(50).to_csv(changed, index=False)
+    assert load_energy_data.main(["--source-file", str(changed), "--skip-if-unchanged"]) == 0
+
+
+def test_reload_is_idempotent(tmp_path, monkeypatch):
+    monkeypatch.setenv("WAREHOUSE_URL", f"duckdb:///{tmp_path / 'w.duckdb'}")
+    monkeypatch.setattr(common, "DEFAULT_RAW_DIR", tmp_path / "raw")
+    engine = create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+    counts = []
+    for _ in range(2):
+        load_energy_data.main(["--source-file", str(SAMPLE)])
+        with engine.connect() as conn:
+            counts.append(conn.execute(text("select count(*) from raw_energy")).scalar())
+    assert counts[0] == counts[1] == len(pd.read_csv(SAMPLE))

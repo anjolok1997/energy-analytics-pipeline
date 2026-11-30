@@ -1,12 +1,14 @@
 """
-Dagster version of the same two steps (ingest, then dbt build). Reference only:
+Dagster version of the same two steps (ingest, then dbt build). Kept as the
+previous approach for comparison; the project now uses Apache Airflow
+(orchestration/airflow/). Reference only:
 not deployed and not tested in CI. The repo has no scheduled runner today; the
 refresh is the manual GitHub Actions workflow in
 .github/workflows/scheduled_refresh.yml. The weekly schedule below only applies if
 you run Dagster yourself:
 
     pip install dagster dagster-webserver dagster-dbt
-    dagster dev -f orchestration/energy_orchestration/definitions.py
+    dagster dev -f docs/alternatives/dagster/definitions.py
 """
 from __future__ import annotations
 
@@ -21,7 +23,7 @@ from dagster import (
     define_asset_job,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DBT_DIR = PROJECT_ROOT / "dbt"
 
 

@@ -1,7 +1,10 @@
-# Postgres warehouse + Metabase.
+# Postgres warehouse + Metabase, plus an optional local Airflow.
 #   docker compose up -d
 #   Postgres  -> localhost:5432  (energy / energy / energy)
 #   Metabase  -> http://localhost:3000
+#
+#   docker compose --profile airflow up -d --build
+#   Airflow   -> http://localhost:8080  (local only; login printed in the logs)
 
 services:
   postgres:
@@ -30,6 +33,46 @@ services:
     volumes:
       - mbdata:/metabase-data
 
+  # --- local Airflow (profile "airflow"; not started by a plain `docker compose up`) ---
+  airflow-db:
+    profiles: ["airflow"]
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflowdb:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  airflow:
+    profiles: ["airflow"]
+    build:
+      context: .
+      dockerfile: orchestration/airflow/Dockerfile
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      # The DAGs write to the DuckDB file in the mounted repo, like `make pipeline`.
+      WAREHOUSE_URL: duckdb:////opt/pipeline/warehouse.duckdb
+      DUCKDB_PATH: /opt/pipeline/warehouse.duckdb
+    command: >
+      bash -c "airflow db migrate &&
+               airflow pools set warehouse_writer 1 'DuckDB single writer' &&
+               airflow standalone"
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/opt/pipeline
+
 volumes:
   pgdata:
   mbdata:
+  airflowdb:

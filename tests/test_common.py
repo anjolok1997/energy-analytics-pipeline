@@ -105,3 +105,11 @@ def test_load_table_replaces_and_adds_metadata(tmp_path):
     with engine.connect() as conn:
         row = conn.execute(text("select x, _source_sha256, _source_url from raw_demo")).one()
     assert tuple(row) == (9, "abc123", URL)
+
+
+def test_loaded_source_sha256(tmp_path):
+    engine = create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+    assert common.loaded_source_sha256(engine, "raw_demo") is None  # no table yet
+    landed = common.LandedFile("demo", URL, "p", "abc123", None, None, "now", False)
+    common.load_table(pd.DataFrame({"x": [1, 2]}), "raw_demo", engine, landed)
+    assert common.loaded_source_sha256(engine, "raw_demo") == "abc123"

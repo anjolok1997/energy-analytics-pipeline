@@ -182,3 +182,14 @@ def load_table(df: pd.DataFrame, table: str, engine, landed: LandedFile) -> int:
         n = conn.execute(text(f"SELECT count(*) FROM {table}")).scalar()
     print(f"[ingest] loaded {n:,} rows into '{table}'")
     return n
+
+
+def loaded_source_sha256(engine, table: str) -> str | None:
+    """sha256 of the source file currently loaded in `table`, or None if the table
+    is missing, empty, or mixes several files."""
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text(f"SELECT DISTINCT _source_sha256 FROM {table}")).fetchall()
+    except Exception:  # table (or column) doesn't exist yet
+        return None
+    return rows[0][0] if len(rows) == 1 else None

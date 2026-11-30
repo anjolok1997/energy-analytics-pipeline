@@ -1,7 +1,7 @@
 # Convenience commands. Run `make help` to list them.
 # Local dev uses DuckDB (no Docker). `make deploy-*` targets use Postgres.
 
-.PHONY: help install ingest transform briefings hero pipeline test gate-check dashboard-up dashboard-down dashboard-build dashboard clean
+.PHONY: help install ingest transform briefings hero pipeline test gate-check airflow-setup airflow-init airflow-smoke airflow-ui airflow-docker dashboard-up dashboard-down dashboard-build dashboard clean
 
 help:
 	@echo "install          Install Python dependencies"
@@ -16,6 +16,11 @@ help:
 	@echo "dashboard        Plug-and-play: containers -> load Postgres -> build dashboard"
 	@echo "test             Lint (ruff) and run the Python tests (pytest)"
 	@echo "gate-check       Prove that bad data fails dbt build and never reaches the marts"
+	@echo "airflow-setup    Create the local Airflow + pipeline virtualenvs (no Docker)"
+	@echo "airflow-init     Initialise local Airflow (metadata DB + warehouse_writer pool)"
+	@echo "airflow-smoke    Run the DAGs on the sample: load, marts, skip-if-unchanged, gate blocks bad data"
+	@echo "airflow-ui       Start local Airflow (UI on http://localhost:8080)"
+	@echo "airflow-docker   Start Airflow in Docker instead (docker compose --profile airflow)"
 	@echo "clean            Remove the local DuckDB file, landed raw files and dbt artifacts"
 
 install:
@@ -65,6 +70,22 @@ test:
 
 gate-check:
 	scripts/check_gate_blocks_bad_data.sh
+
+airflow-setup:
+	scripts/airflow_local.sh setup
+
+airflow-init:
+	scripts/airflow_local.sh init
+
+airflow-smoke: airflow-init
+	scripts/airflow_local.sh smoke
+
+airflow-ui: airflow-init
+	scripts/airflow_local.sh standalone
+
+airflow-docker:
+	docker compose --profile airflow up -d --build airflow
+	@echo "Airflow starting at http://localhost:8080 (about 1-2 min). Login: docker compose logs airflow | grep 'Password for user'"
 
 clean:
 	rm -f warehouse.duckdb
