@@ -270,3 +270,24 @@ def promote_candidate(engine, table: str, source: str) -> str:
         )
     print(f"[ingest] {source}: promoted {cand} -> {table} (sha256 {sha[:12]}), recorded as passed")
     return sha
+
+
+# --- run triage: facts about every orchestrated step (written by run_step.py) ---
+
+OPS_DDL = [
+    "CREATE TABLE IF NOT EXISTS ops_run_steps ("
+    "run_id VARCHAR(250), dag_id VARCHAR(250), source VARCHAR(100), step VARCHAR(100), "
+    "try_number INTEGER, started_at TIMESTAMP, ended_at TIMESTAMP, exit_code INTEGER, "
+    "status VARCHAR(20), cause VARCHAR(50), severity VARCHAR(20), failed_checks TEXT, "
+    "error_excerpt TEXT)",
+    "CREATE TABLE IF NOT EXISTS ops_dbt_results ("
+    "run_id VARCHAR(250), step VARCHAR(100), unique_id VARCHAR(500), resource_type VARCHAR(50), "
+    "status VARCHAR(50), failures INTEGER, message TEXT, recorded_at TIMESTAMP)",
+]
+
+
+def ensure_ops_tables(engine) -> None:
+    """Create the run-triage tables if missing, so dbt's ops views always have sources."""
+    with engine.begin() as conn:
+        for ddl in OPS_DDL:
+            conn.exec_driver_sql(ddl)

@@ -11,3 +11,16 @@ CI runs the whole pipeline on this file so builds don't depend on the network.
 
 Data: Our World in Data, licensed CC BY 4.0. Third-party series keep their
 original licences; see https://github.com/owid/energy-data#license.
+
+`owid_co2_sample.csv` holds rows of OWID's catalog CO₂ file
+(https://catalog.ourworldindata.org/emissions/owid_co2/owid_co2.csv, last modified
+2026-11-10; Global Carbon Budget 2026 release) for the same 10 countries, plus Taiwan,
+Venezuela and Kosovo (the known edge cases: no World Bank data, no World Bank GDP, no
+ISO code in OWID) and two aggregates (World, Europe), for 2005–2025. It keeps the
+columns the pipeline uses plus one it ignores, with values unchanged. Data: Our World
+in Data / Global Carbon Project, CC BY 4.0.
+
+`worldbank_sample.csv` is the tidy file `ingest/worldbank.py` builds from the World
+Bank API (`lastupdated` 2026-11-11), for the same countries plus Kosovo (XKX),
+Venezuela and two aggregates (World, European Union), 2005–2025. Data: World Bank
+World Development Indicators, CC BY 4.0 with the World Bank's dataset terms.

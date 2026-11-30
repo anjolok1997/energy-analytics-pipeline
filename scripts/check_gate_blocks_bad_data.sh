@@ -32,16 +32,22 @@ else
 fi
 export DBT_SCHEMA="$schema"
 
-python ingest/load_energy_data.py --source-file "$workdir/bad.csv" >/dev/null || exit 1
+# The other sources load their real samples; only the energy file is broken.
+python ingest/load_sources.py --source owid_co2 --source-file tests/fixtures/owid_co2_sample.csv >/dev/null || exit 1
+python ingest/load_sources.py --source worldbank --source-file tests/fixtures/worldbank_sample.csv >/dev/null || exit 1
+python ingest/load_sources.py --source owid_energy --source-file "$workdir/bad.csv" >/dev/null || exit 1
 
 (cd dbt && dbt build --profiles-dir . --target "$target" --target-path "$workdir/target" \
-  --vars '{min_countries: 10, min_countries_ranked: 5}' > "$workdir/build.log" 2>&1)
+  --vars '{min_countries: 10, min_countries_ranked: 5, claim_guards: false}' > "$workdir/build.log" 2>&1)
 status=$?
 grep -E "FAIL [0-9]" "$workdir/build.log" || true
 
 if [ "$status" -eq 0 ]; then
   echo "GATE BROKEN ($target): dbt build passed on bad data"; exit 1
 fi
+# It must fail because the range tests caught the bad values, not for another reason.
+grep -q "FAIL 1 value_between_stg_energy_renewables_share_pct" "$workdir/build.log" \
+  || { tail -30 "$workdir/build.log"; echo "GATE CHECK INVALID ($target): failed, but not on the range test"; exit 1; }
 built=$(python -c "
 import os
 from sqlalchemy import create_engine, text

@@ -47,7 +47,10 @@ COLUMNS = {
 }
 
 
-def read(path: str) -> pd.DataFrame:
+ENV_FILE = "OWID_ENERGY_FILE"
+
+
+def read_frame(path: str) -> pd.DataFrame:
     """Read the landed CSV, keeping only the curated columns (fails on schema drift)."""
     from common import require_columns
 
@@ -55,3 +58,7 @@ def read(path: str) -> pd.DataFrame:
     require_columns(header, COLUMNS.keys(), SOURCE)
     df = pd.read_csv(path, usecols=list(COLUMNS), low_memory=False)
     return df[list(COLUMNS)]
+
+
+def read(path: str) -> dict[str, pd.DataFrame]:
+    return {RAW_TABLE: read_frame(path)}

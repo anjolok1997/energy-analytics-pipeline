@@ -14,6 +14,7 @@ pytest.importorskip("airflow")
 from airflow.dag_processing.dagbag import DagBag  # noqa: E402
 
 DAGS = Path(__file__).resolve().parents[2] / "orchestration" / "airflow" / "dags"
+SOURCES = {"owid_energy": "raw_energy", "owid_co2": "raw_owid_co2", "worldbank": "raw_worldbank"}
 
 
 @pytest.fixture(scope="module")
@@ -29,10 +30,10 @@ def test_no_import_errors(dagbag):
 
 
 def test_expected_dags(dagbag):
-    assert set(dagbag.dag_ids) == {"owid_energy", "dbt_marts"}
+    assert set(dagbag.dag_ids) == {*SOURCES, "dbt_marts"}
 
 
-@pytest.mark.parametrize("dag_id", ["owid_energy", "dbt_marts"])
+@pytest.mark.parametrize("dag_id", [*SOURCES, "dbt_marts"])
 def test_dag_settings(dagbag, dag_id):
     dag = dagbag.get_dag(dag_id)
     assert dag.catchup is False
@@ -40,43 +41,44 @@ def test_dag_settings(dagbag, dag_id):
     assert dag.tags
 
 
-def test_every_task_uses_the_single_writer_pool(dagbag):
+def test_every_task_uses_the_single_writer_pool_and_records_triage(dagbag):
     for dag_id in dagbag.dag_ids:
         for task in dagbag.get_dag(dag_id).tasks:
             assert task.pool == "warehouse_writer", f"{dag_id}.{task.task_id}"
+            assert "ingest/run_step.py" in task.bash_command, f"{dag_id}.{task.task_id} not recorded"
 
 
-def test_extract_retries_and_skips_unchanged(dagbag):
-    task = dagbag.get_dag("owid_energy").get_task("extract_load")
-    assert task.retries == 3
-    assert task.retry_exponential_backoff
-    assert 99 in (task.skip_on_exit_code if isinstance(task.skip_on_exit_code, list | tuple | set)
-                  else [task.skip_on_exit_code])
-    assert "--skip-if-unchanged" in task.bash_command
-
-
-def test_quality_gate_blocks_downstream(dagbag):
-    dag = dagbag.get_dag("owid_energy")
+@pytest.mark.parametrize("source,raw_table", SOURCES.items())
+def test_source_dag_is_gated(dagbag, source, raw_table):
+    dag = dagbag.get_dag(source)
     order = ["extract_load", "quality_gate", "promote", "publish_staging"]
     for up, down in zip(order, order[1:], strict=False):
         assert dag.get_task(down).upstream_task_ids == {up}
+
     extract = dag.get_task("extract_load")
-    assert "--candidate" in extract.bash_command  # new files never go straight to raw_energy
+    assert extract.retries == 3 and extract.retry_exponential_backoff
+    assert 99 in (extract.skip_on_exit_code if isinstance(extract.skip_on_exit_code, list | tuple | set)
+                  else [extract.skip_on_exit_code])
+    assert f"--source {source} --candidate --skip-if-unchanged" in extract.bash_command
+
     gate = dag.get_task("quality_gate")
     assert gate.retries == 0  # test failures are data problems, not transient
-    assert "build --select staging" in gate.bash_command
+    assert f"{raw_table}_table: {raw_table}__candidate" in gate.bash_command
+    assert f"build --select path:models/staging/{source}" in gate.bash_command
     assert "source freshness" in gate.bash_command
-    assert "raw_energy_table: raw_energy__candidate" in gate.bash_command
-    assert gate.env["DBT_SCHEMA"] == "gate_owid_energy"  # isolated from production models
+    assert gate.env["DBT_SCHEMA"] == f"gate_{source}"  # isolated from production models
     assert not gate.outlets  # the gate alone never triggers the marts
-    assert "--promote" in dag.get_task("promote").bash_command
+
+    assert f"--source {source} --promote" in dag.get_task("promote").bash_command
     publish = dag.get_task("publish_staging")
-    assert [a.name for a in publish.outlets] == ["warehouse_staging_owid_energy"]
+    assert [a.name for a in publish.outlets] == [f"warehouse_staging_{source}"]
 
 
-def test_marts_run_only_on_the_gate_asset(dagbag):
+def test_marts_run_on_any_source_asset(dagbag):
     dag = dagbag.get_dag("dbt_marts")
-    assets = {a.name for a in dag.timetable.asset_condition.iter_assets().values()} \
-        if hasattr(dag.timetable.asset_condition, "iter_assets") else set()
-    assert "warehouse_staging_owid_energy" in (assets or str(dag.timetable.asset_condition))
-    assert "build --select marts" in dag.get_task("build_marts").bash_command
+    cond = str(dag.timetable.asset_condition)
+    for source in SOURCES:
+        assert f"warehouse_staging_{source}" in cond
+    cmd = dag.get_task("build_marts").bash_command
+    for part in ("path:models/intermediate", "path:models/marts", "path:models/ops", "path:seeds"):
+        assert part in cmd

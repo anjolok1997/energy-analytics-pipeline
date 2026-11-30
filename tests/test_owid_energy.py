@@ -15,13 +15,13 @@ SAMPLE = Path(__file__).parent / "fixtures" / "owid_energy_sample.csv"
 
 
 def test_read_keeps_only_curated_columns():
-    df = owid_energy.read(str(SAMPLE))
+    df = owid_energy.read_frame(str(SAMPLE))
     assert list(df.columns) == list(owid_energy.COLUMNS)
     assert "coal_energy_share_pct" not in df.columns
 
 
 def test_sample_has_countries_and_aggregates():
-    df = owid_energy.read(str(SAMPLE))
+    df = owid_energy.read_frame(str(SAMPLE))
     assert df["iso_code"].nunique() == 10
     assert {"World", "Europe (Ember)"} <= set(df.loc[df["iso_code"].isna(), "country"])
 
@@ -31,7 +31,7 @@ def test_read_detects_renamed_column(tmp_path):
     drifted = tmp_path / "drifted.csv"
     df.to_csv(drifted, index=False)
     with pytest.raises(common.SchemaDriftError, match="renewables_energy_share_pct"):
-        owid_energy.read(str(drifted))
+        owid_energy.read_frame(str(drifted))
 
 
 def test_mapping_targets_are_unique():

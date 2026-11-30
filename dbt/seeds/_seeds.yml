@@ -1,0 +1,10 @@
+version: 2
+seeds:
+  - name: t_critical_95
+    description: >
+      Two-sided 95% critical values of Student's t (0.975 quantile) for 1-100 degrees
+      of freedom, used for the confidence intervals of the trend fits. Generated once
+      with scipy.stats.t.ppf(0.975, df); SQL has no t quantile function.
+    columns:
+      - name: df
+        data_tests: [not_null, unique]

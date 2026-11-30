@@ -12,3 +12,6 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["common", "owid_energy", "load_energy_data", "briefings", "pipeline_config"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]

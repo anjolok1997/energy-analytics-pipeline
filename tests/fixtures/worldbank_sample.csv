@@ -1,0 +1,295 @@
+iso3,country_name,region,income_group,is_aggregate,year,population,gdp_ppp_const2021
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2005,184688101,2811140139216.53
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2006,186653106,2922517194189.03
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2007,188552320,3099910206337.3
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2008,190367302,3257825690916.84
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2009,192079951,3253726955188.17
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2010,193701929,3498674867880.87
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2011,195284734,3637727009304.74
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2012,196876111,3707614147035.21
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2013,198478299,3819021377420.85
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2014,200085127,3838267554873.44
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2015,201675532,3702171668999.07
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2016,203218114,3580891601337.74
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2017,204703445,3628262108190.7
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2018,206107261,3692978213439.46
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2019,207455459,3738061272499.81
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2020,208660842,3615574020935.6
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2021,209550294,3787769507585.78
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2022,210306415,3902034936461.01
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2023,211140729,4028525459920.96
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2024,211998573,4166273441898.69
+BRA,Brazil,Latin America & Caribbean,Upper middle income,False,2025,212812405,4261503890871.01
+CAN,Canada,North America,High income,False,2005,32242732,1688117795731.49
+CAN,Canada,North America,High income,False,2006,32571193,1732649393667.73
+CAN,Canada,North America,High income,False,2007,32888886,1768167053194.0
+CAN,Canada,North America,High income,False,2008,33247298,1785767500696.09
+CAN,Canada,North America,High income,False,2009,33630069,1733710837458.54
+CAN,Canada,North America,High income,False,2010,34005902,1787296481895.74
+CAN,Canada,North America,High income,False,2011,34339221,1843367447651.78
+CAN,Canada,North America,High income,False,2012,34713395,1875730737137.85
+CAN,Canada,North America,High income,False,2013,35080992,1919356737086.22
+CAN,Canada,North America,High income,False,2014,35434066,1974508814851.55
+CAN,Canada,North America,High income,False,2015,35704498,1987342549834.95
+CAN,Canada,North America,High income,False,2016,36110803,2007982114167.69
+CAN,Canada,North America,High income,False,2017,36545075,2068900976702.81
+CAN,Canada,North America,High income,False,2018,37072620,2125650173566.13
+CAN,Canada,North America,High income,False,2019,37618495,2166216760387.16
+CAN,Canada,North America,High income,False,2020,38028638,2057077703443.68
+CAN,Canada,North America,High income,False,2021,38239864,2179484689194.25
+CAN,Canada,North America,High income,False,2022,38950132,2281820645928.4
+CAN,Canada,North America,High income,False,2023,40049088,2326386554601.81
+CAN,Canada,North America,High income,False,2024,41262329,2373990612953.84
+CAN,Canada,North America,High income,False,2025,41651653,2415361799855.27
+CHN,China,East Asia & Pacific,Upper middle income,False,2005,1303720000,8211218760900.65
+CHN,China,East Asia & Pacific,Upper middle income,False,2006,1311020000,9252014077440.76
+CHN,China,East Asia & Pacific,Upper middle income,False,2007,1317885000,10561245407109.6
+CHN,China,East Asia & Pacific,Upper middle income,False,2008,1324655000,11582388576956.0
+CHN,China,East Asia & Pacific,Upper middle income,False,2009,1331260000,12671839645498.1
+CHN,China,East Asia & Pacific,Upper middle income,False,2010,1337705000,14014001667285.4
+CHN,China,East Asia & Pacific,Upper middle income,False,2011,1345035000,15340013860009.9
+CHN,China,East Asia & Pacific,Upper middle income,False,2012,1354190000,16545404559826.4
+CHN,China,East Asia & Pacific,Upper middle income,False,2013,1363240000,17832377196873.3
+CHN,China,East Asia & Pacific,Upper middle income,False,2014,1371860000,19162852171599.4
+CHN,China,East Asia & Pacific,Upper middle income,False,2015,1379860000,20500730181112.6
+CHN,China,East Asia & Pacific,Upper middle income,False,2016,1387790000,21889385822096.5
+CHN,China,East Asia & Pacific,Upper middle income,False,2017,1396215000,23397835751144.9
+CHN,China,East Asia & Pacific,Upper middle income,False,2018,1402760000,24979016132706.6
+CHN,China,East Asia & Pacific,Upper middle income,False,2019,1407745000,26494587477979.8
+CHN,China,East Asia & Pacific,Upper middle income,False,2020,1411100000,27114429372606.6
+CHN,China,East Asia & Pacific,Upper middle income,False,2021,1412360000,29438240129870.1
+CHN,China,East Asia & Pacific,Upper middle income,False,2022,1412175000,30360791708735.0
+CHN,China,East Asia & Pacific,Upper middle income,False,2023,1410710000,32005133203227.2
+CHN,China,East Asia & Pacific,Upper middle income,False,2024,1408975000,33592044935159.1
+CHN,China,East Asia & Pacific,Upper middle income,False,2025,1406585000,35258193185780.8
+DEU,Germany,Europe & Central Asia,High income,False,2005,82469422,4227780022781.92
+DEU,Germany,Europe & Central Asia,High income,False,2006,82376451,4391254849477.53
+DEU,Germany,Europe & Central Asia,High income,False,2007,82266372,4518123358018.23
+DEU,Germany,Europe & Central Asia,High income,False,2008,82110097,4558239880619.94
+DEU,Germany,Europe & Central Asia,High income,False,2009,81902307,4305505785322.75
+DEU,Germany,Europe & Central Asia,High income,False,2010,81776930,4483522854367.86
+DEU,Germany,Europe & Central Asia,High income,False,2011,80274983,4652012246388.68
+DEU,Germany,Europe & Central Asia,High income,False,2012,80425823,4673574883099.88
+DEU,Germany,Europe & Central Asia,High income,False,2013,80645605,4692128768990.39
+DEU,Germany,Europe & Central Asia,High income,False,2014,80982500,4794425904531.16
+DEU,Germany,Europe & Central Asia,High income,False,2015,81686611,4874157496108.45
+DEU,Germany,Europe & Central Asia,High income,False,2016,82348669,4982472104226.7
+DEU,Germany,Europe & Central Asia,High income,False,2017,82657002,5121877026080.44
+DEU,Germany,Europe & Central Asia,High income,False,2018,82905782,5180045980946.54
+DEU,Germany,Europe & Central Asia,High income,False,2019,83092962,5230693087824.81
+DEU,Germany,Europe & Central Asia,High income,False,2020,83160871,5014565325214.46
+DEU,Germany,Europe & Central Asia,High income,False,2021,83196078,5210634826523.96
+DEU,Germany,Europe & Central Asia,High income,False,2022,83177813,5304908660450.76
+DEU,Germany,Europe & Central Asia,High income,False,2023,83287273,5258774650739.63
+DEU,Germany,Europe & Central Asia,High income,False,2024,83516593,5232698916861.29
+DEU,Germany,Europe & Central Asia,High income,False,2025,83491249,5245235330174.32
+DNK,Denmark,Europe & Central Asia,High income,False,2005,5419432,329491359198.489
+DNK,Denmark,Europe & Central Asia,High income,False,2006,5437272,342066356391.836
+DNK,Denmark,Europe & Central Asia,High income,False,2007,5461438,345443145895.294
+DNK,Denmark,Europe & Central Asia,High income,False,2008,5493621,344002031568.192
+DNK,Denmark,Europe & Central Asia,High income,False,2009,5523095,326889722553.242
+DNK,Denmark,Europe & Central Asia,High income,False,2010,5547683,332064050266.469
+DNK,Denmark,Europe & Central Asia,High income,False,2011,5570572,336416758326.16
+DNK,Denmark,Europe & Central Asia,High income,False,2012,5591572,336398483153.159
+DNK,Denmark,Europe & Central Asia,High income,False,2013,5614932,341083415452.405
+DNK,Denmark,Europe & Central Asia,High income,False,2014,5643475,345442460928.622
+DNK,Denmark,Europe & Central Asia,High income,False,2015,5683483,352712002388.209
+DNK,Denmark,Europe & Central Asia,High income,False,2016,5728010,363551002677.663
+DNK,Denmark,Europe & Central Asia,High income,False,2017,5764980,374662856327.488
+DNK,Denmark,Europe & Central Asia,High income,False,2018,5793636,381631613517.772
+DNK,Denmark,Europe & Central Asia,High income,False,2019,5814422,388162860536.286
+DNK,Denmark,Europe & Central Asia,High income,False,2020,5831404,381253150095.024
+DNK,Denmark,Europe & Central Asia,High income,False,2021,5856733,406035574978.675
+DNK,Denmark,Europe & Central Asia,High income,False,2022,5903037,407837693288.56
+DNK,Denmark,Europe & Central Asia,High income,False,2023,5946952,410303430088.036
+DNK,Denmark,Europe & Central Asia,High income,False,2024,5976992,424573110207.417
+DNK,Denmark,Europe & Central Asia,High income,False,2025,6009169,437006448427.315
+EUU,European Union,Aggregates,Aggregates,True,2005,435789139,18946844284538.3
+EUU,European Union,Aggregates,Aggregates,True,2006,437263803,19653724210861.0
+EUU,European Union,Aggregates,Aggregates,True,2007,438796003,20305277396115.7
+EUU,European Union,Aggregates,Aggregates,True,2008,440270719,20481942205927.0
+EUU,European Union,Aggregates,Aggregates,True,2009,441388573,19611106610197.5
+EUU,European Union,Aggregates,Aggregates,True,2010,442088310,20004956152631.7
+EUU,European Union,Aggregates,Aggregates,True,2011,441414078,20396009895487.4
+EUU,European Union,Aggregates,Aggregates,True,2012,442069839,20241900939245.3
+EUU,European Union,Aggregates,Aggregates,True,2013,442425741,20229842702373.9
+EUU,European Union,Aggregates,Aggregates,True,2014,442920819,20576138491054.7
+EUU,European Union,Aggregates,Aggregates,True,2015,443793218,21076145421659.0
+EUU,European Union,Aggregates,Aggregates,True,2016,444676652,21494116675137.8
+EUU,European Union,Aggregates,Aggregates,True,2017,445321060,22134351131538.1
+EUU,European Union,Aggregates,Aggregates,True,2018,446058453,22631771734000.8
+EUU,European Union,Aggregates,Aggregates,True,2019,446910453,23088322198062.2
+EUU,European Union,Aggregates,Aggregates,True,2020,446870959,21793679288788.6
+EUU,European Union,Aggregates,Aggregates,True,2021,446228281,23189787125039.9
+EUU,European Union,Aggregates,Aggregates,True,2022,447203596,24049416863216.0
+EUU,European Union,Aggregates,Aggregates,True,2023,448897545,24178427617055.2
+EUU,European Union,Aggregates,Aggregates,True,2024,450228188,24466131679265.0
+EUU,European Union,Aggregates,Aggregates,True,2025,451127411,24851249652329.1
+FRA,France,Europe & Central Asia,High income,False,2005,63180854,3048947856501.29
+FRA,France,Europe & Central Asia,High income,False,2006,63622342,3131698267518.58
+FRA,France,Europe & Central Asia,High income,False,2007,64016890,3210945324824.36
+FRA,France,Europe & Central Asia,High income,False,2008,64375116,3223152421770.07
+FRA,France,Europe & Central Asia,High income,False,2009,64706436,3132112820496.35
+FRA,France,Europe & Central Asia,High income,False,2010,65026211,3194765248768.1
+FRA,France,Europe & Central Asia,High income,False,2011,65340830,3272640096893.57
+FRA,France,Europe & Central Asia,High income,False,2012,65657659,3278656363487.31
+FRA,France,Europe & Central Asia,High income,False,2013,65997932,3304287470958.63
+FRA,France,Europe & Central Asia,High income,False,2014,66312067,3337258740017.21
+FRA,France,Europe & Central Asia,High income,False,2015,66548272,3372859106073.87
+FRA,France,Europe & Central Asia,High income,False,2016,66724104,3401866742516.37
+FRA,France,Europe & Central Asia,High income,False,2017,66918020,3472748543479.96
+FRA,France,Europe & Central Asia,High income,False,2018,67158348,3529906814718.25
+FRA,France,Europe & Central Asia,High income,False,2019,67382061,3601473785622.54
+FRA,France,Europe & Central Asia,High income,False,2020,67601110,3333500874071.68
+FRA,France,Europe & Central Asia,High income,False,2021,67842811,3562923665911.39
+FRA,France,Europe & Central Asia,High income,False,2022,68184457,3659719845024.82
+FRA,France,Europe & Central Asia,High income,False,2023,68372286,3712391079956.77
+FRA,France,Europe & Central Asia,High income,False,2024,68551653,3756585907158.45
+FRA,France,Europe & Central Asia,High income,False,2025,68720337,3788176914672.25
+GBR,United Kingdom,Europe & Central Asia,High income,False,2005,60401206,2917660644802.27
+GBR,United Kingdom,Europe & Central Asia,High income,False,2006,60846820,2981552199768.68
+GBR,United Kingdom,Europe & Central Asia,High income,False,2007,61322463,3068938851175.2
+GBR,United Kingdom,Europe & Central Asia,High income,False,2008,61806995,3067422437153.46
+GBR,United Kingdom,Europe & Central Asia,High income,False,2009,62276270,2926707248980.16
+GBR,United Kingdom,Europe & Central Asia,High income,False,2010,62766365,2992866771927.44
+GBR,United Kingdom,Europe & Central Asia,High income,False,2011,63258810,3018349169102.23
+GBR,United Kingdom,Europe & Central Asia,High income,False,2012,63711000,3064477402594.21
+GBR,United Kingdom,Europe & Central Asia,High income,False,2013,64138000,3117139515557.64
+GBR,United Kingdom,Europe & Central Asia,High income,False,2014,64619000,3215646532943.97
+GBR,United Kingdom,Europe & Central Asia,High income,False,2015,65087000,3284474411422.03
+GBR,United Kingdom,Europe & Central Asia,High income,False,2016,65606000,3356947002982.57
+GBR,United Kingdom,Europe & Central Asia,High income,False,2017,65964000,3458434969965.38
+GBR,United Kingdom,Europe & Central Asia,High income,False,2018,66287000,3512086742067.32
+GBR,United Kingdom,Europe & Central Asia,High income,False,2019,66628000,3556209052603.05
+GBR,United Kingdom,Europe & Central Asia,High income,False,2020,66740000,3198884842788.99
+GBR,United Kingdom,Europe & Central Asia,High income,False,2021,66978000,3472169152711.61
+GBR,United Kingdom,Europe & Central Asia,High income,False,2022,67636000,3650975582470.56
+GBR,United Kingdom,Europe & Central Asia,High income,False,2023,68526000,3660893459405.78
+GBR,United Kingdom,Europe & Central Asia,High income,False,2024,69281000,3700441255614.06
+GBR,United Kingdom,Europe & Central Asia,High income,False,2025,69487000,3751819739100.41
+IND,India,South Asia,Lower middle income,False,2005,1154676322,4353587599749.13
+IND,India,South Asia,Lower middle income,False,2006,1172878890,4704518653498.4
+IND,India,South Asia,Lower middle income,False,2007,1190676021,5064923127246.4
+IND,India,South Asia,Lower middle income,False,2008,1207930964,5221262011130.32
+IND,India,South Asia,Lower middle income,False,2009,1225524753,5631751826126.82
+IND,India,South Asia,Lower middle income,False,2010,1243481564,6110314707739.01
+IND,India,South Asia,Lower middle income,False,2011,1261224954,6430575622401.57
+IND,India,South Asia,Lower middle income,False,2012,1278674502,6781452750161.58
+IND,India,South Asia,Lower middle income,False,2013,1295829511,7214523538314.82
+IND,India,South Asia,Lower middle income,False,2014,1312277191,7749136153132.49
+IND,India,South Asia,Lower middle income,False,2015,1328024498,8368776746134.84
+IND,India,South Asia,Lower middle income,False,2016,1343944296,9059728521056.53
+IND,India,South Asia,Lower middle income,False,2017,1359657400,9675371810785.02
+IND,India,South Asia,Lower middle income,False,2018,1374659064,10299805924524.6
+IND,India,South Asia,Lower middle income,False,2019,1389030312,10698556415907.6
+IND,India,South Asia,Lower middle income,False,2020,1402617695,10080423278586.9
+IND,India,South Asia,Lower middle income,False,2021,1414203896,11057175215742.4
+IND,India,South Asia,Lower middle income,False,2022,1425423212,11898556034131.2
+IND,India,South Asia,Lower middle income,False,2023,1438069596,12756468651839.4
+IND,India,South Asia,Lower middle income,False,2024,1450935791,13662085943276.7
+IND,India,South Asia,Lower middle income,False,2025,1463865525,14695849780451.9
+NOR,Norway,Europe & Central Asia,High income,False,2005,4623291,388149951645.925
+NOR,Norway,Europe & Central Asia,High income,False,2006,4660677,399201604580.454
+NOR,Norway,Europe & Central Asia,High income,False,2007,4709153,412855501849.01
+NOR,Norway,Europe & Central Asia,High income,False,2008,4768212,416252500851.518
+NOR,Norway,Europe & Central Asia,High income,False,2009,4828726,409537217806.246
+NOR,Norway,Europe & Central Asia,High income,False,2010,4889252,413652791186.399
+NOR,Norway,Europe & Central Asia,High income,False,2011,4953088,419382094013.936
+NOR,Norway,Europe & Central Asia,High income,False,2012,5018573,431225262902.911
+NOR,Norway,Europe & Central Asia,High income,False,2013,5079623,436714336937.114
+NOR,Norway,Europe & Central Asia,High income,False,2014,5137232,445864436344.069
+NOR,Norway,Europe & Central Asia,High income,False,2015,5188607,454979191541.266
+NOR,Norway,Europe & Central Asia,High income,False,2016,5234519,460855645122.936
+NOR,Norway,Europe & Central Asia,High income,False,2017,5276968,473158853624.557
+NOR,Norway,Europe & Central Asia,High income,False,2018,5311916,478412768070.2
+NOR,Norway,Europe & Central Asia,High income,False,2019,5347896,485444037932.212
+NOR,Norway,Europe & Central Asia,High income,False,2020,5379475,478839293963.823
+NOR,Norway,Europe & Central Asia,High income,False,2021,5408320,498678309268.732
+NOR,Norway,Europe & Central Asia,High income,False,2022,5457127,519026367563.407
+NOR,Norway,Europe & Central Asia,High income,False,2023,5519601,520856950627.687
+NOR,Norway,Europe & Central Asia,High income,False,2024,5572279,528272502211.978
+NOR,Norway,Europe & Central Asia,High income,False,2025,5610870,534005747798.685
+USA,United States,North America,High income,False,2005,295516599,17616450964293.4
+USA,United States,North America,High income,False,2006,298379912,18106988023981.4
+USA,United States,North America,High income,False,2007,301231207,18469826407095.1
+USA,United States,North America,High income,False,2008,304093966,18490805774529.2
+USA,United States,North America,High income,False,2009,306771529,18014390119987.1
+USA,United States,North America,High income,False,2010,309378227,18499912627046.6
+USA,United States,North America,High income,False,2011,311839461,18789326527808.2
+USA,United States,North America,High income,False,2012,314339099,19219435517265.4
+USA,United States,North America,High income,False,2013,316726282,19626470506630.5
+USA,United States,North America,High income,False,2014,319257560,20121807258768.0
+USA,United States,North America,High income,False,2015,321815121,20714505243484.2
+USA,United States,North America,High income,False,2016,324353340,21091395615523.2
+USA,United States,North America,High income,False,2017,326608609,21609742457818.2
+USA,United States,North America,High income,False,2018,328529577,22250796562799.2
+USA,United States,North America,High income,False,2019,330226227,22825718280631.8
+USA,United States,North America,High income,False,2020,331578104,22350629263579.3
+USA,United States,North America,High income,False,2021,332100166,23725645000000.1
+USA,United States,North America,High income,False,2022,333996304,24324531017265.7
+USA,United States,North America,High income,False,2023,336755052,25038301109944.5
+USA,United States,North America,High income,False,2024,340003797,25737667720036.7
+USA,United States,North America,High income,False,2025,341784857,26293957026094.2
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2005,26785804,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2006,27224686,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2007,27649363,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2008,28053696,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2009,28438298,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2010,28813101,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2011,29185212,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2012,29553826,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2013,29912198,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2014,30254079,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2015,30573972,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2016,30765720,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2017,30565323,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2018,29807592,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2019,28938098,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2020,28444077,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2021,28237826,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2022,28213017,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2023,28300854,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2024,28405543,
+VEN,"Venezuela, RB",Latin America & Caribbean,Lower middle income,False,2025,28516896,
+WLD,World,Aggregates,Aggregates,True,2005,6575410029,94536020338349.0
+WLD,World,Aggregates,Aggregates,True,2006,6659536021,99458127988160.5
+WLD,World,Aggregates,Aggregates,True,2007,6744049498,104664529164622.0
+WLD,World,Aggregates,Aggregates,True,2008,6830080867,107616102342598.0
+WLD,World,Aggregates,Aggregates,True,2009,6916168196,106900393523163.0
+WLD,World,Aggregates,Aggregates,True,2010,7000860073,112369774826692.0
+WLD,World,Aggregates,Aggregates,True,2011,7086704141,116779323374085.0
+WLD,World,Aggregates,Aggregates,True,2012,7176482165,120457639815694.0
+WLD,World,Aggregates,Aggregates,True,2013,7265404737,124396248689855.0
+WLD,World,Aggregates,Aggregates,True,2014,7353532223,128707260097480.0
+WLD,World,Aggregates,Aggregates,True,2015,7441084771,132979475190067.0
+WLD,World,Aggregates,Aggregates,True,2016,7528221579,137269733552341.0
+WLD,World,Aggregates,Aggregates,True,2017,7613788655,142488808751000.0
+WLD,World,Aggregates,Aggregates,True,2018,7696159728,147685397273163.0
+WLD,World,Aggregates,Aggregates,True,2019,7777162476,152051967520231.0
+WLD,World,Aggregates,Aggregates,True,2020,7853863139,147750738921631.0
+WLD,World,Aggregates,Aggregates,True,2021,7919567995,157405903630917.0
+WLD,World,Aggregates,Aggregates,True,2022,7988550201,163140044693829.0
+WLD,World,Aggregates,Aggregates,True,2023,8062923417,168473707388178.0
+WLD,World,Aggregates,Aggregates,True,2024,8140897523,174159721560706.0
+WLD,World,Aggregates,Aggregates,True,2025,8215424893,180028791385506.0
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2005,1818354,
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2006,1813079,
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2007,1807094,
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2008,1800858,12783215864.1531
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2009,1794681,13426832137.1099
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2010,1788743,14090111060.1128
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2011,1791949,14980579340.1627
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2012,1807126,15237076214.2456
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2013,1818119,16050857846.4579
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2014,1812788,16588369741.9438
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2015,1788274,17569776062.0314
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2016,1777568,18548724460.525
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2017,1791019,19443822031.0101
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2018,1797086,20106201546.9493
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2019,1788891,21062613456.7557
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2020,1790151,19937811875.2436
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2021,1786079,22080260569.6251
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2022,1768096,23024964288.081
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2023,1682668,23961533955.5107
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2024,1594353,25057318186.2675
+XKX,Kosovo,Europe & Central Asia,Upper middle income,False,2025,1576876,25957420010.1374

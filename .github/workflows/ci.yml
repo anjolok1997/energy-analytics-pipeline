@@ -15,8 +15,13 @@ permissions:
   contents: read
 
 env:
-  SAMPLE: tests/fixtures/owid_energy_sample.csv
-  SAMPLE_VARS: "{min_countries: 10, min_countries_ranked: 5}"
+  # Samples of real data (tests/fixtures/): rows cut from the published files, unchanged.
+  OWID_ENERGY_SAMPLE: tests/fixtures/owid_energy_sample.csv
+  OWID_CO2_SAMPLE: tests/fixtures/owid_co2_sample.csv
+  WORLDBANK_SAMPLE: tests/fixtures/worldbank_sample.csv
+  # Claim guards (findings) are checked on the full live data (live-smoke), not on
+  # the 13-country sample, where the findings aren't meaningful.
+  SAMPLE_VARS: "{min_countries: 10, min_countries_ranked: 5, claim_guards: false}"
   BRIEFING_BACKEND: template
 
 jobs:
@@ -45,8 +50,12 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest sample
-        run: python ingest/load_energy_data.py --source-file "$SAMPLE"
+      - name: Ingest samples (energy, CO₂, World Bank)
+        env:
+          OWID_ENERGY_FILE: ${{ env.OWID_ENERGY_SAMPLE }}
+          OWID_CO2_FILE: ${{ env.OWID_CO2_SAMPLE }}
+          WORLDBANK_FILE: ${{ env.WORLDBANK_SAMPLE }}
+        run: python ingest/load_sources.py
       - name: dbt build + tests
         working-directory: dbt
         run: dbt build --profiles-dir . --vars "$SAMPLE_VARS"
@@ -86,8 +95,12 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest sample
-        run: python ingest/load_energy_data.py --source-file "$SAMPLE"
+      - name: Ingest samples (energy, CO₂, World Bank)
+        env:
+          OWID_ENERGY_FILE: ${{ env.OWID_ENERGY_SAMPLE }}
+          OWID_CO2_FILE: ${{ env.OWID_CO2_SAMPLE }}
+          WORLDBANK_FILE: ${{ env.WORLDBANK_SAMPLE }}
+        run: python ingest/load_sources.py
       - name: dbt build + tests (Postgres)
         working-directory: dbt
         run: dbt build --profiles-dir . --target prod --vars "$SAMPLE_VARS"
@@ -137,8 +150,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest live OWID file
-        run: python ingest/load_energy_data.py
-      - name: dbt build + tests
+      - name: Ingest live sources (OWID energy, OWID CO₂, World Bank API)
+        run: python ingest/load_sources.py
+      - name: dbt build + tests (incl. the findings' claim guards)
         working-directory: dbt
         run: dbt build --profiles-dir .

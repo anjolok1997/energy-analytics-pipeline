@@ -16,25 +16,48 @@ on your own machine.
 
 | Part | Status |
 |---|---|
-| Ingest of OWID energy CSV → DuckDB or Postgres | **Works and runs in CI.** Retries, skips unchanged files (ETag), records a sha256 per load, and fails loudly if upstream renames columns |
-| dbt staging + marts | **Built in CI on both DuckDB and Postgres**, using a small sample of real OWID rows (`tests/fixtures/`), plus a separate CI job on the full live file |
-| dbt tests | **41 data tests (one is warning-only) + 1 source freshness check, run in CI**: keys, joins, value ranges (shares 0–100, carbon intensity 0–1500 g/kWh), shares adding up to 100, row-count floors, and data-year freshness. A CI step also feeds in deliberately bad data and checks that the build fails and the marts aren't built |
-| Python tests | **19 pytest tests, run in CI**, no network (download, retry, ETag, skip only after a pass, fail-then-re-run, candidate/promote, idempotent reload, schema-drift and load logic) |
-| Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Two DAGs (Airflow 3.4): `owid_energy` (download with retries → load into a *candidate* table → dbt quality gate → promote only if it passes) and `dbt_marts` (runs only after a promotion). Run it with `make airflow-ui` (no Docker) or `make airflow-docker`. **Tested in CI:** 8 DAG integrity tests, plus a smoke run of both DAGs with `airflow dags test` on the sample file: load, marts, skip-if-unchanged, the gate blocking bad data, the same bad file failing again on a re-run (not skipped), and a fixed file being promoted |
+| Sources | **Three real, public sources, loaded in CI:** OWID energy, OWID CO₂ (Global Carbon Budget release) and World Bank population and GDP (PPP, constant 2021 $). Downloads retry, skip unchanged files, record a sha256 per load, and fail loudly if upstream renames columns |
+| dbt models | **Built in CI on both DuckDB and Postgres** from small samples of real rows (`tests/fixtures/`), plus a separate CI job on the full live data. Staging per source, then trend fits, Q1 (fastest CO₂ cutters, total and per person) and Q2 (7-class decoupling, production and consumption) marts |
+| dbt tests | **94 tests (one warning-only) + source freshness, run in CI**: keys, joins, value ranges, shares adding up, row-count floors, data-year freshness, every country in exactly one decoupling class, every n/a with a reason, known country gaps handled. A CI step feeds in deliberately broken values and checks that the build fails and the marts aren't built, on DuckDB and Postgres |
+| Findings F1–F3 | **Computed from the data, each guarded by a dbt test** that fails the build if the finding stops being true. The guards run on the full live data (`live-smoke` job and the dbt-docs build on `main`), not on the CI sample. Not shown on any site yet |
+| Python tests | **37 pytest tests, run in CI**, no network (downloads, retries, ETag, skip only after a pass, fail-then-re-run, candidate/promote, schema drift, World Bank parsing, run-triage rules and recording) |
+| Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Four DAGs (Airflow 3.4): one per source (`owid_energy`, `owid_co2`, `worldbank`: download → *candidate* table → dbt quality gate → promote only if it passes) and `dbt_marts` (runs after any promotion). **Tested in CI:** 11 DAG integrity tests, plus a smoke run with `airflow dags test` on the samples covering load, marts, skip-if-unchanged, the gate blocking bad data, fail-then-re-run, a fixed file being promoted, and the triage labels |
+| Run triage | **Collection built, page not yet.** Every Airflow step records its result, the dbt results and a rule-based cause (e.g. `data_quality`, `source_unavailable`, `skipped_unchanged`) in `ops_run_steps` / `ops_dbt_results`; dbt views `ops_run_history` and `ops_run_triage` add a plain-language explanation and next step. The Data health page that shows them is planned |
 | Metabase dashboards | **Local only.** Built by `make dashboard` on your machine via Docker Compose. Nothing is hosted |
 | Hero chart in this README | **Static image** from a local run on the current OWID file |
 | Metabase screenshots | **Static images** from a local run on OWID's **legacy** file (before Nov 2026); not yet regenerated |
 | dbt docs site | **Published** to GitHub Pages from `main` |
 | Country briefings | **Template text, no AI by default.** Optional LLM backends exist but are off. Being replaced (see Roadmap) |
 | Refresh in GitHub Actions | **Manual only** (`workflow_dispatch`). It rebuilds inside the CI runner and publishes nothing |
-| Data | **Real** OWID data; nothing synthetic. OWID's current catalog energy file (see [Data](#data)) |
+| Data | **Real, public data only; nothing synthetic.** CI's sample files are rows cut from the published files, unchanged. One test copies sample rows and breaks two values on purpose, to prove bad data gets blocked; that copy exists only inside the test (see [Data](#data)) |
 | Hosted / "live" deployment | **None** |
 
-Data is [Our World in Data's energy dataset](https://ourworldindata.org/energy)
-(country × year electricity and energy metrics). The main question it answers is
-which countries have moved to renewables the fastest since 2000. A dbt model ranks
-them; the chart below, the Metabase dashboards, and the per-country briefings all
-read from that model.
+## What the data shows so far
+
+Three findings, computed by the dbt models from the full live data (built
+2026-12-01) and each guarded by a test that fails the build if it stops being true.
+Fossil CO₂ (fossil fuels + cement), excluding land use; GDP is World Bank PPP,
+constant 2021 $. Methods: log-linear trend fits over all years in the window, with a
+±0.5 %/yr "flat" band.
+
+- **F1, counting trade shrinks decoupling.** Among the 115 countries (of 159 with
+  ≥ 1M people) that have both production- and consumption-based CO₂ data, those that
+  decoupled absolutely over 2010–2024 emitted **23.6%** of the group's production-based
+  CO₂ in 2024. On a consumption basis, the countries that decoupled absolutely
+  emitted **15.7%** of the group's consumption-based CO₂ (13.0% if weighted by
+  production CO₂). 2015–2024: 29.0% vs 15.1%.
+- **F2, trade changes who counts as decoupled.** Of the 32 countries that decoupled
+  absolutely on a production basis over 2010–2024, **11** didn't on a consumption
+  basis: 6 moved to *flat emissions*, 2 to *relative decoupling*, 3 to *coupled*.
+  6 countries decoupled absolutely only on a consumption basis. The list is in
+  `mart_finding_f2_moves`, with robustness flags.
+- **F3, % leaders aren't tonnage leaders.** Over 2010–2025, the 10 countries whose
+  production-based CO₂ fell fastest in %/yr and the 10 that cut the most tonnes share
+  only **4**, among the 42 countries whose fall is statistically clear.
+
+The renewables leaderboard below is the original question of this repo: which
+countries moved to renewables fastest since 2000, from
+[Our World in Data's energy dataset](https://ourworldindata.org/energy).
 
 Note on the metric: the ranking uses renewables' share of **primary energy** (total
 energy supply, OWID's 2026 method), not of electricity. The Metabase overview was
@@ -52,19 +75,17 @@ The interactive Metabase version is described under [Dashboards](#dashboards)._
 
 ```mermaid
 flowchart LR
+    S1[OWID energy CSV] --> D1
+    S2[OWID CO₂ CSV] --> D2
+    S3[World Bank API] --> D3
     subgraph AF["Airflow (local only)"]
-        direction LR
-        X[owid_energy: extract_load<br/>retries, skip if unchanged] --> G[quality_gate<br/>dbt source freshness +<br/>staging models & tests]
-        G -->|asset event,<br/>only if tests pass| M[dbt_marts:<br/>marts + tests]
+        D1[owid_energy DAG] & D2[owid_co2 DAG] & D3[worldbank DAG]
+        D1 & D2 & D3 -->|"candidate → gate → promote<br/>asset event only if tests pass"| M[dbt_marts DAG:<br/>trends, Q1/Q2 marts,<br/>findings + claim guards]
     end
-    A[OWID energy CSV] --> X
-    X --> B[(DuckDB / Postgres)]
-    G --> B
-    M --> C[analytics tables]
-    C -->|briefing step| D[country_briefings]
-    C --> E[Metabase, local]
-    D --> E
-    F[GitHub Actions: CI + on-demand refresh] -.-> A
+    D1 & D2 & D3 & M --> B[(DuckDB / Postgres)]
+    D1 & D2 & D3 & M -.->|every step| T[ops_run_steps:<br/>run triage]
+    B --> E[Metabase, local]
+    F[GitHub Actions: CI + on-demand refresh] -.-> S1 & S2 & S3
 ```
 
 Every warehouse write (loads and dbt builds) takes the single slot of the Airflow
@@ -159,7 +180,7 @@ version on your own machine._
 ## Tests
 
 `dbt build` runs the tests as part of the build. A failing test stops everything
-downstream of it, so bad data never reaches the marts. 41 tests:
+downstream of it, so bad data never reaches the marts. 94 tests, including:
 
 - **Keys and joins:** `not_null` + `unique` surrogate keys at staging and fact grain,
   `dim_country.iso_code`, and `relationships` from facts to `dim_country`
@@ -173,27 +194,38 @@ downstream of it, so bad data never reaches the marts. 41 tests:
   (lower limits on the CI sample via `--vars`)
 - **Freshness:** the newest data year is at most 3 years old (singular test), and
   `dbt source freshness` checks the load ran in the last 8 days (warn) / 35 days (error)
+- **Trends and classes:** each trend sits inside its own 95% interval; every universe
+  country has exactly one decoupling class per basis and window; every n/a has a
+  reason; no aggregates in the universe
+- **Known gaps:** Kosovo (no ISO code in OWID) is kept as `XKX`; Taiwan (not in the
+  World Bank list) and Venezuela (no World Bank PPP GDP) are n/a with their reason
+- **Claim guards** (`tests/singular/assert_finding_*`): F1–F3 fail the build if the
+  data stops supporting them. Switched off with `--vars '{claim_guards: false}'` on
+  the 13-country CI sample, where the findings mean nothing
 
-Python: 19 pytest tests cover the download, retry, ETag, skip-after-pass, candidate/promote, schema-drift and load logic (plus 8 Airflow DAG tests in `tests/dags/`)
-with no network.
+Python: 37 pytest tests cover downloads, retries, ETag, skip-after-pass, candidate/promote,
+schema drift, World Bank parsing and the run-triage rules and recording (plus 11 Airflow
+DAG tests in `tests/dags/`), with no network.
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and push to `main`:
 
 | Job | What it does |
 |---|---|
 | `lint-and-unit` | ruff + pytest |
-| `dbt-duckdb` | ingest the sample file → `dbt build` → source freshness → briefings, then `scripts/check_gate_blocks_bad_data.sh` |
+| `dbt-duckdb` | ingest the three samples → `dbt build` → source freshness → briefings, then `scripts/check_gate_blocks_bad_data.sh` |
 | `dbt-postgres` | the same on a Postgres 16 service container (`--target prod`), including the bad-data gate check |
-| `live-smoke` | the full live OWID file on DuckDB. Allowed to fail without blocking a PR, so an OWID outage doesn't block unrelated work |
+| `airflow` | both virtualenvs, the DAG integrity tests, then the smoke run of all four DAGs |
+| `live-smoke` | all three live sources on DuckDB, with the claim guards. Allowed to fail without blocking a PR, so an upstream outage doesn't block unrelated work |
 
 CI installs exact versions from `requirements-ci.txt`.
 
 Staging drops OWID's non-country aggregates (World, regions, etc.) by keeping only
-rows with a 3-letter ISO code. **Known gap:** OWID gives Kosovo no ISO code, so it's
-dropped too, although it has data for 2000–2025. Historical entities (USSR,
-Yugoslavia, Czechoslovakia, East and West Germany, Serbia and Montenegro) are also
-dropped, which is intended. Mapping Kosovo to the World Bank's code `XKX` is
-planned with the World Bank source (PR 3).
+rows with a 3-letter ISO code. OWID gives Kosovo no ISO code, so staging maps it to
+the World Bank's code `XKX` first. It's in the CO₂ and decoupling tables (2010–2025:
+flat emissions); it isn't on the renewables leaderboard because OWID has no
+primary-energy renewables share for it. Historical entities (USSR, Yugoslavia,
+Czechoslovakia, East and West Germany, Serbia and Montenegro) are dropped, which is
+intended.
 
 ## Orchestration
 
@@ -204,8 +236,14 @@ hosted, and no Airflow schedule runs unless you start Airflow yourself.
 
 | DAG | Schedule | Tasks |
 |---|---|---|
-| `owid_energy` | weekly (`@weekly`, no catchup, one run at a time) | 1. `extract_load`: download with retries (4 per request, plus 3 task retries with exponential backoff), land with sha256, load into **`raw_energy__candidate`**. Exits 99 → **skipped** only if this exact file is **the last one that passed the gate**. 2. `quality_gate`: `dbt source freshness` + `dbt build --select staging` against the candidate, in its own schema (`gate_owid_energy`). No retries, since a failed test is a data problem. 3. `promote`: copy the candidate into `raw_energy` and record its sha256 as passed (`pipeline_state`), in one transaction. 4. `publish_staging`: rebuild production staging, then emit the asset `warehouse_staging_owid_energy` |
-| `dbt_marts` | when that asset updates | `build_marts`: `dbt build --select marts` (marts + their tests) |
+| `owid_energy`, `owid_co2` (weekly), `worldbank` (monthly) | no catchup, one run at a time | 1. `extract_load`: download with retries (4 per request, plus 3 task retries with exponential backoff), land with sha256, load into **`<raw table>__candidate`**. Exits 99 → **skipped** only if this exact file is **the last one that passed the gate**. 2. `quality_gate`: `dbt source freshness` + `dbt build` of **that source's** staging folder against the candidate, in its own schema (`gate_<source>`). No retries, since a failed test is a data problem. 3. `promote`: copy the candidate into the raw table and record its sha256 as passed (`pipeline_state`), in one transaction. 4. `publish_staging`: rebuild that source's production staging, then emit its asset `warehouse_staging_<source>` |
+| `dbt_marts` | when any source's asset updates | `build_marts`: seeds, intermediate models, marts (incl. the findings' claim guards) and the run-triage views |
+
+Every task runs through `ingest/run_step.py`, which streams the output, records the
+step and dbt's results in `ops_run_steps` / `ops_dbt_results`, and labels any failure
+with a cause from fixed rules (`ingest/triage.py`): `skipped_unchanged`,
+`source_changed_format`, `source_unavailable`, `stale_data`, `finding_broken`,
+`data_quality`, `our_setup` or `unknown`.
 
 So an unchecked file never reaches `raw_energy`, the production staging view or the
 marts: if the gate fails, all three keep the last data that passed, and the run is
@@ -233,17 +271,17 @@ make airflow-docker  # = docker compose --profile airflow up -d --build airflow
 docker compose logs airflow | grep "Password for user"   # the generated admin login
 ```
 
-The DAGs are created paused. Unpause `owid_energy` and `dbt_marts` in the UI to
-let the weekly schedule run.
+The DAGs are created paused. Unpause them in the UI to let the schedules run.
 
-`make airflow-smoke` (also run in CI) checks six things:
+`make airflow-smoke` (also run in CI) first runs `owid_co2` and `worldbank` on their
+samples (gate passes, promoted), then checks six things:
 1. `owid_energy` loads the sample into the candidate, the gate passes, and it's promoted.
 2. `dbt_marts` builds and its tests pass.
-3. Running `owid_energy` again on the same file loads nothing ("nothing to load")
-   and emits no asset event.
+3. Running `owid_energy` again on the same file loads nothing ("nothing to load"),
+   emits no asset event, and triage records it as `skipped_unchanged`.
 4. On a copy with a 140% share and a negative carbon intensity, the gate fails,
-   nothing is promoted, no asset event is emitted, and `raw_energy` and the marts
-   keep their previous values.
+   nothing is promoted, no asset event is emitted, `raw_energy` and the marts keep
+   their previous values, and triage labels the step `data_quality`.
 5. **Fail, then re-run:** the same bad file on the next run is re-tested and fails
    again. It isn't skipped as "unchanged".
 6. A fixed file passes, is promoted, and emits a new asset event.
@@ -283,14 +321,17 @@ switch:
 ## Layout
 
 ```
-ingest/          common.py (download/load helpers), owid_energy.py (source), load_energy_data.py, briefings.py
-tests/           pytest + fixtures/ (sample of real OWID rows) + dags/ (Airflow DAG tests)
+ingest/          load_sources.py (all sources), common.py (download/load helpers), owid_energy.py,
+                 owid_co2.py, worldbank.py, run_step.py + triage.py (run triage), briefings.py
+tests/           pytest + fixtures/ (samples of real data) + dags/ (Airflow DAG tests)
 scripts/         check_gate_blocks_bad_data.sh, airflow_local.sh
 docs/changes/    notes on upstream changes (OWID file switch)
-dbt/models/      staging/ + marts/ (dim_country, fct_country_energy, 3 marts)
-dbt/tests/       generic/value_between.sql + singular/ tests
+dbt/models/      staging/<source>/, intermediate/ (country list, series, trend fits),
+                 marts/ (energy marts, mart_fastest_cutters, mart_decoupling, findings), ops/ (triage views)
+dbt/seeds/       t_critical_95.csv (t-distribution critical values for the 95% intervals)
+dbt/tests/       generic/value_between.sql + singular/ tests (incl. claim guards)
 dashboard/       build_dashboard.py (Metabase API), hero_chart.py (PNG)
-orchestration/   airflow/dags/ (owid_energy, dbt_marts, pipeline_config) + airflow/Dockerfile
+orchestration/   airflow/dags/ (source_dags.py: one DAG per source, dbt_marts, pipeline_config) + airflow/Dockerfile
 docs/alternatives/dagster/   earlier Dagster version (not deployed)
 .github/         ci + scheduled refresh
 docker-compose.yml, requirements.txt, Makefile
@@ -298,7 +339,20 @@ docker-compose.yml, requirements.txt, Makefile
 
 ## Data
 
-Country-year figures come from [Our World in Data's energy dataset](https://github.com/owid/energy-data) (catalog file `https://catalog.ourworldindata.org/energy/owid_energy/owid_energy.csv`), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Our World in Data. That license covers the data; the Apache license below covers this repository's code.
+All data is real and public. Nothing is synthetic. Sources and licences:
+
+| Source | What | Licence |
+|---|---|---|
+| [OWID energy](https://github.com/owid/energy-data) (catalog file) | energy mix, electricity, carbon intensity | CC BY 4.0 (third-party series keep their licences) |
+| [OWID CO₂](https://github.com/owid/co2-data) (catalog file, Global Carbon Budget 2026 release) | fossil CO₂, territorial and consumption-based | CC BY 4.0 (third-party series keep their licences) |
+| [World Bank WDI](https://data.worldbank.org) (API: `SP.POP.TOTL`, `NY.GDP.MKTP.PP.KD`) | population, GDP (PPP, constant 2021 international $) | CC BY 4.0 with the [World Bank dataset terms](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets) |
+
+CI runs on small samples cut from these files, unchanged (`tests/fixtures/README.md`).
+One test makes a copy of sample rows and breaks two values on purpose (a 140% share,
+a negative carbon intensity) to prove the quality gate blocks bad data; that copy
+exists only inside the test.
+
+Energy country-year figures come from [Our World in Data's energy dataset](https://github.com/owid/energy-data) (catalog file `https://catalog.ourworldindata.org/energy/owid_energy/owid_energy.csv`), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Our World in Data. That license covers the data; the Apache license below covers this repository's code.
 
 In November 2026 the pipeline switched from OWID's legacy CSV (no longer updated) to
 the catalog file. The catalog file measures primary energy differently (physical
@@ -311,11 +365,11 @@ for before/after numbers.
 
 Planned, **not built yet**:
 
-1. More open sources: OWID CO₂/greenhouse gases, World Bank population and GDP, Ember
-   electricity data, NASA GISTEMP temperature. Each one gets its own Airflow DAG and
-   quality gate, feeding `dbt_marts`.
-2. A public static dashboard on GitHub Pages, built only when every test passes,
-   including a data-health page.
+1. More open sources: Ember electricity data (power-sector carbon intensity, finding
+   F6) and NASA GISTEMP temperature. Each gets its own Airflow DAG and quality gate.
+2. Findings F4–F8 with their claim guards, and the Q3–Q5 marts.
+3. A public static dashboard on GitHub Pages, built only when every test passes,
+   including the Data health and run-triage page.
 
 ## License
 

@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: ops_run_history
+    description: "Run triage: one row per orchestrated run, with its overall state."
+  - name: ops_run_triage
+    description: "Run triage: failed or skipped steps with cause, severity, explanation and next step."
+    columns:
+      - name: cause
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['skipped_unchanged', 'source_changed_format', 'source_unavailable',
+                         'stale_data', 'finding_broken', 'data_quality', 'our_setup', 'unknown']
