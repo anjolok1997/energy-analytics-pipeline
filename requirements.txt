@@ -12,11 +12,11 @@ psycopg2-binary>=2.9   # Postgres driver (the "deployed" warehouse)
 matplotlib>=3.8
 
 # --- transformation ---
-dbt-core>=1.7
-dbt-duckdb>=1.7        # dev target
-dbt-postgres>=1.7      # prod target
+dbt-core>=1.8          # `data_tests:` in the YAML needs dbt 1.8+
+dbt-duckdb>=1.8        # dev target
+dbt-postgres>=1.8      # prod target
 
-# --- AI enrichment (only needed for AI_BACKEND=local) ---
+# --- optional LLM briefing backend (only needed for BRIEFING_BACKEND=local) ---
 # Kept here for convenience; comment out if you only ever use the
 # template / hf / claude backends.
 transformers>=4.40
