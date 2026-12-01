@@ -6,7 +6,7 @@ An energy and climate dashboard built on a tested data pipeline: six real, publi
 
 ![Decoupling Watch, Overview page](docs/screenshots/index.png)
 
-_Built locally from live data on 1 Dec 2026. Not published yet; see [what's real today](docs/status.md)._
+_Screenshot of the Overview page, built from the live data on 1 Dec 2026._
 
 ## Three things the data shows
 
@@ -38,7 +38,6 @@ No credentials or Docker needed. [More options, Airflow and Postgres →](docs/r
 
 | | |
 |---|---|
-| [What's real today](docs/status.md) | What's tested, local only, published or planned |
 | [Data and licences](docs/data.md) · [ATTRIBUTION.md](ATTRIBUTION.md) | Sources, credits, known data gaps |
 
 **Stack:** Python · Airflow 3 (local) · dbt · DuckDB / Postgres · Observable Framework · GitHub Actions
