@@ -11,6 +11,7 @@ emit({
     "power_year": one("select max(window_end) from mart_power_carbon_intensity"),
     "energy_year": one("select max(year) from stg_energy where renewables_share_pct is not null"),
     "temperature_year": one("select max(year) from mart_warming_context"),
+    "ember_release": one("select max(_source_last_modified) from raw_ember"),
     "universe": one("select count(*) from int_country_conformed where in_universe"),
     "window_start": 2010,
     "sensitivity_start": 2015,

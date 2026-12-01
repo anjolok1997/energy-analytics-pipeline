@@ -2,6 +2,10 @@
 title: Methods & caveats
 ---
 
+```js
+const meta = FileAttachment("data/meta.json").json();
+```
+
 # Methods & caveats
 
 <p class="q">How each number is made, what it covers, and what it doesn't. Text from the project's methods notes (Climate Researcher, revision 2, signed off by the Business User).</p>
@@ -9,7 +13,16 @@ title: Methods & caveats
 ## Shared rules
 
 | Item | Rule |
-|
+|---|---|
+| Countries | Real countries only (3-letter ISO code), matched to the World Bank list; Kosovo via XKX |
+| Ranking universe | ≥ 1M people in 2010 and data for ≥ 80% of the window's years; every ranking shows "N ranked / M excluded (why)" |
+| Window | 2010 → latest year all metrics on the page share; 2015 → latest as the second view |
+| Trend | Log-linear slope over all years, %/yr, with a 95% interval; checked with Theil–Sen and 3-year end averages |
+| Flat band | ±0.5 %/yr counts as "flat" (a judgement call; the Tapio elasticity is shown so you can set your own) |
+| Power rankings | Only countries generating ≥ 5 TWh in their latest year with data; smaller ones are listed but not ranked |
+| No GDP | Taiwan and Venezuela: "n/a: no World Bank GDP"; their CO₂ is still ranked |
+| World total | Sum of countries, so it excludes international aviation and shipping |
+| Data year | Every number shows the data year of its own source |
 
 ## Decoupling groups (Q2)
 
@@ -36,7 +49,8 @@ Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tap
 | GDP | GDP, PPP, constant 2021 international $ (World Bank `NY.GDP.MKTP.PP.KD`). The only GDP series used |
 | Trend, %/yr | (e^b − 1) × 100, where b is the slope of ln(value) on year over all years in the window, with a 95% interval |
 | Carbon intensity of power | Lifecycle gCO₂e per kWh generated (Ember). Includes upstream emissions, so it is not a Scope 2 emission factor |
-| Clean share | Renewables + nuclear, % of electricity generation (Ember) |
+| Low-carbon share | Renewables + nuclear, % of electricity generation (Ember) |
+| Cumulative CO₂ per person | CO₂ since each country's first year of data (1750 at the earliest) ÷ today's population, today's borders. One contested framing among several |
 | Renewables' share of total energy | % of primary energy (total energy supply, OWID's 2026 method), not of electricity |
 | Temperature anomaly | °C above the 1880–1900 average, NASA GISTEMP v4 shifted by us from its 1951–1980 base |
 | Ranking universe | Countries with ≥ 1M people in 2010 and data for ≥ 80% of the window's years |
@@ -51,6 +65,7 @@ Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tap
 - **Current borders.** Historical figures are assigned to today's countries.
 - **Temperature is context only.** The site does no attribution: nothing links warming or an extreme event to one country's emissions.
 - **Fast % falls can come from crisis.** A country can cut CO₂ quickly while its economy shrinks; check the decoupling group next to every rank.
+- **The 1.5 °C pace line (≈ −5.8 %/yr) is our arithmetic** from the IPCC's 48% median CO₂ cut, 2019–2030. It is a global average pathway, not a national fair share.
 - **Two end years are fragile;** that is why every "how fast" number is a trend over all years in the window.
 
 ## Findings and their guards
@@ -67,7 +82,7 @@ Every finding sentence is a fixed template with each number filled in from the d
 - Sen P.K. (1968), *JASA* 63, doi:10.1080/01621459.1968.10480934
 - Tapio P. (2005), *Transport Policy* 12(2), doi:10.1016/j.tranpol.2005.01.001
 - IPCC AR6 Synthesis Report (2023), SPM, Table SPM.1, doi:10.59327/IPCC/AR6-9789291691647.001
-- GISTEMP Team, 2026: GISS Surface Temperature Analysis (GISTEMP), version 4. NASA Goddard Institute for Space Studies. Dataset accessed 2026-12-01 at https://data.giss.nasa.gov/gistemp/
+- GISTEMP Team, 2026: GISS Surface Temperature Analysis (GISTEMP), version 4. NASA Goddard Institute for Space Studies. Dataset accessed ${meta.built} (this build) at https://data.giss.nasa.gov/gistemp/
 - Lenssen N. et al. (2024), A NASA GISTEMPv4 Observational Uncertainty Ensemble, *J. Geophys. Res. Atmos.* 129(17), e2023JD040179, doi:10.1029/2023JD040179
-- Ember, Yearly Electricity Data (release of 17 Nov 2026), https://ember-energy.org/data/, CC BY 4.0
-- Friedlingstein P. et al. (2026), Global Carbon Budget 2025, *ESSD* 18, doi:10.5194/essd-18-3211-2026
+- Ember, Yearly Electricity Data (file dated ${meta.ember_release}, read on ${meta.built}), https://ember-energy.org/data/, CC BY 4.0
+- Friedlingstein P. et al. (2026), Global Carbon Budget 2025, *ESSD* 18, doi:10.5194/essd-18-3211-2026 (The data is the Global Carbon Budget 2026 release; its paper isn't published yet.)

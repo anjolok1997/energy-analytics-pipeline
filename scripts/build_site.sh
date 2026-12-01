@@ -54,5 +54,8 @@ PY
 echo "== 3/3 site build"
 cd site
 [ -d node_modules ] || npm ci --no-audit --no-fund
+# Framework caches loader output by loader file, not by data: clear it so the site
+# always reflects this build's warehouse.
+rm -rf src/.observablehq/cache
 SITE_PYTHON="${SITE_PYTHON:-$(command -v python)}" SITE_DUCKDB="$DUCKDB_FILE" npx observable build
 echo "Site built: site/dist"

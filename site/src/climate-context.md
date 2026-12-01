@@ -40,7 +40,7 @@ ${note({unit: "°C, annual mean (dots) and 10-year mean (line)", source: "NASA's
 
 **Hand-checked by the Climate Researcher, manually verified on 30 Nov 2026.** Every number shows its source and "as of" date; these are not refreshed automatically.
 
-**Temperature baseline:** unless stated otherwise, every temperature on this page is warming **above 1850–1900**, the IPCC's "pre-industrial" reference.
+**Temperature baseline:** unless stated otherwise, every warming figure in this box is **above 1850–1900**, the IPCC's "pre-industrial" reference. The NASA chart above uses 1880–1900.
 
 ### 1. How warm is it now?
 This section gives four different kinds of number:
@@ -60,10 +60,10 @@ They answer different questions, so they differ.
 - 2023–2025 was the first three-year period above 1.5 °C. [2]
 - October 2026 was the warmest October on record, at 1.75 °C. [3]
 - **Note:** a single year above 1.5 °C is not the same as crossing the Paris 1.5 °C limit, which refers to a 20-year average.
-- Temperature datasets differ slightly. One example: NASA GISTEMP, set to the same pre-industrial reference as this page, gives 2024 about 0.1 °C cooler than Copernicus (see the chart above).
+- Temperature datasets differ slightly. NASA GISTEMP, shifted by us to its 1880–1900 average (the chart above), gives 2024 at 1.50 °C; Copernicus, against 1850–1900, gives 1.60 °C. About 0.1 °C apart.
 
 ### 2. El Niño right now
-- NOAA has an **El Niño Advisory** in place. The Niño-3.4 index was **+2.5 °C** above average. A strong to very strong El Niño is likely through January–March 2027 (more than 79% chance). As of NOAA's update of 12 Nov 2026; next update 10 Dec 2026. [4]
+- NOAA has an **El Niño Advisory** in place. The Niño-3.4 index was **+2.5 °C** above average (the recent average, not pre-industrial). A strong to very strong El Niño is likely through January–March 2027 (more than 79% chance). As of NOAA's update of 12 Nov 2026; next update 10 Dec 2026. [4]
 - El Niño adds short-term heat on top of the long-term trend; it doesn't cause the trend.
 
 ### 3. Where emissions are heading
@@ -110,7 +110,7 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
 
 ### 5. Regional example: Europe, summer 2026
 - **Records** (Copernicus, 2 Oct 2026) [12]:
-  - Western Europe had its warmest summer on record, averaging 21.7 °C; Europe as a whole had its third warmest.
+  - Western Europe had its warmest summer on record, averaging 21.7 °C (an average temperature, not warming); Europe as a whole had its third warmest.
   - 52% of the continent had at least "very strong" heat stress by the end of the season.
   - "Strong" heat stress hit western Europe on a record 41 days.
 - **The sea:** sea temperatures were at or near record along much of the Atlantic coast and the western and central Mediterranean, with strong to exceptional marine heatwaves. [12]
@@ -126,7 +126,7 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
   - The dashboard's own count, on the Decoupling page, uses a different period and method, so it may differ.
 - **Cheaper clean energy:** solar costs fell **85%**, wind **55%** and lithium-ion batteries **85%** from 2010 to 2019 (IPCC, 2022). [16]
 - **Renewables passed coal:** in 2025 renewables (including hydro and bioenergy) produced **33.8%** of the world's electricity and coal **33.0%**. Wind and solar met **99%** of the growth in electricity demand (Ember, Apr 2026). [17]
-  - Definitions follow the Power page.
+  - Ember's "renewables" include hydro and bioenergy; the Power page's low-carbon share adds nuclear.
 - **But not fast enough:** one study found that 11 high-income countries cut emissions while growing in 2013–2019. At those rates, a 95% cut would take **more than 220 years**. [18]
   - The study measures progress against a "fair share" of the remaining carbon budget, which is one framing among several.
 - **Bottom line:** the danger is real, and part of it is already here. How bad it gets depends on how fast emissions fall. Every tenth of a degree avoided matters.
