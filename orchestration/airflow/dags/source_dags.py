@@ -89,9 +89,10 @@ def make_source_dag(source: str, schedule: str, raw_table: str) -> DAG:
         publish_staging = BashOperator(
             task_id="publish_staging",
             doc_md="Rebuild this source's production staging (and tests); emits the asset.",
-            bash_command=step_command(source, "publish_staging",
-                                      f"{DBT_BIN} build --select {staging} --indirect-selection cautious {DBT_COMMON}",
-                                      cwd="dbt", dbt=True),
+            bash_command=step_command(
+                source, "publish_staging",
+                f"{DBT_BIN} build --select {staging} --indirect-selection cautious {DBT_COMMON}",
+                cwd="dbt", dbt=True),
             cwd=str(REPO), append_env=True, pool=WAREHOUSE_POOL,
             outlets=[STAGED_ASSETS[source]], **GATE_ARGS,
         )
