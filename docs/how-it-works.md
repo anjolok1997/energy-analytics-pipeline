@@ -28,8 +28,7 @@ flowchart LR
   table and is tested in its own schema. Only a file that passes is promoted.
 - **A bad file fails visibly, every run.** "Unchanged" means "the same file as the last
   one that passed". A file that failed is re-tested and fails again; it isn't skipped as
-  green. (A mock hiring-manager review found the earlier version skipped it; the fix came
-  with a "fail, then re-run" test.)
+  green.
 - **Proven with deliberate failures.** CI feeds in a copy of real data with a 140%
   renewables share and a negative carbon intensity, on DuckDB and Postgres, and checks that
   the build fails and the dashboard tables aren't built. The site build repeats this, and

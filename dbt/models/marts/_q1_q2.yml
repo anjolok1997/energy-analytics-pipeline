@@ -4,7 +4,7 @@ models:
   - name: mart_decoupling
     description: >
       Q2: each universe country's decoupling class per basis (production /
-      consumption) and window. Classes 1-7 as in 05-methods-notes.md; class 7 (n/a)
+      consumption) and window. Classes 1-7 as on the site's Methods page; class 7 (n/a)
       always has na_reason. robust = same class under Theil-Sen and in the 2015
       window, and no trend within 0.1 %/yr of a class boundary.
     columns:

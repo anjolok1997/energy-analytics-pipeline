@@ -1,4 +1,4 @@
--- Findings F1-F8 (05-methods-notes.md §6, revision 2), one row per finding and
+-- Findings F1-F8, one row per finding and
 -- window. The claim-guard tests (tests/singular/assert_finding_*.sql) fail the build
 -- when a finding stops being true. Values are computed here, never typed in.
 

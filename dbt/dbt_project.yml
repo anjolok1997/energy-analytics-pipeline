@@ -12,7 +12,7 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 
 vars:
-  window_start: 2010          # default window (decision D-11 / O1)
+  window_start: 2010          # default window
   sensitivity_start: 2015     # the 2015 option
   flat_band: 0.5              # %/yr; |trend| <= band counts as flat
   boundary_margin: 0.1        # %/yr; within this of a class boundary = not robust

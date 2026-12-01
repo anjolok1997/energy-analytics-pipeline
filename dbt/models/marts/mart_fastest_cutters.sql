@@ -1,5 +1,5 @@
 -- Q1: who is cutting production-based fossil CO₂ fastest, in total and per person,
--- side by side (D-16), with the absolute change in Mt and the decoupling class.
+-- side by side, with the absolute change in Mt and the decoupling class.
 -- Windows: 2010 -> latest production year, and the 2015 option.
 -- Ranked: universe countries with data in >= min_coverage of the window's years.
 
