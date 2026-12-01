@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_worldbank
+    description: "World Bank population and GDP (PPP, constant 2021 int-$) for countries, not aggregates."
+    columns:
+      - name: wb_key
+        data_tests: [not_null, unique]
+      - name: iso_code
+        data_tests: [not_null]
+      - name: region
+        data_tests: [not_null]
+      - name: population
+        data_tests:
+          - value_between: {arguments: {min_value: 0}}
+      - name: gdp_ppp_const2021
+        description: "GDP, PPP, constant 2021 international $ (World Bank NY.GDP.MKTP.PP.KD)."
+        data_tests:
+          - value_between: {arguments: {min_value: 0}}

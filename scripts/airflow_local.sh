@@ -71,6 +71,14 @@ s = c.execute(\"select sha256 from pipeline_state where source = 'owid_energy'\"
 print(m, s[:12])"
 }
 
+triage_last() {  # triage_last <source> <step> -> "<status> <cause>" of the latest recorded step
+  "$PIPELINE_PYTHON" -c "
+import duckdb
+c = duckdb.connect('$DUCKDB_PATH', read_only=True)
+r = c.execute(\"select status, cause from ops_run_steps where source = '$1' and step = '$2' order by ended_at desc limit 1\").fetchone()
+print(*r)"
+}
+
 mart_max() {
   "$PIPELINE_PYTHON" -c "
 import duckdb
@@ -83,9 +91,18 @@ smoke() {
   work=$(mktemp -d)
   export DUCKDB_PATH="$work/smoke.duckdb"
   export WAREHOUSE_URL="duckdb:///$DUCKDB_PATH"
-  export DBT_VARS="{min_countries: 10, min_countries_ranked: 5}"
+  export DBT_VARS="{min_countries: 10, min_countries_ranked: 5, claim_guards: false}"
   export OWID_ENERGY_FILE="$REPO/tests/fixtures/owid_energy_sample.csv"
-  rm -rf "$REPO/data/raw/owid_energy"
+  export OWID_CO2_FILE="$REPO/tests/fixtures/owid_co2_sample.csv"
+  export WORLDBANK_FILE="$REPO/tests/fixtures/worldbank_sample.csv"
+  rm -rf "$REPO/data/raw/owid_energy" "$REPO/data/raw/owid_co2" "$REPO/data/raw/worldbank"
+
+  echo "0/6 owid_co2 and worldbank on their samples: expect gate pass and promote"
+  for src in owid_co2 worldbank; do
+    [ "$(run_dag "$src" "$work/0-$src.log")" = 0 ] || { tail -40 "$work/0-$src.log"; fail "$src run"; }
+    grep -q "promoted raw_" "$work/0-$src.log" || fail "$src not promoted"
+  done
+  echo "    ok"
 
   echo "1/6 owid_energy on the sample: expect candidate load, gate pass, promote, asset event"
   [ "$(run_dag owid_energy "$work/1.log")" = 0 ] || { tail -40 "$work/1.log"; fail "owid_energy run 1"; }
@@ -106,7 +123,8 @@ smoke() {
   [ "$(run_dag owid_energy "$work/3.log")" = 0 ] || fail "owid_energy run 2"
   grep -q "nothing to load" "$work/3.log" || fail "expected skip-if-unchanged"
   [ "$(asset_events)" = "$events" ] || fail "a skipped run must not emit an asset event"
-  echo "    ok"
+  [ "$(triage_last owid_energy extract_load)" = "skipped skipped_unchanged" ] || fail "triage: $(triage_last owid_energy extract_load)"
+  echo "    ok (triage: extract_load = skipped / skipped_unchanged)"
 
   "$PIPELINE_PYTHON" - "$work/bad.csv" "$work/fixed.csv" <<'PY'
 import sys
@@ -128,7 +146,8 @@ PY
   [ "$(raw_check)" = "$state" ] || fail "raw_energy or the passed sha changed: $(raw_check)"
   [ "$(asset_events)" = "$events" ] || fail "failed gate must not emit an asset event"
   [ "$(mart_max)" = "$marts" ] || fail "marts changed"
-  echo "    ok (gate failed; raw_energy still: $state; marts max share still $marts%)"
+  [ "$(triage_last owid_energy quality_gate)" = "failed data_quality" ] || fail "triage: $(triage_last owid_energy quality_gate)"
+  echo "    ok (gate failed; raw_energy still: $state; marts max share still $marts%; triage: data_quality)"
 
   echo "5/6 fail, then re-run: same bad file next week must be re-checked and fail again, not skip"
   [ "$(run_dag owid_energy "$work/5.log")" != 0 ] || fail "re-run on the failed file passed or was skipped"

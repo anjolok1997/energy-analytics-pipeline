@@ -15,6 +15,7 @@ Environment variables (defaults suit a local checkout):
 from __future__ import annotations
 
 import os
+import shlex
 from datetime import timedelta
 from pathlib import Path
 
@@ -32,13 +33,24 @@ DBT_VARS = os.environ.get("DBT_VARS", "{}")
 # even across DAGs. Created by scripts/airflow_local.sh and the compose init.
 WAREHOUSE_POOL = "warehouse_writer"
 
-# Exit code ingest/load_energy_data.py --skip-if-unchanged returns when the
+# Exit code ingest/load_sources.py --skip-if-unchanged returns when the
 # warehouse already holds the exact same source file.
 UNCHANGED_EXIT_CODE = 99
 
-# Emitted only when a source's staging models AND their tests pass. The marts DAG
-# is scheduled on these, so failed tests never reach the marts.
-OWID_ENERGY_STAGED = Asset("warehouse_staging_owid_energy")
+# One entry per source. Each gets its own DAG (source_dags.py) with the same
+# candidate -> gate -> promote -> publish pattern, its own staging folder (so its
+# gate tests only its own models) and its own asset.
+SOURCES = {
+    "owid_energy": {"schedule": "@weekly", "raw_table": "raw_energy"},
+    "owid_co2": {"schedule": "@weekly", "raw_table": "raw_owid_co2"},
+    "worldbank": {"schedule": "@monthly", "raw_table": "raw_worldbank"},
+}
+
+# Emitted only when a source's staging models AND their tests pass on promoted
+# data. The marts DAG is scheduled on any of these, so failed tests never reach
+# the marts.
+STAGED_ASSETS = {name: Asset(f"warehouse_staging_{name}") for name in SOURCES}
+OWID_ENERGY_STAGED = STAGED_ASSETS["owid_energy"]
 
 
 
@@ -54,6 +66,21 @@ DBT_COMMON = dbt_args()
 # The quality gate tests each new file in its own schema, reading the candidate
 # table, so the production staging view and marts never see an unchecked file.
 GATE_SCHEMA = "gate_owid_energy"
+
+
+def gate_schema(source: str) -> str:
+    return f"gate_{source}"
+
+
+def step_command(source: str, step: str, *cmds: str, cwd: str = ".", dbt: bool = False) -> str:
+    """Wrap commands in ingest/run_step.py, which records the step for run triage
+    (ops_run_steps / ops_dbt_results) and passes the exit code through."""
+    parts = [PIPELINE_PYTHON, "ingest/run_step.py", "--source", source, "--step", step, "--cwd", cwd]
+    if dbt:
+        parts += ["--dbt-target", "dbt/target"]
+    for cmd in cmds:
+        parts += ["--cmd", shlex.quote(cmd)]
+    return " ".join(parts)
 
 EXTRACT_RETRY_ARGS = {
     # Downloads can fail transiently (timeouts, 429s, 5xx). common.fetch already

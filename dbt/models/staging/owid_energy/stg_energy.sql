@@ -1,7 +1,7 @@
 -- Clean, typed, one row per (country, year).
 -- Filters out non-country aggregates: OWID mixes real countries with roll-ups
 -- like 'World' or 'Europe (Ember)', and only real countries carry a 3-letter
--- ISO code. Also builds a surrogate key for uniqueness testing.
+-- ISO code. Kosovo has no ISO code in OWID's file, so it's mapped to XKX first. Also builds a surrogate key for uniqueness testing.
 --
 -- Source: OWID's catalog energy file. Primary-energy shares use OWID's
 -- "total energy supply" method (changed in 2026), so they are not comparable with
@@ -14,7 +14,7 @@ with source as (
 cleaned as (
     select
         country,
-        iso_code,
+        {{ owid_iso('country', 'iso_code') }}                                        as iso_code,
         cast(year as integer)                                                     as year,
         -- dbt.type_float() -> DOUBLE on DuckDB, float8 on Postgres
         cast(population as {{ dbt.type_float() }})                                  as population,
@@ -40,8 +40,8 @@ cleaned as (
         _source_sha256
     from source
     -- keep only real countries (3-letter ISO code), drop aggregates
-    where iso_code is not null
-      and length(iso_code) = 3
+    where {{ owid_iso('country', 'iso_code') }} is not null
+      and length({{ owid_iso('country', 'iso_code') }}) = 3
 )
 
 select

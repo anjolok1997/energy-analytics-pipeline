@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_owid_co2
+    description: "OWID CO₂ at country-year grain, real countries only."
+    columns:
+      - name: co2_key
+        data_tests: [not_null, unique]
+      - name: iso_code
+        data_tests: [not_null]
+      - name: year
+        data_tests:
+          - not_null
+          - value_between:
+              arguments: {min_value: 1750, max_value: "{{ modules.datetime.date.today().year }}"}
+      - name: co2_mt
+        description: "Fossil CO₂ (fossil fuels + cement), territorial, Mt. Excludes land use."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 20000}}
+      - name: co2_per_capita_t
+        description: "Fossil CO₂ per person, t."
+        data_tests:
+          # Since 2000 no country exceeds ~45 t; 100 t catches unit errors.
+          - value_between:
+              arguments: {min_value: 0, max_value: 100}
+              config: {where: "year >= 2000"}
+          # Real historical outliers exist (Sint Maarten 1950s-70s ~1,000 t with a
+          # refinery and tiny population; Kuwait 1991 oil-well fires ~365 t).
+          - value_between:
+              arguments: {min_value: 0, max_value: 2000}
+      - name: consumption_co2_mt
+        description: "Consumption-based (trade-adjusted) fossil CO₂, Mt. About 120 countries."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 20000}}
+      - name: cumulative_co2_mt
+        description: "Cumulative fossil CO₂ since each country's first year of data (1750 at the earliest), Mt."
+        data_tests:
+          - value_between: {arguments: {min_value: 0}}
+      - name: population
+        data_tests:
+          - value_between: {arguments: {min_value: 0}}

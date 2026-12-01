@@ -8,9 +8,25 @@ model-paths: ["models"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+
+vars:
+  window_start: 2010          # default window (decision D-11 / O1)
+  sensitivity_start: 2015     # the 2015 option
+  flat_band: 0.5              # %/yr; |trend| <= band counts as flat
+  boundary_margin: 0.1        # %/yr; within this of a class boundary = not robust
+  min_population: 1000000     # ranking universe: >= 1M people in 2010
+  min_coverage: 0.8           # >= 80% of the window's years with data
+  claim_guards: true          # findings' claim-guard tests (off on the small CI sample)
+
 models:
   energy_analytics:
     staging:
       +materialized: view
+    intermediate:
+      +materialized: table
     marts:
       +materialized: table
+    ops:
+      +materialized: view

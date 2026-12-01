@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_country_conformed
+    description: "OWID countries matched to the World Bank list; ranking universe = >= 1M people in 2010."
+    columns:
+      - name: iso_code
+        data_tests: [not_null, unique]
+  - name: int_country_year_series
+    description: "Long country x year x metric series (positive values only) for the trend fits."
+  - name: int_trend_windows
+    description: "Windows (start 2010 or 2015; end = latest production or consumption CO₂ year) per metric."
+  - name: int_trends
+    description: >
+      Log-linear OLS trend (%/yr) with a 95% interval, Theil-Sen trend and end-average
+      CAGR per country, metric and window.
+    columns:
+      - name: trend_key
+        data_tests: [not_null, unique]
+      - name: coverage
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 1}}
+      - name: trend_pct_yr
+        data_tests:
+          - value_between: {arguments: {min_value: -100, max_value: 1000}}

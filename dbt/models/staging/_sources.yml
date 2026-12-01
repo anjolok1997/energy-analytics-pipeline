@@ -35,3 +35,40 @@ sources:
             description: "sha256 of the landed source file this row came from."
             data_tests:
               - not_null
+
+      - name: raw_owid_co2
+        identifier: "{{ var('raw_owid_co2_table', 'raw_owid_co2') }}"
+        description: >
+          Curated subset of OWID's CO₂ catalog file (Global Carbon Budget release),
+          country x year. Fossil CO₂ (fossil fuels + cement), territorial and
+          consumption-based, excluding land use.
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 8, period: day}
+          error_after: {count: 35, period: day}
+        columns:
+          - name: country
+            data_tests: [not_null]
+          - name: year
+            data_tests: [not_null]
+
+      - name: raw_worldbank
+        identifier: "{{ var('raw_worldbank_table', 'raw_worldbank') }}"
+        description: >
+          World Bank WDI population (SP.POP.TOTL) and GDP, PPP, constant 2021
+          international $ (NY.GDP.MKTP.PP.KD), with the country list's region,
+          income group and aggregate flag. Built by ingest/worldbank.py.
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 8, period: day}
+          error_after: {count: 35, period: day}
+        columns:
+          - name: iso3
+            data_tests: [not_null]
+          - name: year
+            data_tests: [not_null]
+
+      - name: ops_run_steps
+        description: "Run triage: one row per orchestrated step, written by ingest/run_step.py."
+      - name: ops_dbt_results
+        description: "Run triage: dbt results (tests, models, freshness) per step."

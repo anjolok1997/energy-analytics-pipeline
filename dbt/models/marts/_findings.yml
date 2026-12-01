@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: mart_findings
+    description: >
+      Findings F1-F3 with their computed values, one row per finding and window.
+      F1: n_countries = countries classified on both bases; k / k2 = absolute
+      decouplers on production / consumption; value_1 = production-weighted share (%)
+      of production-absolute countries; value_2 = consumption-weighted share (%) of
+      consumption-absolute countries; value_3 = the consumption-absolute share
+      weighted by production CO₂.
+      F2: n_countries = production-absolute countries; k = of those, not absolute on
+      a consumption basis; k2 = absolute on consumption only; value_1/2/3 = how many
+      of the k moved to flat emissions / relative decoupling / coupled.
+      F3: n_countries = countries with a clear fall; k = overlap between the top 10
+      by %/yr and the top 10 by Mt.
+    columns:
+      - name: finding_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['F1', 'F2', 'F3']}
+
+  - name: mart_finding_f2_moves
+    description: "F2's table: countries absolute on one basis only, with both classes and robustness."
+    columns:
+      - name: f2_key
+        data_tests: [not_null, unique]

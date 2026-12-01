@@ -6,7 +6,7 @@
 help:
 	@echo "install          Install Python dependencies"
 	@echo "pipeline         Run the full local pipeline (ingest -> dbt -> briefings -> hero) on DuckDB"
-	@echo "ingest           Load the OWID dataset into the warehouse"
+	@echo "ingest           Load all sources (OWID energy, OWID CO2, World Bank) into the warehouse"
 	@echo "transform        Run dbt build (models + tests)"
 	@echo "briefings        Write the per-country briefing text"
 	@echo "hero             Render the leaderboard hero chart (PNG the README embeds)"
@@ -27,7 +27,7 @@ install:
 	pip install -r requirements.txt
 
 ingest:
-	python ingest/load_energy_data.py
+	python ingest/load_sources.py
 
 transform:
 	cd dbt && dbt build --profiles-dir .
@@ -58,7 +58,7 @@ dashboard: dashboard-up
 	@echo "Waiting for Postgres..."
 	@until docker exec energy-postgres pg_isready -U energy >/dev/null 2>&1 || \
 	       pg_isready -h localhost -U energy >/dev/null 2>&1; do sleep 2; done
-	python ingest/load_energy_data.py
+	python ingest/load_sources.py
 	cd dbt && dbt build --profiles-dir . --target prod && cd ..
 	python ingest/briefings.py
 	python dashboard/hero_chart.py
