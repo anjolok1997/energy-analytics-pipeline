@@ -94,7 +94,7 @@ site:
 	scripts/build_site.sh
 
 site-preview:
-	cd site/dist && python -m http.server 3000
+	python scripts/serve_site.py site/dist 3000
 
 clean:
 	rm -f warehouse.duckdb
