@@ -23,12 +23,14 @@ models:
       nameable (clear in both windows).
       F7 / F7c (production / consumption): k of n_countries emit above their population
       share; value_1 = their % of people, value_2 = their % of CO₂.
+      F8: n_countries = n (latest complete year - 2014); k = warmest-n years that are 2015
+      or later; value_1 = latest year vs 1880-1900 (°C); value_2 = rebase shift (°C).
     columns:
       - name: finding_id
         data_tests:
           - not_null
           - accepted_values:
-              arguments: {values: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F7c']}
+              arguments: {values: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F7c', 'F8']}
 
   - name: mart_finding_f2_moves
     description: "F2's table: countries absolute on one basis only, with both classes and robustness."

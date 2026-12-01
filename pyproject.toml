@@ -5,7 +5,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
-extend-exclude = ["dbt/target", "dbt/dbt_packages"]
+extend-exclude = ["dbt/target", "dbt/dbt_packages", "site/node_modules", "site/dist", "site/src/.observablehq"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
@@ -15,3 +15,5 @@ known-first-party = ["common", "owid_energy", "load_energy_data", "briefings", "
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
+"site/src/data/*" = ["E501"]  # SQL in strings
+

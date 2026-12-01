@@ -20,6 +20,8 @@ env:
   OWID_CO2_SAMPLE: tests/fixtures/owid_co2_sample.csv
   WORLDBANK_SAMPLE: tests/fixtures/worldbank_sample.csv
   EMBER_SAMPLE: tests/fixtures/ember_sample.csv
+  GISTEMP_SAMPLE: tests/fixtures/gistemp_glb.csv
+  NOAA_RONI_SAMPLE: tests/fixtures/noaa_roni.txt
   # Claim guards (findings) are checked on the full live data (live-smoke), not on
   # the 13-country sample, where the findings aren't meaningful.
   SAMPLE_VARS: "{min_countries: 10, min_countries_ranked: 5, claim_guards: false}"
@@ -51,12 +53,14 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest samples (energy, CO₂, World Bank, Ember)
+      - name: Ingest samples (energy, CO₂, World Bank, Ember, GISTEMP, RONI)
         env:
           OWID_ENERGY_FILE: ${{ env.OWID_ENERGY_SAMPLE }}
           OWID_CO2_FILE: ${{ env.OWID_CO2_SAMPLE }}
           WORLDBANK_FILE: ${{ env.WORLDBANK_SAMPLE }}
           EMBER_FILE: ${{ env.EMBER_SAMPLE }}
+          GISTEMP_FILE: ${{ env.GISTEMP_SAMPLE }}
+          NOAA_RONI_FILE: ${{ env.NOAA_RONI_SAMPLE }}
         run: python ingest/load_sources.py
       - name: dbt build + tests
         working-directory: dbt
@@ -97,12 +101,14 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest samples (energy, CO₂, World Bank, Ember)
+      - name: Ingest samples (energy, CO₂, World Bank, Ember, GISTEMP, RONI)
         env:
           OWID_ENERGY_FILE: ${{ env.OWID_ENERGY_SAMPLE }}
           OWID_CO2_FILE: ${{ env.OWID_CO2_SAMPLE }}
           WORLDBANK_FILE: ${{ env.WORLDBANK_SAMPLE }}
           EMBER_FILE: ${{ env.EMBER_SAMPLE }}
+          GISTEMP_FILE: ${{ env.GISTEMP_SAMPLE }}
+          NOAA_RONI_FILE: ${{ env.NOAA_RONI_SAMPLE }}
         run: python ingest/load_sources.py
       - name: dbt build + tests (Postgres)
         working-directory: dbt
@@ -140,6 +146,34 @@ jobs:
       - name: Run the DAGs on the sample (smoke)
         run: scripts/airflow_local.sh smoke
 
+  site:
+    # Builds the Decoupling Watch site from the samples of real data: dbt build, the
+    # deliberate bad-data check (must fail and be labelled data_quality), then the static
+    # site. The output is uploaded as an artifact for review; nothing is published here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - run: pip install -r requirements-ci.txt
+      - name: Build site from samples
+        env:
+          SITE_LOAD: samples
+        run: |
+          cd site && npm ci --no-audit --no-fund && cd ..
+          scripts/build_site.sh
+      - name: Every page was rendered
+        run: |
+          for p in index findings decoupling fastest-cutters power fairness climate-context country methods data-health; do
+            test -s "site/dist/$p.html" || { echo "missing page: $p"; exit 1; }
+          done
+
   live-smoke:
     # The full, live OWID file. Allowed to fail so an upstream outage doesn't block
     # unrelated PRs; a red run here still shows up in the checks list.
@@ -153,7 +187,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest live sources (OWID energy, OWID CO₂, World Bank API, Ember)
+      - name: Ingest live sources (OWID energy, OWID CO₂, World Bank API, Ember, NASA GISTEMP, NOAA RONI)
         run: python ingest/load_sources.py
       - name: dbt build + tests (incl. the findings' claim guards)
         working-directory: dbt

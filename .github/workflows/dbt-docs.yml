@@ -1,5 +1,10 @@
 # Build the dbt project on DuckDB and publish its docs (lineage, models, tests)
 # to GitHub Pages. Runs on pushes to main and on demand.
+#
+# Retired once the owner turns on the site workflow (repository variable
+# PUBLISH_SITE = "true"): from then on site.yml publishes the dashboard at / and these
+# docs at /dbt-docs/, and this workflow skips itself, so the two never overwrite
+# each other.
 
 name: dbt-docs
 
@@ -18,6 +23,7 @@ concurrency:
 
 jobs:
   build:
+    if: vars.PUBLISH_SITE != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,6 +56,7 @@ jobs:
 
   deploy:
     needs: build
+    if: vars.PUBLISH_SITE != 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
