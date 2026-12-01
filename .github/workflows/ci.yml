@@ -20,6 +20,8 @@ env:
   OWID_CO2_SAMPLE: tests/fixtures/owid_co2_sample.csv
   WORLDBANK_SAMPLE: tests/fixtures/worldbank_sample.csv
   EMBER_SAMPLE: tests/fixtures/ember_sample.csv
+  GISTEMP_SAMPLE: tests/fixtures/gistemp_glb.csv
+  NOAA_RONI_SAMPLE: tests/fixtures/noaa_roni.txt
   # Claim guards (findings) are checked on the full live data (live-smoke), not on
   # the 13-country sample, where the findings aren't meaningful.
   SAMPLE_VARS: "{min_countries: 10, min_countries_ranked: 5, claim_guards: false}"
@@ -51,12 +53,14 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest samples (energy, CO₂, World Bank, Ember)
+      - name: Ingest samples (energy, CO₂, World Bank, Ember, GISTEMP, RONI)
         env:
           OWID_ENERGY_FILE: ${{ env.OWID_ENERGY_SAMPLE }}
           OWID_CO2_FILE: ${{ env.OWID_CO2_SAMPLE }}
           WORLDBANK_FILE: ${{ env.WORLDBANK_SAMPLE }}
           EMBER_FILE: ${{ env.EMBER_SAMPLE }}
+          GISTEMP_FILE: ${{ env.GISTEMP_SAMPLE }}
+          NOAA_RONI_FILE: ${{ env.NOAA_RONI_SAMPLE }}
         run: python ingest/load_sources.py
       - name: dbt build + tests
         working-directory: dbt
@@ -97,12 +101,14 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest samples (energy, CO₂, World Bank, Ember)
+      - name: Ingest samples (energy, CO₂, World Bank, Ember, GISTEMP, RONI)
         env:
           OWID_ENERGY_FILE: ${{ env.OWID_ENERGY_SAMPLE }}
           OWID_CO2_FILE: ${{ env.OWID_CO2_SAMPLE }}
           WORLDBANK_FILE: ${{ env.WORLDBANK_SAMPLE }}
           EMBER_FILE: ${{ env.EMBER_SAMPLE }}
+          GISTEMP_FILE: ${{ env.GISTEMP_SAMPLE }}
+          NOAA_RONI_FILE: ${{ env.NOAA_RONI_SAMPLE }}
         run: python ingest/load_sources.py
       - name: dbt build + tests (Postgres)
         working-directory: dbt
@@ -153,7 +159,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-ci.txt
-      - name: Ingest live sources (OWID energy, OWID CO₂, World Bank API, Ember)
+      - name: Ingest live sources (OWID energy, OWID CO₂, World Bank API, Ember, NASA GISTEMP, NOAA RONI)
         run: python ingest/load_sources.py
       - name: dbt build + tests (incl. the findings' claim guards)
         working-directory: dbt

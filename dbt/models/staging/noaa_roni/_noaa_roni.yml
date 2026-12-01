@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: stg_noaa_roni
+    description: >
+      NOAA CPC Relative Oceanic Niño Index (RONI), NOAA's official ENSO index. Phase
+      thresholds ±0.5 °C. Latest 2 seasons flagged provisional. Not comparable with the
+      weekly Niño-3.4 or ONI values: never shown side by side with them.
+    columns:
+      - name: roni_key
+        data_tests: [not_null, unique]
+      - name: roni_c
+        meta: {baseline: "relative index (RONI)"}
+        data_tests:
+          - not_null
+          - value_between: {arguments: {min_value: -5, max_value: 5}}
