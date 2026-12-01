@@ -14,12 +14,21 @@ models:
       of the k moved to flat emissions / relative decoupling / coupled.
       F3: n_countries = countries with a clear fall; k = overlap between the top 10
       by %/yr and the top 10 by Mt.
+      F4: n_countries = ranked countries; k = at or below the 1.5 °C average pace
+      (value_2, %/yr); value_1 = fastest trend.
+      F5: value_1 / value_2 = world power intensity trend 2010-2015 / 2015-latest;
+      value_3 = world power-sector emissions trend 2015-latest (%/yr).
+      F6: n_countries = ranked grids (>= 5 TWh); k = cleaner per kWh but rising
+      emissions; k2 = of those, both trends clear; value_1 = not ranked; value_2 =
+      nameable (clear in both windows).
+      F7 / F7c (production / consumption): k of n_countries emit above their population
+      share; value_1 = their % of people, value_2 = their % of CO₂.
     columns:
       - name: finding_id
         data_tests:
           - not_null
           - accepted_values:
-              arguments: {values: ['F1', 'F2', 'F3']}
+              arguments: {values: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F7c']}
 
   - name: mart_finding_f2_moves
     description: "F2's table: countries absolute on one basis only, with both classes and robustness."

@@ -7,6 +7,8 @@ One DAG per source, all built the same way, so only tested data reaches producti
                    again visibly, on every run until upstream changes it.
 2. quality_gate    dbt source freshness + this source's staging models and tests,
                    against the candidate, built in their own schema (gate_<source>).
+                   "Cautious" test selection: tests that also need downstream marts
+                   run in dbt_marts, not here.
 3. promote         only if the gate passed: copy the candidate into the raw table and
                    record its sha256 as passed (one transaction).
 4. publish_staging rebuild this source's production staging on the promoted data, then
@@ -73,7 +75,7 @@ def make_source_dag(source: str, schedule: str, raw_table: str) -> DAG:
             bash_command=step_command(
                 source, "quality_gate",
                 f"{DBT_BIN} source freshness --select source:raw.{raw_table} {gate_dbt}",
-                f"{DBT_BIN} build --select {staging} {gate_dbt}",
+                f"{DBT_BIN} build --select {staging} --indirect-selection cautious {gate_dbt}",
                 cwd="dbt", dbt=True),
             cwd=str(REPO), env={"DBT_SCHEMA": gate_schema(source)}, append_env=True,
             pool=WAREHOUSE_POOL, **GATE_ARGS,
@@ -87,9 +89,10 @@ def make_source_dag(source: str, schedule: str, raw_table: str) -> DAG:
         publish_staging = BashOperator(
             task_id="publish_staging",
             doc_md="Rebuild this source's production staging (and tests); emits the asset.",
-            bash_command=step_command(source, "publish_staging",
-                                      f"{DBT_BIN} build --select {staging} {DBT_COMMON}",
-                                      cwd="dbt", dbt=True),
+            bash_command=step_command(
+                source, "publish_staging",
+                f"{DBT_BIN} build --select {staging} --indirect-selection cautious {DBT_COMMON}",
+                cwd="dbt", dbt=True),
             cwd=str(REPO), append_env=True, pool=WAREHOUSE_POOL,
             outlets=[STAGED_ASSETS[source]], **GATE_ARGS,
         )

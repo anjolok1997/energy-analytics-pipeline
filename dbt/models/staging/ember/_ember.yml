@@ -1,0 +1,31 @@
+version: 2
+
+# Ember's shares get a 0.5-point tolerance above 100: tiny all-hydro grids show rounding
+# up to 100.28% (Lesotho 2015-2018, Central African Republic 2019-2020; < 1 TWh).
+
+models:
+  - name: stg_ember
+    description: "Ember power sector at country-year grain, plus the World row (iso_code WORLD). Lifecycle figures."
+    columns:
+      - name: ember_key
+        data_tests: [not_null, unique]
+      - name: generation_twh
+        description: "Total electricity generation, TWh."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 50000}}
+      - name: emissions_mtco2e
+        description: "Lifecycle GHG emissions from electricity generation, MtCO₂e (Ember)."
+        data_tests:
+          - value_between: {arguments: {min_value: 0}}
+      - name: intensity_gco2e_per_kwh
+        description: "Lifecycle carbon intensity of electricity generation, gCO₂e/kWh (Ember). Not a Scope 2 factor."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 1500}}
+      - name: clean_share_pct
+        description: "% of electricity generation from clean sources (renewables + nuclear)."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.5}}
+      - name: fossil_share_pct
+        description: "% of electricity generation from fossil fuels."
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 100.5}}

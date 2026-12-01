@@ -72,3 +72,19 @@ sources:
         description: "Run triage: one row per orchestrated step, written by ingest/run_step.py."
       - name: ops_dbt_results
         description: "Run triage: dbt results (tests, models, freshness) per step."
+
+      - name: raw_ember
+        identifier: "{{ var('raw_ember_table', 'raw_ember') }}"
+        description: >
+          Ember yearly electricity data (bulk CSV), long format: countries and the World
+          row, totals only (total generation, demand, clean, fossil, wind and solar).
+          Lifecycle emissions (MtCO₂e) and intensity (gCO₂e/kWh). CC BY 4.0.
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 8, period: day}
+          error_after: {count: 35, period: day}
+        columns:
+          - name: area
+            data_tests: [not_null]
+          - name: year
+            data_tests: [not_null]

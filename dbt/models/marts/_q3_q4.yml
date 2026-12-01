@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: mart_power_carbon_intensity
+    description: >
+      Q3: lifecycle carbon intensity of each country's power (Ember), latest level, and
+      trends in intensity and power-sector emissions with 95% intervals. Ranked only if
+      >= 5 TWh in the latest available year; others are listed with not_ranked_reason.
+    columns:
+      - name: power_key
+        data_tests: [not_null, unique]
+  - name: mart_power_world
+    description: "F5: world power intensity and emissions trends, 2010-2015 and 2015-latest (Ember World row)."
+    columns:
+      - name: power_world_key
+        data_tests: [not_null, unique]
+  - name: mart_fairness
+    description: >
+      Q4: each country's share of population and of CO₂ (production, latest year;
+      consumption, latest year), CO₂ per person and share of cumulative CO₂ since each
+      country's first year of data (1750 at the earliest).
+    columns:
+      - name: fairness_key
+        data_tests: [not_null, unique]
