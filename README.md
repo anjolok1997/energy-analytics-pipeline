@@ -157,9 +157,7 @@ only inside the test and the build's deliberate check.
 ## How I built this with AI
 
 This project was built with AI coding agents (OpenBot, running Claude) working as a small
-team: a product manager, a data engineer, a climate researcher, an analyst reviewer and a
-mock hiring manager. Every change came in as a pull request with CI. These are real
-catches from the process, each now covered by a test, a rule or a note:
+team: a product manager, a data engineer, a climate researcher, an analyst reviewer. Every change came in as a pull request with CI. These are real catches from the process, each now covered by a test, a rule or a note:
 
 - **An AI-written sentence mixed two measures.** A generated briefing said China used
   10,564 TWh of electricity "(88% still fossil)", but 88% was the fossil share of *all
