@@ -40,8 +40,9 @@ No credentials or Docker needed. [More options, Airflow and Postgres →](docs/r
 |---|---|
 | [What's real today](docs/status.md) | What's tested, local only, published or planned |
 | [Data and licences](docs/data.md) · [ATTRIBUTION.md](ATTRIBUTION.md) | Sources, credits, known data gaps |
-| [How I built this with AI](docs/built-with-ai.md) | The AI-agent team, and the mistakes it caught |
 
 **Stack:** Python · Airflow 3 (local) · dbt · DuckDB / Postgres · Observable Framework · GitHub Actions
+
+Built with help from AI coding agents; every change went through a pull request with tests and CI.
 
 Code: Apache 2.0 ([LICENSE](LICENSE)). Data: each source keeps its own terms ([ATTRIBUTION.md](ATTRIBUTION.md)).
