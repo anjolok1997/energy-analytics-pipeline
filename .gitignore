@@ -32,3 +32,9 @@ data/
 .airflow/
 .venv-airflow/
 .venv-pipeline/
+
+# site build output
+site/node_modules/
+site/dist/
+site/src/.observablehq/cache/
+dbt/target_gate_demo/
