@@ -29,5 +29,6 @@ def read(path: str) -> dict[str, pd.DataFrame]:
     df["season_index"] = df.season.map({s: i + 1 for i, s in enumerate(SEASONS)})
     if df.season_index.isna().any():
         from common import SchemaDriftError
-        raise SchemaDriftError(f"{SOURCE}: unknown season labels {sorted(set(df.season[df.season_index.isna()]))}")
+        unknown = sorted(set(df.season[df.season_index.isna()]))
+        raise SchemaDriftError(f"{SOURCE}: unknown season labels {unknown}")
     return {RAW_TABLE: df[["year", "season", "season_index", "roni_c"]]}

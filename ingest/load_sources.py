@@ -5,8 +5,8 @@ transformation happens in dbt downstream.
     python ingest/load_sources.py                      # all sources -> raw_* tables
     python ingest/load_sources.py --source owid_co2    # one source
 
-Sources: owid_energy, owid_co2, worldbank, ember, gistemp, noaa_roni. Each one can read a local file instead of
-downloading (CI uses the samples in tests/fixtures/): --source-file, or the env vars
+Sources: owid_energy, owid_co2, worldbank, ember, gistemp, noaa_roni. Each one can read a
+local file instead of downloading (CI uses the samples in tests/fixtures/): --source-file, or the env vars
 OWID_ENERGY_FILE / OWID_CO2_FILE / WORLDBANK_FILE / EMBER_FILE /
 GISTEMP_FILE / NOAA_RONI_FILE.
 
