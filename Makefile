@@ -1,7 +1,8 @@
 # Convenience commands. Run `make help` to list them.
 # Local dev uses DuckDB (no Docker). `make deploy-*` targets use Postgres.
 
-.PHONY: help install ingest transform briefings hero pipeline test gate-check airflow-setup airflow-init airflow-smoke airflow-ui airflow-docker dashboard-up dashboard-down dashboard-build dashboard clean
+PHONY_SITE := site site-preview
+.PHONY: $(PHONY_SITE) help install ingest transform briefings hero pipeline test gate-check airflow-setup airflow-init airflow-smoke airflow-ui airflow-docker dashboard-up dashboard-down dashboard-build dashboard clean
 
 help:
 	@echo "install          Install Python dependencies"
@@ -21,6 +22,8 @@ help:
 	@echo "airflow-smoke    Run the DAGs on the sample: load, marts, skip-if-unchanged, gate blocks bad data"
 	@echo "airflow-ui       Start local Airflow (UI on http://localhost:8080)"
 	@echo "airflow-docker   Start Airflow in Docker instead (docker compose --profile airflow)"
+	@echo "site             Build the Decoupling Watch site (site/dist) from live data; needs Node >= 20"
+	@echo "site-preview     Serve the built site on http://localhost:3000"
 	@echo "clean            Remove the local DuckDB file, landed raw files and dbt artifacts"
 
 install:
@@ -86,6 +89,12 @@ airflow-ui: airflow-init
 airflow-docker:
 	docker compose --profile airflow up -d --build airflow
 	@echo "Airflow starting at http://localhost:8080 (about 1-2 min). Login: docker compose logs airflow | grep 'Password for user'"
+
+site:
+	scripts/build_site.sh
+
+site-preview:
+	python scripts/serve_site.py site/dist 3000
 
 clean:
 	rm -f warehouse.duckdb

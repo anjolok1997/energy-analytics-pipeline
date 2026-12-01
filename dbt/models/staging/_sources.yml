@@ -88,3 +88,25 @@ sources:
             data_tests: [not_null]
           - name: year
             data_tests: [not_null]
+
+      - name: raw_gistemp
+        identifier: "{{ var('raw_gistemp_table', 'raw_gistemp') }}"
+        description: "NASA GISS GISTEMP v4 global land-ocean anomalies (°C vs 1951-1980), long format: year x period (months, J-D)."
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 35, period: day}
+          error_after: {count: 70, period: day}
+        columns:
+          - name: year
+            data_tests: [not_null]
+
+      - name: raw_noaa_roni
+        identifier: "{{ var('raw_noaa_roni_table', 'raw_noaa_roni') }}"
+        description: "NOAA CPC Relative Oceanic Niño Index (RONI), 3-month seasons, °C."
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 35, period: day}
+          error_after: {count: 70, period: day}
+        columns:
+          - name: year
+            data_tests: [not_null]

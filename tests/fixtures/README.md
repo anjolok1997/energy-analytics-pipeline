@@ -30,3 +30,12 @@ World Development Indicators, CC BY 4.0 with the World Bank's dataset terms.
 last modified 2026-11-17) for the same countries plus Kosovo, Taiwan, Venezuela and
 the World row, 2005–2025, for the electricity sources the pipeline keeps plus one it
 ignores (Solar), all columns and values unchanged. Data: Ember, CC BY 4.0.
+
+`gistemp_glb.csv` is NASA GISS GISTEMP v4 `GLB.Ts+dSST.csv`
+(https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv, last modified
+2026-11-10), complete and unchanged (it's small). Credit: NASA's Goddard Institute for
+Space Studies; GISTEMP Team, 2026, accessed 2026-12-01; Lenssen et al. 2024.
+
+`noaa_roni.txt` is NOAA CPC's RONI file
+(https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt, read 2026-12-01),
+complete and unchanged. NOAA Climate Prediction Center; public domain per weather.gov.

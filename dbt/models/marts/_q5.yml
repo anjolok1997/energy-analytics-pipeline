@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: mart_warming_context
+    description: >
+      Q5: NASA GISS/GISTEMP v4 global annual mean temperature. anomaly_vs_1880_1900_c is
+      shifted by us to the 1880-1900 average (the IPCC uses 1850-1900); the shift is
+      recomputed each run. Context, not cause.
+    columns:
+      - name: year
+        data_tests: [not_null, unique]
+      - name: anomaly_vs_1951_1980_c
+        description: "°C vs 1951-1980 (NASA's base period). Not for charts: use the 1880-1900 column."
+        meta: {baseline: "1951-1980"}
+      - name: anomaly_vs_1880_1900_c
+        description: "°C vs the 1880-1900 average, shifted by us. The site's only temperature axis."
+        meta: {baseline: "1880-1900"}
+      - name: rebase_shift_c
+        description: "Shift added to NASA's anomalies (°C) = minus the 1880-1900 mean vs 1951-1980."
+        meta: {baseline: "shift 1951-1980 -> 1880-1900"}
+      - name: anomaly_10yr_mean_vs_1880_1900_c
+        description: "10-year trailing mean of anomaly_vs_1880_1900_c."
+        meta: {baseline: "1880-1900"}
