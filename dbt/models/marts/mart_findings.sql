@@ -1,4 +1,4 @@
--- Findings F1-F3 (05-methods-notes.md §6, revision 2), one row per finding and
+-- Findings F1-F7 (05-methods-notes.md §6, revision 2), one row per finding and
 -- window. The claim-guard tests (tests/singular/assert_finding_*.sql) fail the build
 -- when a finding stops being true. Values are computed here, never typed in.
 
@@ -86,6 +86,67 @@ f3 as (
         cast(null as {{ dbt.type_float() }})                                     as value_3
     from clear_ranked
     group by window_start, window_end
+),
+
+-- F4: countries whose production CO₂ fell at least as fast as the global average 1.5 °C
+-- path (pace_1p5c %/yr), among ranked countries. value_1 = the fastest trend.
+f4 as (
+    select
+        'F4' as finding_id, window_start, window_end,
+        count(*)                                                                  as n_countries,
+        sum(case when trend_pct_yr <= {{ var('pace_1p5c') }} then 1 else 0 end)   as k,
+        cast(null as bigint)                                                      as k2,
+        cast(min(trend_pct_yr) as {{ dbt.type_float() }})                         as value_1,
+        cast({{ var('pace_1p5c') }} as {{ dbt.type_float() }})                    as value_2,
+        cast(null as {{ dbt.type_float() }})                                      as value_3
+    from {{ ref('mart_fastest_cutters') }}
+    where ranked and window_end = (select window_end from prod_end)
+    group by window_start, window_end
+),
+
+-- F5: world power intensity trend 2010-2015 (value_1) vs 2015-latest (value_2), and
+-- power-sector emissions trend 2015-latest (value_3). Intervals in mart_power_world.
+f5 as (
+    select
+        'F5' as finding_id,
+        max(case when period = 'late' then window_start end)                      as window_start,
+        max(case when period = 'late' then window_end end)                        as window_end,
+        cast(null as bigint) as n_countries, cast(null as bigint) as k, cast(null as bigint) as k2,
+        cast(max(case when period = 'early' and metric = 'power_intensity' then trend_pct_yr end) as {{ dbt.type_float() }}) as value_1,
+        cast(max(case when period = 'late'  and metric = 'power_intensity' then trend_pct_yr end) as {{ dbt.type_float() }}) as value_2,
+        cast(max(case when period = 'late'  and metric = 'power_emissions' then trend_pct_yr end) as {{ dbt.type_float() }}) as value_3
+    from {{ ref('mart_power_world') }}
+),
+
+-- F6: among ranked grids, cleaner per kWh but more emissions. k = cleaner_but_rising,
+-- k2 = of those, both trends statistically clear; value_1 = countries not ranked.
+f6 as (
+    select
+        'F6' as finding_id, window_start, window_end,
+        sum(case when ranked then 1 else 0 end)                                              as n_countries,
+        sum(case when ranked and cleaner_but_rising then 1 else 0 end)                       as k,
+        sum(case when ranked and cleaner_but_rising and both_trends_clear then 1 else 0 end) as k2,
+        cast(sum(case when not ranked then 1 else 0 end) as {{ dbt.type_float() }})          as value_1,
+        cast(sum(case when ranked and f6_nameable then 1 else 0 end) as {{ dbt.type_float() }}) as value_2,
+        cast(null as {{ dbt.type_float() }})                                                  as value_3
+    from {{ ref('mart_power_carbon_intensity') }}
+    group by window_start, window_end
+),
+
+-- F7: countries above their population share. value_1 = % of people, value_2 = % of CO₂,
+-- k = number of such countries, n = countries with data. One row per basis.
+f7 as (
+    select
+        case when basis = 'production' then 'F7' else 'F7c' end as finding_id,
+        max(year) as window_start, max(year) as window_end,
+        count(*)                                                                         as n_countries,
+        sum(case when above_population_share then 1 else 0 end)                          as k,
+        cast(null as bigint)                                                             as k2,
+        cast(sum(case when above_population_share then population_share_pct else 0 end) as {{ dbt.type_float() }}) as value_1,
+        cast(sum(case when above_population_share then co2_share_pct else 0 end) as {{ dbt.type_float() }})        as value_2,
+        cast(null as {{ dbt.type_float() }})                                             as value_3
+    from {{ ref('mart_fairness') }}
+    group by basis
 )
 
 select f.*, u.n_universe
@@ -93,5 +154,9 @@ from (
     select * from f1
     union all select * from f2
     union all select * from f3
+    union all select * from f4
+    union all select * from f5
+    union all select * from f6
+    union all select * from f7
 ) f
 cross join universe_size u

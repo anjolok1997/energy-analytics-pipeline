@@ -24,3 +24,9 @@ in Data / Global Carbon Project, CC BY 4.0.
 Bank API (`lastupdated` 2026-11-11), for the same countries plus Kosovo (XKX),
 Venezuela and two aggregates (World, European Union), 2005–2025. Data: World Bank
 World Development Indicators, CC BY 4.0 with the World Bank's dataset terms.
+
+`ember_sample.csv` holds rows of Ember's yearly electricity file
+(https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv,
+last modified 2026-11-17) for the same countries plus Kosovo, Taiwan, Venezuela and
+the World row, 2005–2025, for the electricity sources the pipeline keeps plus one it
+ignores (Solar), all columns and values unchanged. Data: Ember, CC BY 4.0.

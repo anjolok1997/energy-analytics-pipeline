@@ -14,7 +14,7 @@ pytest.importorskip("airflow")
 from airflow.dag_processing.dagbag import DagBag  # noqa: E402
 
 DAGS = Path(__file__).resolve().parents[2] / "orchestration" / "airflow" / "dags"
-SOURCES = {"owid_energy": "raw_energy", "owid_co2": "raw_owid_co2", "worldbank": "raw_worldbank"}
+SOURCES = {"owid_energy": "raw_energy", "owid_co2": "raw_owid_co2", "worldbank": "raw_worldbank", "ember": "raw_ember"}
 
 
 @pytest.fixture(scope="module")

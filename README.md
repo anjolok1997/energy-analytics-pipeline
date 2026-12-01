@@ -16,12 +16,12 @@ on your own machine.
 
 | Part | Status |
 |---|---|
-| Sources | **Three real, public sources, loaded in CI:** OWID energy, OWID CO₂ (Global Carbon Budget release) and World Bank population and GDP (PPP, constant 2021 $). Downloads retry, skip unchanged files, record a sha256 per load, and fail loudly if upstream renames columns |
-| dbt models | **Built in CI on both DuckDB and Postgres** from small samples of real rows (`tests/fixtures/`), plus a separate CI job on the full live data. Staging per source, then trend fits, Q1 (fastest CO₂ cutters, total and per person) and Q2 (7-class decoupling, production and consumption) marts |
-| dbt tests | **94 tests (one warning-only) + source freshness, run in CI**: keys, joins, value ranges, shares adding up, row-count floors, data-year freshness, every country in exactly one decoupling class, every n/a with a reason, known country gaps handled. A CI step feeds in deliberately broken values and checks that the build fails and the marts aren't built, on DuckDB and Postgres |
-| Findings F1–F3 | **Computed from the data, each guarded by a dbt test** that fails the build if the finding stops being true. The guards run on the full live data (`live-smoke` job and the dbt-docs build on `main`), not on the CI sample. Not shown on any site yet |
-| Python tests | **37 pytest tests, run in CI**, no network (downloads, retries, ETag, skip only after a pass, fail-then-re-run, candidate/promote, schema drift, World Bank parsing, run-triage rules and recording) |
-| Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Four DAGs (Airflow 3.4): one per source (`owid_energy`, `owid_co2`, `worldbank`: download → *candidate* table → dbt quality gate → promote only if it passes) and `dbt_marts` (runs after any promotion). **Tested in CI:** 11 DAG integrity tests, plus a smoke run with `airflow dags test` on the samples covering load, marts, skip-if-unchanged, the gate blocking bad data, fail-then-re-run, a fixed file being promoted, and the triage labels |
+| Sources | **Four real, public sources, loaded in CI:** OWID energy, OWID CO₂ (Global Carbon Budget release), World Bank population and GDP (PPP, constant 2021 $) and Ember yearly electricity data (bulk CSV, no API key). Downloads retry, skip unchanged files, record a sha256 per load, and fail loudly if upstream renames columns |
+| dbt models | **Built in CI on both DuckDB and Postgres** from small samples of real rows (`tests/fixtures/`), plus a separate CI job on the full live data. Staging per source, then trend fits, Q1 (fastest CO₂ cutters, total and per person), Q2 (7-class decoupling, production and consumption), Q3 (power-sector carbon intensity, ≥ 5 TWh floor) and Q4 (fairness: share of CO₂ vs share of people) marts |
+| dbt tests | **117 tests (one warning-only) + source freshness, run in CI**: keys, joins, value ranges, shares adding up, row-count floors, data-year freshness, every country in exactly one decoupling class, every n/a with a reason, known country gaps handled. A CI step feeds in deliberately broken values and checks that the build fails and the marts aren't built, on DuckDB and Postgres |
+| Findings F1–F7 | **Computed from the data, each guarded by a dbt test** that fails the build if the finding stops being true. The guards run on the full live data (`live-smoke` job and the dbt-docs build on `main`), not on the CI sample. Not shown on any site yet |
+| Python tests | **38 pytest tests, run in CI**, no network (downloads, retries, ETag, skip only after a pass, fail-then-re-run, candidate/promote, schema drift, World Bank parsing, run-triage rules and recording) |
+| Airflow orchestration | **Local only: nothing runs on a schedule unless you start it on your machine.** Five DAGs (Airflow 3.4): one per source (`owid_energy`, `owid_co2`, `worldbank`, `ember`: download → *candidate* table → dbt quality gate → promote only if it passes) and `dbt_marts` (runs after any promotion). **Tested in CI:** 13 DAG integrity tests, plus a smoke run with `airflow dags test` on the samples covering load, marts, skip-if-unchanged, the gate blocking bad data, fail-then-re-run, a fixed file being promoted, and the triage labels |
 | Run triage | **Collection built, page not yet.** Every Airflow step records its result, the dbt results and a rule-based cause (e.g. `data_quality`, `source_unavailable`, `skipped_unchanged`) in `ops_run_steps` / `ops_dbt_results`; dbt views `ops_run_history` and `ops_run_triage` add a plain-language explanation and next step. The Data health page that shows them is planned |
 | Metabase dashboards | **Local only.** Built by `make dashboard` on your machine via Docker Compose. Nothing is hosted |
 | Hero chart in this README | **Static image** from a local run on the current OWID file |
@@ -34,7 +34,7 @@ on your own machine.
 
 ## What the data shows so far
 
-Three findings, computed by the dbt models from the full live data (built
+Seven findings, computed by the dbt models from the full live data (built
 2026-12-01) and each guarded by a test that fails the build if it stops being true.
 Fossil CO₂ (fossil fuels + cement), excluding land use; GDP is World Bank PPP,
 constant 2021 $. Methods: log-linear trend fits over all years in the window, with a
@@ -54,6 +54,20 @@ constant 2021 $. Methods: log-linear trend fits over all years in the window, wi
 - **F3, % leaders aren't tonnage leaders.** Over 2010–2025, the 10 countries whose
   production-based CO₂ fell fastest in %/yr and the 10 that cut the most tonnes share
   only **4**, among the 42 countries whose fall is statistically clear.
+- **F4, the 1.5 °C pace.** Over 2010–2025, only **1** of 159 countries' production CO₂
+  fell as fast as the average 1.5 °C pathway needs from 2019 to 2030 (about −5.8 %/yr,
+  our arithmetic from the IPCC's 48% median cut): Estonia, −6.4 %/yr. That's a global
+  average pathway, not a national fair share.
+- **F5, the world's power barely changed, then got cleaner, while emissions rose.** The
+  lifecycle carbon intensity of the world's electricity barely changed in 2010–2015
+  (−0.4 %/yr, 95% interval −1.0 to +0.3), then fell −1.4 %/yr in 2015–2025 (−1.6 to
+  −1.2), but power-sector emissions still grew +1.4 %/yr (+1.0 to +1.8). Ember, World.
+- **F6, cleaner grids, rising emissions.** Among the 126 countries generating at least
+  5 TWh, **23** got cleaner per kWh over 2010–2025 while their power-sector emissions
+  rose, **19** of them with both trends statistically clear. Ember, lifecycle.
+- **F7, above-share emitters.** Countries whose share of world CO₂ is larger than their
+  share of population hold **36%** of people and emit **75%** of fossil CO₂ (production,
+  2025). On a consumption basis (2024, 117 countries): 42% of people, 79% of CO₂.
 
 The renewables leaderboard below is the original question of this repo: which
 countries moved to renewables fastest since 2000, from
@@ -180,7 +194,7 @@ version on your own machine._
 ## Tests
 
 `dbt build` runs the tests as part of the build. A failing test stops everything
-downstream of it, so bad data never reaches the marts. 94 tests, including:
+downstream of it, so bad data never reaches the marts. 117 tests, including:
 
 - **Keys and joins:** `not_null` + `unique` surrogate keys at staging and fact grain,
   `dim_country.iso_code`, and `relationships` from facts to `dim_country`
@@ -203,7 +217,7 @@ downstream of it, so bad data never reaches the marts. 94 tests, including:
   data stops supporting them. Switched off with `--vars '{claim_guards: false}'` on
   the 13-country CI sample, where the findings mean nothing
 
-Python: 37 pytest tests cover downloads, retries, ETag, skip-after-pass, candidate/promote,
+Python: 38 pytest tests cover downloads, retries, ETag, skip-after-pass, candidate/promote,
 schema drift, World Bank parsing and the run-triage rules and recording (plus 11 Airflow
 DAG tests in `tests/dags/`), with no network.
 
@@ -346,6 +360,7 @@ All data is real and public. Nothing is synthetic. Sources and licences:
 | [OWID energy](https://github.com/owid/energy-data) (catalog file) | energy mix, electricity, carbon intensity | CC BY 4.0 (third-party series keep their licences) |
 | [OWID CO₂](https://github.com/owid/co2-data) (catalog file, Global Carbon Budget 2026 release) | fossil CO₂, territorial and consumption-based | CC BY 4.0 (third-party series keep their licences) |
 | [World Bank WDI](https://data.worldbank.org) (API: `SP.POP.TOTL`, `NY.GDP.MKTP.PP.KD`) | population, GDP (PPP, constant 2021 international $) | CC BY 4.0 with the [World Bank dataset terms](https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets) |
+| [Ember – Yearly Electricity Data](https://ember-energy.org/data/) (bulk CSV, release of 17 Nov 2026) | electricity generation, lifecycle power-sector emissions and intensity (gCO₂e/kWh) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); filtered, aggregated and trend-fitted by this project |
 
 CI runs on small samples cut from these files, unchanged (`tests/fixtures/README.md`).
 One test makes a copy of sample rows and breaks two values on purpose (a 140% share,
@@ -365,10 +380,8 @@ for before/after numbers.
 
 Planned, **not built yet**:
 
-1. More open sources: Ember electricity data (power-sector carbon intensity, finding
-   F6) and NASA GISTEMP temperature. Each gets its own Airflow DAG and quality gate.
-2. Findings F4–F8 with their claim guards, and the Q3–Q5 marts.
-3. A public static dashboard on GitHub Pages, built only when every test passes,
+1. NASA GISTEMP temperature (Q5, finding F8), with its own Airflow DAG and quality gate.
+2. A public static dashboard on GitHub Pages, built only when every test passes,
    including the Data health and run-triage page.
 
 ## License
