@@ -109,8 +109,8 @@ the leaderboard, up to rounding (Brazil, catalog: −4.4 + 3.7 + 2.8 + 4.7 + 6.5
 - The legacy URL stays in `ingest/owid_energy.py` (`LEGACY_URL`) for reference only.
 
 ## Still to update
-- `dashboard/screenshots/*.png` are from a local Metabase run on the **legacy** file. They aren't
-  regenerated here (that needs a local Docker run); the README says so.
+- The Metabase screenshots from the legacy file were removed in December 2026 (they showed
+  retired figures); the README now shows screenshots of the Decoupling Watch site.
 - The hero chart (`dashboard/decarbonization_leaderboard.png`) and
   `briefings_output/sample_briefings.md` **were** regenerated from the new file. The chart is
   labelled "share of total energy supply (OWID's 2026 method)". The briefings quote the fossil

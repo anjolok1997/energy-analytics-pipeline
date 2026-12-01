@@ -1,3 +1,6 @@
+> **Local only, superseded by the Decoupling Watch site** (`site/`). Kept for local
+> exploration with `make dashboard`. Nothing here is hosted.
+
 # Dashboard
 
 Two Metabase dashboards on the energy marts:
