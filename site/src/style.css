@@ -1,0 +1,26 @@
+@import url("observablehq:default.css");
+@import url("observablehq:theme-air.css");
+
+/* site styles (loaded via the "style" option, so they work under any base path) */
+
+:root { --theme-foreground-focus: #1b9e77; }
+.q { color: var(--theme-foreground-muted); font-size: 1.05rem; margin-top: -0.5rem; }
+.answer { font-size: 1.1rem; border-left: 4px solid #1b9e77; padding: 0.4rem 0.8rem; background: #f4faf7; }
+.foot { font-size: 12px; color: var(--theme-foreground-muted); margin-top: 0.3rem; line-height: 1.4; }
+.foot b { color: var(--theme-foreground); font-weight: 600; }
+.kpi { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.handchecked {
+  border: 2px dashed #b45309; background: #fffbeb; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0;
+}
+.handchecked::before {
+  content: "HAND-CHECKED FACTS — NOT PIPELINE DATA"; display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; color: #b45309; margin-bottom: 0.4rem;
+}
+.pipeline { border: 1px solid #d1d5db; border-radius: 8px; padding: 0.8rem 1rem; }
+.pipeline::before {
+  content: "PIPELINE DATA — computed from the tested tables"; display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; color: #1b9e77; margin-bottom: 0.4rem;
+}
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.ok { color: #1b9e77; font-weight: 600; } .bad { color: #b91c1c; font-weight: 600; } .warn { color: #b45309; font-weight: 600; }
+table.facts td { padding: 2px 10px 2px 0; vertical-align: top; }

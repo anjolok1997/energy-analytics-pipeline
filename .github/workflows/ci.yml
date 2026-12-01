@@ -146,6 +146,34 @@ jobs:
       - name: Run the DAGs on the sample (smoke)
         run: scripts/airflow_local.sh smoke
 
+  site:
+    # Builds the Decoupling Watch site from the samples of real data: dbt build, the
+    # deliberate bad-data check (must fail and be labelled data_quality), then the static
+    # site. The output is uploaded as an artifact for review; nothing is published here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - run: pip install -r requirements-ci.txt
+      - name: Build site from samples
+        env:
+          SITE_LOAD: samples
+        run: |
+          cd site && npm ci --no-audit --no-fund && cd ..
+          scripts/build_site.sh
+      - name: Every page was rendered
+        run: |
+          for p in index findings decoupling fastest-cutters power fairness climate-context country methods data-health; do
+            test -s "site/dist/$p.html" || { echo "missing page: $p"; exit 1; }
+          done
+
   live-smoke:
     # The full, live OWID file. Allowed to fail so an upstream outage doesn't block
     # unrelated PRs; a red run here still shows up in the checks list.

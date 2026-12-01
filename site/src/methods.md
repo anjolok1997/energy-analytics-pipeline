@@ -1,0 +1,73 @@
+---
+title: Methods & caveats
+---
+
+# Methods & caveats
+
+<p class="q">How each number is made, what it covers, and what it doesn't. Text from the project's methods notes (Climate Researcher, revision 2, signed off by the Business User).</p>
+
+## Shared rules
+
+| Item | Rule |
+|
+
+## Decoupling groups (Q2)
+
+GDP trend *g* and CO₂ trend *c* over the same window, each a log-linear trend in %/yr; flat band *b* = 0.5 %/yr. Every country falls in exactly one group, separately for each basis.
+
+| # | Class | Rule |
+|---|---|---|
+| 1 | **Absolute decoupling** | g > b and c < −b |
+| 2 | **Flat emissions** | g > b and \|c\| ≤ b |
+| 3 | **Relative decoupling** | g > b and b < c < g |
+| 4 | **Coupled** | g > b and c ≥ g |
+| 5 | **Emissions falling, economy flat or shrinking** | g ≤ b (GDP flat or falling) and c < −b |
+| 6 | **Emissions flat or rising, economy flat or shrinking** | g ≤ b and c ≥ −b |
+| 7 | **n/a** | GDP or CO₂ missing for > 20% of the window's years |
+
+Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tapio's "recessive decoupling", which requires GDP to fall (Tapio 2005, doi:10.1016/j.tranpol.2005.01.001). A country is marked **not robust** if the Theil–Sen trend or the 2015 window puts it in a different group, or if a trend lies within 0.1 %/yr of a group boundary.
+
+## Glossary (same wording as the chart footers)
+
+| Term | Definition |
+|---|---|
+| Fossil CO₂, production basis | Fossil CO₂ (fossil fuels + cement), territorial, excluding land use. CO₂ only, not all greenhouse gases. Global Carbon Project via OWID |
+| Fossil CO₂, consumption basis | Fossil CO₂ adjusted for trade (emissions in imported goods added, exported removed), excluding land use. Covers about 120 countries and ends a year earlier |
+| GDP | GDP, PPP, constant 2021 international $ (World Bank `NY.GDP.MKTP.PP.KD`). The only GDP series used |
+| Trend, %/yr | (e^b − 1) × 100, where b is the slope of ln(value) on year over all years in the window, with a 95% interval |
+| Carbon intensity of power | Lifecycle gCO₂e per kWh generated (Ember). Includes upstream emissions, so it is not a Scope 2 emission factor |
+| Clean share | Renewables + nuclear, % of electricity generation (Ember) |
+| Renewables' share of total energy | % of primary energy (total energy supply, OWID's 2026 method), not of electricity |
+| Temperature anomaly | °C above the 1880–1900 average, NASA GISTEMP v4 shifted by us from its 1951–1980 base |
+| Ranking universe | Countries with ≥ 1M people in 2010 and data for ≥ 80% of the window's years |
+
+## Caveats
+
+- **CO₂ only, not all greenhouse gases.** Methane and nitrous oxide matter a lot for some countries and are not included.
+- **Land use is excluded.** Deforestation and land-use change are left out; this matters for countries such as Brazil and Indonesia.
+- **The OWID energy method changed in 2026.** OWID now measures primary energy as total energy supply (physical energy content) instead of the substitution method, so renewables shares look lower than in older OWID charts. Before/after numbers: `docs/changes/owid-catalog-migration.md` in the repository.
+- **Consumption-based CO₂ covers fewer countries** (about 120 of 159) and ends a year earlier than production data. Countries without it are "n/a", never "decoupled".
+- **Past years get revised.** The Global Carbon Budget, OWID and Ember revise earlier years with each release, so numbers can change between builds. Every build records each source file's fingerprint (Data health page).
+- **Current borders.** Historical figures are assigned to today's countries.
+- **Temperature is context only.** The site does no attribution: nothing links warming or an extreme event to one country's emissions.
+- **Fast % falls can come from crisis.** A country can cut CO₂ quickly while its economy shrinks; check the decoupling group next to every rank.
+- **Two end years are fragile;** that is why every "how fast" number is a trend over all years in the window.
+
+## Findings and their guards
+
+Every finding sentence is a fixed template with each number filled in from the data. A test checks each claim on every build; if the data stops supporting it, the build fails, nothing is published, and a person rewrites or retires the finding.
+
+## References
+
+- Haberl H. et al. (2020), *ERL* 15, 065003, doi:10.1088/1748-9326/ab842a
+- Lamb W.F. et al. (2022), *Climate Policy* 22(1), doi:10.1080/14693062.2021.1990831
+- Le Quéré C. et al. (2019), *Nature Climate Change* 9, doi:10.1038/s41558-019-0419-7
+- Le Quéré C. et al. (2020), *Nature Climate Change*, doi:10.1038/s41558-020-0797-x
+- Peters G.P. et al. (2011), *PNAS* 108(21), doi:10.1073/pnas.1006388108
+- Sen P.K. (1968), *JASA* 63, doi:10.1080/01621459.1968.10480934
+- Tapio P. (2005), *Transport Policy* 12(2), doi:10.1016/j.tranpol.2005.01.001
+- IPCC AR6 Synthesis Report (2023), SPM, Table SPM.1, doi:10.59327/IPCC/AR6-9789291691647.001
+- GISTEMP Team, 2026: GISS Surface Temperature Analysis (GISTEMP), version 4. NASA Goddard Institute for Space Studies. Dataset accessed 2026-12-01 at https://data.giss.nasa.gov/gistemp/
+- Lenssen N. et al. (2024), A NASA GISTEMPv4 Observational Uncertainty Ensemble, *J. Geophys. Res. Atmos.* 129(17), e2023JD040179, doi:10.1029/2023JD040179
+- Ember, Yearly Electricity Data (release of 17 Nov 2026), https://ember-energy.org/data/, CC BY 4.0
+- Friedlingstein P. et al. (2026), Global Carbon Budget 2025, *ESSD* 18, doi:10.5194/essd-18-3211-2026
