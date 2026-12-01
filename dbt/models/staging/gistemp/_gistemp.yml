@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: stg_gistemp_annual
+    description: "NASA GISS/GISTEMP v4 annual (J-D) global mean surface temperature anomaly, complete years only."
+    columns:
+      - name: year
+        data_tests: [not_null, unique]
+      - name: anomaly_vs_1951_1980_c
+        description: "°C relative to 1951-1980 (NASA's base period)."
+        meta: {baseline: "1951-1980"}
+        data_tests:
+          - not_null
+          - value_between: {arguments: {min_value: -2, max_value: 3}}

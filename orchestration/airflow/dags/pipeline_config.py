@@ -45,6 +45,8 @@ SOURCES = {
     "owid_co2": {"schedule": "@weekly", "raw_table": "raw_owid_co2"},
     "worldbank": {"schedule": "@monthly", "raw_table": "raw_worldbank"},
     "ember": {"schedule": "@weekly", "raw_table": "raw_ember"},
+    "gistemp": {"schedule": "@monthly", "raw_table": "raw_gistemp"},
+    "noaa_roni": {"schedule": "@monthly", "raw_table": "raw_noaa_roni"},
 }
 
 # Emitted only when a source's staging models AND their tests pass on promoted

@@ -1,4 +1,4 @@
--- Findings F1-F7 (05-methods-notes.md §6, revision 2), one row per finding and
+-- Findings F1-F8 (05-methods-notes.md §6, revision 2), one row per finding and
 -- window. The claim-guard tests (tests/singular/assert_finding_*.sql) fail the build
 -- when a finding stops being true. Values are computed here, never typed in.
 
@@ -147,6 +147,21 @@ f7 as (
         cast(null as {{ dbt.type_float() }})                                             as value_3
     from {{ ref('mart_fairness') }}
     group by basis
+),
+
+-- F8: n = latest complete GISTEMP year - 2014; k = how many of the n warmest years are
+-- 2015 or later (the claim holds when k = n). value_1 = latest year's anomaly vs 1880-1900.
+f8 as (
+    select
+        'F8' as finding_id, 2015 as window_start, max(year) as window_end,
+        cast(max(year) - 2014 as bigint)                                                as n_countries,
+        cast(sum(case when year >= 2015 and warmest_rank <= (select max(year) - 2014 from {{ ref('mart_warming_context') }})
+                 then 1 else 0 end) as bigint)                                          as k,
+        cast(null as bigint)                                                            as k2,
+        cast(max(case when year = (select max(year) from {{ ref('mart_warming_context') }}) then anomaly_vs_1880_1900_c end) as {{ dbt.type_float() }}) as value_1,
+        cast(max(rebase_shift_c) as {{ dbt.type_float() }})                             as value_2,
+        cast(null as {{ dbt.type_float() }})                                            as value_3
+    from {{ ref('mart_warming_context') }}
 )
 
 select f.*, u.n_universe
@@ -158,5 +173,6 @@ from (
     union all select * from f5
     union all select * from f6
     union all select * from f7
+    union all select * from f8
 ) f
 cross join universe_size u

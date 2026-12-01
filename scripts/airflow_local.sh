@@ -96,10 +96,12 @@ smoke() {
   export OWID_CO2_FILE="$REPO/tests/fixtures/owid_co2_sample.csv"
   export WORLDBANK_FILE="$REPO/tests/fixtures/worldbank_sample.csv"
   export EMBER_FILE="$REPO/tests/fixtures/ember_sample.csv"
-  rm -rf "$REPO/data/raw/owid_energy" "$REPO/data/raw/owid_co2" "$REPO/data/raw/worldbank" "$REPO/data/raw/ember"
+  export GISTEMP_FILE="$REPO/tests/fixtures/gistemp_glb.csv"
+  export NOAA_RONI_FILE="$REPO/tests/fixtures/noaa_roni.txt"
+  rm -rf "$REPO/data/raw/owid_energy" "$REPO/data/raw/owid_co2" "$REPO/data/raw/worldbank" "$REPO/data/raw/ember" "$REPO/data/raw/gistemp" "$REPO/data/raw/noaa_roni"
 
-  echo "0/6 owid_co2, worldbank and ember on their samples: expect gate pass and promote"
-  for src in owid_co2 worldbank ember; do
+  echo "0/6 owid_co2, worldbank, ember, gistemp and noaa_roni on their samples: expect gate pass and promote"
+  for src in owid_co2 worldbank ember gistemp noaa_roni; do
     [ "$(run_dag "$src" "$work/0-$src.log")" = 0 ] || { tail -40 "$work/0-$src.log"; fail "$src run"; }
     grep -q "promoted raw_" "$work/0-$src.log" || fail "$src not promoted"
   done
