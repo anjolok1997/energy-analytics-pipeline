@@ -27,7 +27,8 @@ on your own machine.
 | Metabase dashboards | **Local only.** Built by `make dashboard` on your machine via Docker Compose. Nothing is hosted |
 | Hero chart in this README | **Static image** from a local run on the current OWID file |
 | Metabase screenshots | **Static images** from a local run on OWID's **legacy** file (before Nov 2026); not yet regenerated |
-| dbt docs site | **Published** to GitHub Pages from `main` |
+| dbt docs site | **Published** to GitHub Pages from `main` (`dbt-docs.yml`) |
+| Site publishing workflow | **Built, switched off.** `site.yml` builds the site and the dbt docs from live data on every PR, merge, weekly run and manual run, uploads them as a downloadable `site-preview` artifact, and deploys to GitHub Pages (site at `/`, dbt docs at `/dbt-docs/`) only when the repository variable `PUBLISH_SITE` is `true`. It isn't set, so nothing is published until the owner approves a preview. Any failed test stops the build and the deploy |
 | Country briefings | **Template text, no AI by default.** Optional LLM backends exist but are off. Being replaced (see Roadmap) |
 | Refresh in GitHub Actions | **Manual only** (`workflow_dispatch`). It rebuilds inside the CI runner and publishes nothing |
 | Data | **Real, public data only; nothing synthetic.** CI's sample files are rows cut from the published files, unchanged. One test copies sample rows and breaks two values on purpose, to prove bad data gets blocked; that copy exists only inside the test (see [Data](#data)) |
