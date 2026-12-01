@@ -1,6 +1,8 @@
 @import url("observablehq:default.css");
 @import url("observablehq:theme-air.css");
 
+/* site styles (loaded via the "style" option, so they work under any base path) */
+
 :root { --theme-foreground-focus: #1b9e77; }
 .q { color: var(--theme-foreground-muted); font-size: 1.05rem; margin-top: -0.5rem; }
 .answer { font-size: 1.1rem; border-left: 4px solid #1b9e77; padding: 0.4rem 0.8rem; background: #f4faf7; }

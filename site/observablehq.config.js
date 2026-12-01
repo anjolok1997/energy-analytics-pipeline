@@ -19,7 +19,7 @@ export default {
     {name: "Data health", path: "/data-health"}
   ],
   interpreters: {".py": [process.env.SITE_PYTHON || "python3"]},
-  head: '<link rel="stylesheet" href="/style.css">',
+  style: "style.css",
   footer: `Decoupling Watch · real public data only, rebuilt when sources update (not live) ·
     Data: <a href="https://ourworldindata.org">Our World in Data</a> (CC BY 4.0), Global Carbon Project via OWID,
     <a href="https://data.worldbank.org">World Bank WDI</a> (CC BY 4.0, World Bank dataset terms),

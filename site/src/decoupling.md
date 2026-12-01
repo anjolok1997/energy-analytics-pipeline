@@ -70,4 +70,4 @@ Inputs.table(rows, {columns: ["country", "class_name", "gdp_trend_pct_yr", "co2_
     robust: (x) => (x == null ? "" : x ? "yes" : "no"), na_reason: (x) => x ?? ""}, rows: 25})
 ```
 
-<p class="foot">Groups 5 and 6 cover a flat <i>or</i> shrinking economy (GDP trend ≤ 0.5 %/yr), so every country fits exactly one group. Not robust = a different group under the Theil–Sen trend or in the 2015 window, or a trend within 0.1 %/yr of a group boundary. Methods on the <a href="/methods">Methods</a> page.</p>
+<p class="foot">Groups 5 and 6 cover a flat <i>or</i> shrinking economy (GDP trend ≤ 0.5 %/yr), so every country fits exactly one group. Not robust = a different group under the Theil–Sen trend or in the 2015 window, or a trend within 0.1 %/yr of a group boundary. Methods on the <a href="./methods">Methods</a> page.</p>

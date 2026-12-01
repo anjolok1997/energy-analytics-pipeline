@@ -31,7 +31,7 @@ ${["F4", "F7", "F8"].map((id) => html`<a class="card" href=${byId[id].page} styl
   <div class="kpi">${byId[id].headline}</div><h3>${byId[id].id} · ${byId[id].title}</h3><p class="foot">${byId[id].sentence}</p></a>`)}
 </div>
 
-<p class="foot">Each finding is guarded by a test that fails the build if the data stops supporting it. All eight are on the <a href="/findings">Findings</a> page.</p>
+<p class="foot">Each finding is guarded by a test that fails the build if the data stops supporting it. All eight are on the <a href="./findings">Findings</a> page.</p>
 
 ## Look up a country
 
@@ -49,7 +49,7 @@ const chosen = names.find((n) => n.toLowerCase() === (pick ?? "").trim().toLower
 const rowsFor = chosen ? decoupling.filter((d) => d.country === chosen && d.window_start === 2010
   && ((d.basis === "production" && d.window_end === prodEnd) || (d.basis === "consumption" && d.window_end === latestEnd))) : [];
 display(chosen ? html`<div class="card"><h3>${chosen}</h3>${rowsFor.map((d) => html`<div><b>${d.basis === "production" ? "Production basis" : "Consumption basis"}, 2010–${d.window_end}:</b> ${d.class_name}${d.na_reason ? ` (${d.na_reason})` : ` · GDP ${d.gdp_trend_pct_yr.toFixed(1)} %/yr, CO₂ ${d.co2_trend_pct_yr.toFixed(1)} %/yr`}${d.robust === false ? " · not robust" : ""}</div>`)}
-  <p><a href=${`/country?c=${encodeURIComponent(chosen)}`}>Full facts card →</a></p></div>` : html`<p class="foot">Start typing to see a country's decoupling group on both bases.</p>`);
+  <p><a href=${`./country?c=${encodeURIComponent(chosen)}`}>Full facts card →</a></p></div>` : html`<p class="foot">Start typing to see a country's decoupling group on both bases.</p>`);
 ```
 
 ## Emissions and warming, side by side
