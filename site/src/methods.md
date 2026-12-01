@@ -8,7 +8,7 @@ const meta = FileAttachment("data/meta.json").json();
 
 # Methods & caveats
 
-<p class="q">How each number is made, what it covers, and what it doesn't. Text from the project's methods notes (Climate Researcher, revision 2, signed off by the Business User).</p>
+<p class="q">How each number is made, what it covers, and what it doesn't.</p>
 
 ## Shared rules
 

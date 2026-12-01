@@ -2,8 +2,7 @@
 
 All data in this project is real and public. The Apache-2.0 licence in [LICENSE](LICENSE)
 covers this repository's **code only**; each data source keeps its own terms, listed
-below. Licences were checked against each source's own pages by the project's Climate
-Researcher on 30 Nov and 1 Dec 2026.
+below. Licences were checked against each source's own pages on 30 Nov and 1 Dec 2026.
 
 Changes made by this project apply to every source: rows filtered to real countries,
 columns renamed and typed, values aggregated, trend-fitted and ranked. No source endorses

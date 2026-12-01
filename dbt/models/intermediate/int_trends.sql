@@ -1,4 +1,4 @@
--- Trend fits per (country, metric, window), as in 05-methods-notes.md §0:
+-- Trend fits per (country, metric, window), as on the Methods & caveats page (site/src/methods.md):
 --   primary:    log-linear OLS slope over all years in the window, reported as
 --               (e^b - 1) * 100 %/yr, with a 95% interval (t distribution, n - 2 df)
 --   robustness: Theil-Sen slope on ln(x) (median of pairwise slopes), and the

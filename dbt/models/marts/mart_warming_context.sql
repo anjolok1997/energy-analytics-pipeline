@@ -1,6 +1,6 @@
 -- Q5: global mean surface temperature, rebased by us from NASA's 1951-1980 base to the
 -- 1880-1900 average (GISTEMP starts in 1880, so 1850-1900 isn't possible). The offset is
--- recomputed on every run from the data, never hard-coded (04-climate-context.md Part C).
+-- recomputed on every run from the data, never hard-coded.
 -- Context, not cause: the site does no attribution.
 
 with offset_ as (

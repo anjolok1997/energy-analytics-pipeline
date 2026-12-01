@@ -1,7 +1,7 @@
 -- World Bank WDI, one row per (country, year). Aggregates (regions, income groups,
 -- "World") are dropped using the World Bank's own country list.
 -- GDP: PPP, constant 2021 international $ (NY.GDP.MKTP.PP.KD). GDP comes from the
--- World Bank only (decision D-10).
+-- World Bank only (one GDP series across the project).
 
 with source as (
     select * from {{ source('raw', 'raw_worldbank') }}
