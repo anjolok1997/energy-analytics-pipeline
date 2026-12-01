@@ -67,7 +67,10 @@ flagged as (
                 then 'intensity missing for more than 20% of the years'
         end                                                                       as not_ranked_reason,
         intensity_trend_pct_yr < -{{ b }} and emissions_trend_pct_yr > {{ b }}    as cleaner_but_rising,
-        intensity_trend_ci_high < 0 and emissions_trend_ci_low > 0                as both_trends_clear
+        intensity_trend_ci_high < 0 and emissions_trend_ci_low > 0                as both_trends_clear,
+        -- within boundary_margin of the ±flat_band cut-off: a small revision could flip it
+        abs(intensity_trend_pct_yr + {{ b }}) <= {{ var('boundary_margin') }}
+          or abs(emissions_trend_pct_yr - {{ b }}) <= {{ var('boundary_margin') }}  as near_cutoff
     from base
 )
 
@@ -81,8 +84,9 @@ select
     case when f.not_ranked_reason is null
          then rank() over (partition by f.window_start, f.not_ranked_reason is null order by f.intensity_trend_pct_yr) end
                                                                                   as rank_fastest_improving,
-    -- Named in F6 only if clear in both the 2010 and 2015 windows (Business User rule).
-    coalesce(f.cleaner_but_rising and f.both_trends_clear
+    -- Named in F6 only if clear in both the 2010 and 2015 windows (Business User rule)
+    -- and not within 0.1 %/yr of the ±0.5 %/yr cut-off (robustness rule, Researcher).
+    coalesce(f.cleaner_but_rising and f.both_trends_clear and not f.near_cutoff
              and s.cleaner_but_rising and s.both_trends_clear, false)             as f6_nameable
 from flagged f
 left join flagged s
