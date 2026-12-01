@@ -51,7 +51,7 @@ export function findingCards(f, meta) {
       headline: `${F6.k} of ${F6.n_countries}`,
       title: "Cleaner grids, rising emissions",
       sentence: `In ${F6.k} of the ${F6.n_countries} countries generating at least 5 TWh, ${F6.k2} of them statistically clear, electricity got cleaner per kWh over 2010–${F6.window_end} (intensity falling by more than 0.5 %/yr) while total power-sector emissions rose by more than 0.5 %/yr. These include ${named6.join(", ")}. Lifecycle, Ember data to ${F6.window_end}, or each country's latest year.`,
-      footer: `${r(F6.value_1, 0)} countries generate less than 5 TWh and aren't ranked. Countries are named only if both trends are statistically clear in both the 2010 and the 2015 window.`
+      footer: `${r(F6.value_1, 0)} countries generate less than 5 TWh and aren't ranked. Countries are named only if both trends are statistically clear in both the 2010 and the 2015 window and its trend isn't within 0.1 %/yr of the ±0.5 %/yr cut-off.`
     },
     {
       id: "F7", question: "Fairness", page: "./fairness",
@@ -62,7 +62,7 @@ export function findingCards(f, meta) {
     },
     {
       id: "F8", question: "Climate context", page: "./climate-context",
-      headline: `${F8.k} of ${F8.n_countries}`,
+      headline: `${F8.n_countries} warmest years: all since 2015`,
       title: "The warmest years are all recent",
       sentence: `In NASA GISTEMP, the ${F8.n_countries} warmest years since 1880 are all 2015 or later (global mean surface temperature, data to ${F8.window_end}).`,
       footer: `Context, not cause. ${F8.window_end} was ${r(F8.value_1, 2)} °C above the 1880–1900 average (NASA's 1951–1980 anomalies shifted by us by +${r(F8.value_2, 2)} °C). Source: NASA GISS/GISTEMP.`

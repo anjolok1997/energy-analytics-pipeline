@@ -37,8 +37,8 @@ ${row("Decoupling, consumption basis", decCell(dec("consumption")))}
 ${row("CO₂ trend, total", cut ? html`${fmt.trend(cut.trend_pct_yr)} ${fmt.ci(cut.trend_ci_low, cut.trend_ci_high)}${cut.rank_total_pct ? ` · rank ${cut.rank_total_pct} of ${meta.universe}` : ` · not ranked (${cut.excluded_reason})`} <span class="foot">(2010–${cut.window_end})</span>` : "n/a")}
 ${row("CO₂ trend, per person", cut ? html`${fmt.trend(cut.pc_trend_pct_yr)}${cut.rank_per_capita_pct ? ` · rank ${cut.rank_per_capita_pct}` : ""}` : "n/a")}
 ${row("CO₂ change, 3-year averages", cut ? fmt.mt(cut.co2_change_mt) : "n/a")}
-${row("Power: carbon intensity", pw?.latest_intensity != null ? html`${fmt.g(pw.latest_intensity)} CO₂e/kWh in ${pw.latest_generation_year} · clean share ${fmt.pct(pw.latest_clean_share_pct)} · ${pw.ranked ? `rank ${pw.rank_lowest_intensity} cleanest` : `not ranked (${pw.not_ranked_reason})`}` : "no Ember data")}
-${row("Power: trends", pw?.intensity_trend_pct_yr != null ? html`intensity ${fmt.trend(pw.intensity_trend_pct_yr)}, emissions ${fmt.trend(pw.emissions_trend_pct_yr)} <span class="foot">(2010–${pw.window_end})</span>` : "n/a")}
+${row("Power: carbon intensity", pw?.latest_intensity != null ? html`${fmt.g(pw.latest_intensity)} CO₂e/kWh in ${pw.latest_generation_year} · low-carbon share ${fmt.pct(pw.latest_clean_share_pct)} · ${pw.ranked ? `rank ${pw.rank_lowest_intensity} cleanest` : `not ranked (${pw.not_ranked_reason})`}` : "no Ember data")}
+${row("Power: trends", pw?.intensity_trend_pct_yr != null ? html`intensity ${fmt.trend(pw.intensity_trend_pct_yr)}, emissions ${fmt.trend(pw.emissions_trend_pct_yr)} <span class="foot">(2010–${Math.min(pw.window_end, pw.latest_generation_year ?? pw.window_end)})</span>` : "n/a")}
 ${row("Share of CO₂ vs people", fp ? html`${fmt.pct(fp.co2_share_pct, 1)} of CO₂, ${fmt.pct(fp.population_share_pct, 1)} of people (production, ${fp.year})${fc ? html`<br>${fmt.pct(fc.co2_share_pct, 1)} of CO₂ (consumption, ${fc.year})` : ""}` : "n/a")}
 ${row("CO₂ per person", fp ? `${fp.co2_per_capita_t.toFixed(1)} t (${fp.year})` : "n/a")}
 </table>

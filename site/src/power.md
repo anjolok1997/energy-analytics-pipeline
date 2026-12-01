@@ -71,10 +71,10 @@ display(note({unit: "%/yr, log-linear trends; dot size = generation (TWh, latest
 
 ```js
 Inputs.table(rows, {columns: ["country", "rank_lowest_intensity", "latest_intensity", "latest_clean_share_pct", "intensity_trend_pct_yr", "emissions_trend_pct_yr", "latest_generation_twh", "latest_generation_year", "not_ranked_reason"],
-  header: {country: "Country", rank_lowest_intensity: "Rank (cleanest)", latest_intensity: "gCO₂e/kWh", latest_clean_share_pct: "Clean share", intensity_trend_pct_yr: "Intensity %/yr", emissions_trend_pct_yr: "Emissions %/yr",
+  header: {country: "Country", rank_lowest_intensity: "Rank (cleanest)", latest_intensity: "gCO₂e/kWh", latest_clean_share_pct: "Low-carbon share", intensity_trend_pct_yr: "Intensity %/yr", emissions_trend_pct_yr: "Emissions %/yr",
     latest_generation_twh: "TWh", latest_generation_year: "Year", not_ranked_reason: "Not ranked because"},
   format: {latest_intensity: (x) => (x == null ? "" : Math.round(x)), latest_clean_share_pct: (x) => (x == null ? "" : `${Math.round(x)}%`), intensity_trend_pct_yr: (x) => x?.toFixed(1) ?? "",
     emissions_trend_pct_yr: (x) => x?.toFixed(1) ?? "", latest_generation_twh: (x) => (x == null ? "" : x.toFixed(1)), latest_generation_year: (x) => (x == null ? "" : String(x)), not_ranked_reason: (x) => x ?? ""}, rows: 25})
 ```
 
-<p class="foot">${ranked.length} ranked / ${notRanked.length} not ranked. Countries generating less than 5 TWh in their latest available year stay in the table, greyed out of the ranking. Clean share = renewables + nuclear, % of generation. These lifecycle figures include upstream emissions and are not comparable with direct (operational) grid factors such as the UK's half-hourly carbon intensity.</p>
+<p class="foot">${ranked.length} ranked / ${notRanked.length} not ranked. Countries generating less than 5 TWh in their latest available year stay in the table, greyed out of the ranking. Low-carbon share = renewables + nuclear, % of generation. This page uses Ember's own latest release (file dated ${meta.ember_release}), so figures can differ slightly from OWID's charts, which use an earlier Ember release. These lifecycle figures include upstream emissions and are not comparable with direct (operational) grid factors such as the UK's half-hourly carbon intensity.</p>
