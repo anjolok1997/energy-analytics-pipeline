@@ -135,3 +135,14 @@ def test_loading_a_candidate_never_touches_the_promoted_table(tmp_path):
     with engine.connect() as conn:
         assert conn.execute(text("select x from raw_demo")).scalar() == 1
     assert common.last_passed_sha256(engine, "demo") == "good"
+
+
+def test_load_table_keeps_dependent_views(tmp_path):
+    # Postgres refuses to DROP a table a view depends on; reloading must keep it.
+    engine = create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+    common.load_table(pd.DataFrame({"x": [1, 2]}), "raw_demo", engine, _landed("a"))
+    with engine.begin() as conn:
+        conn.exec_driver_sql("CREATE VIEW v_demo AS SELECT * FROM raw_demo")
+    common.load_table(pd.DataFrame({"x": [5]}), "raw_demo", engine, _landed("b"))
+    with engine.connect() as conn:
+        assert conn.execute(text("select x, _source_sha256 from v_demo")).one() == (5, "b")
