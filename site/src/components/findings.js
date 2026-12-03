@@ -1,4 +1,4 @@
-// Finding sentences: the templates signed off in 05-methods-notes.md §6 (revision 2),
+// Finding sentences: fixed templates,
 // with every value filled from mart_findings. No generated text: if a claim guard fails,
 // the build fails and a person rewrites the template.
 const r = (x, d = 1) => (x == null ? "n/a" : Number(x).toFixed(d));

@@ -2,7 +2,7 @@
 World Bank World Development Indicators: population and GDP (PPP, constant 2021
 international $), plus the country list (region, income group, aggregate flag).
 
-GDP comes from the World Bank only (decision D-10). The API returns JSON; this
+GDP comes from the World Bank only, so there is one GDP series. The API returns JSON; this
 module downloads the three payloads with retries and writes one tidy,
 deterministically sorted CSV, which is then landed like any other source file
 (sha256, manifest), so "unchanged" detection works the same way.

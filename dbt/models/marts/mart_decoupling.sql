@@ -1,6 +1,6 @@
 -- Q2: GDP trend vs CO₂ trend per country, basis (production / consumption) and window.
 -- Every universe country gets exactly one of 7 classes per basis and window
--- (05-methods-notes.md, Q2). Class 7 = n/a, always with a reason.
+-- (see the Methods & caveats page (site/src/methods.md)). Class 7 = n/a, always with a reason.
 --   robust = same class from Theil-Sen as from OLS, same class in the 2015 window
 --            (same end year), and no trend within boundary_margin of a class boundary.
 

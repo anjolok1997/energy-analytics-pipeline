@@ -4,7 +4,7 @@
 -- Ranked: universe countries generating >= min_generation_twh in their LATEST AVAILABLE
 -- year (not a fixed year: many countries have no figure for the newest year yet), with
 -- intensity data in >= min_coverage of the window's years. Smaller grids stay in the
--- table as "not ranked" with the reason (05-methods-notes.md, Q3 / F6).
+-- table as "not ranked" with the reason.
 
 {% set b = var('flat_band') %}
 
@@ -84,8 +84,8 @@ select
     case when f.not_ranked_reason is null
          then rank() over (partition by f.window_start, f.not_ranked_reason is null order by f.intensity_trend_pct_yr) end
                                                                                   as rank_fastest_improving,
-    -- Named in F6 only if clear in both the 2010 and 2015 windows (Business User rule)
-    -- and not within 0.1 %/yr of the ±0.5 %/yr cut-off (robustness rule, Researcher).
+    -- Named in F6 only if clear in both the 2010 and 2015 windows
+    -- and not within 0.1 %/yr of the ±0.5 %/yr cut-off (robustness rule).
     coalesce(f.cleaner_but_rising and f.both_trends_clear and not f.near_cutoff
              and s.cleaner_but_rising and s.both_trends_clear, false)             as f6_nameable
 from flagged f

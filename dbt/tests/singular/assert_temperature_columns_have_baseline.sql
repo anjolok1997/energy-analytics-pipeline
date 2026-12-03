@@ -1,4 +1,4 @@
--- Baseline test (Part C): every temperature column in the climate models must declare its
+-- Baseline test: every temperature column in the climate models must declare its
 -- baseline in its `meta`, so no chart can mix two baselines without saying so.
 {% set missing = [] %}
 {% if execute %}

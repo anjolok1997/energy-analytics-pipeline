@@ -66,7 +66,7 @@ Holding the end year at 2024 on the catalog file separates the two effects:
   2025). The method moves it 20 places and one extra year another 20.
 
 A ranking that compares two single years is sensitive to one more year of data. That is why the
-planned marts (PR 3) use a 2010 window with trend fits instead.
+decoupling and fastest-cutter marts use a 2010 window with trend fits instead.
 
 ### Why ranks moved
 Almost every latest share is lower (72 of 79 countries). Seven are higher: Iceland (80.5 → 84.7),
@@ -85,8 +85,7 @@ There are three effects:
   checked), rank 38 → 2. Brazil's biofuels rank 33 → 9.
 
 Per-fuel change in share of primary energy, 2000 → latest year, percentage points (legacy →
-catalog). Computed from both OWID files on 2026-11-30; the figures match the Climate Researcher's
-independent check:
+catalog). Computed from both OWID files on 2026-11-30:
 
 | Country | Rank | Hydro | Wind | Solar | Other renewables¹ | Biofuels |
 |---|---|---|---|---|---|---|

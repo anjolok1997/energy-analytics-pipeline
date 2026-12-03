@@ -1,5 +1,5 @@
 -- Long series for the trend fits: (country, year, metric, value), positive values only
--- (the fits use logs). GDP is World Bank only (D-10). Power metrics from Ember include
+-- (the fits use logs). GDP is World Bank only. Power metrics from Ember include
 -- the World row (iso_code WORLD).
 
 {% set owid_metrics = {

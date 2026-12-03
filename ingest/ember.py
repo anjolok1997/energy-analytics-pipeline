@@ -1,5 +1,5 @@
 """
-Ember yearly electricity data (bulk CSV, no API key; decision D-O3).
+Ember yearly electricity data (bulk CSV, no API key needed).
 
 Ember moved its bulk files in 2026; the old Google Cloud Storage URL now returns a
 one-line notice pointing to this one. Long format: one row per area, year and

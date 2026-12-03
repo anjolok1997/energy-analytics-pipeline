@@ -38,7 +38,7 @@ ${note({unit: "°C, annual mean (dots) and 10-year mean (line)", source: "NASA's
 
 <div class="handchecked">
 
-**Hand-checked by the Climate Researcher, manually verified on 30 Nov 2026.** Every number shows its source and "as of" date; these are not refreshed automatically.
+**Hand-checked against primary sources, manually verified on 30 Nov 2026.** Every number shows its source and "as of" date; these are not refreshed automatically.
 
 **Temperature baseline:** unless stated otherwise, every warming figure in this box is **above 1850–1900**, the IPCC's "pre-industrial" reference. The NASA chart above uses 1880–1900.
 
