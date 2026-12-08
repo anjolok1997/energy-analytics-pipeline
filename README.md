@@ -2,11 +2,13 @@
 
 **Are countries growing their economies while cutting CO₂, and who only looks like it once trade is counted?**
 
-An energy and climate dashboard built on a tested data pipeline: six real, public sources → Airflow → dbt → a 10-page static site. Every number comes from a table that passed its tests.
+**[Open the live dashboard →](https://anjolok1997.github.io/energy-analytics-pipeline/)** · [data documentation (dbt docs)](https://anjolok1997.github.io/energy-analytics-pipeline/dbt-docs/)
+
+An energy and climate dashboard built on a tested data pipeline: six real, public sources → Airflow → dbt → a 10-page static site. Every number comes from a table that passed its tests. The public site is rebuilt from the sources every week and on every merge to main; if any test fails, nothing is published and the last good version stays up.
 
 ![Decoupling Watch, Overview page](docs/screenshots/index.png)
 
-_Screenshot of the Overview page, built from the live data on 8 Dec 2026._
+_Screenshot of the Overview page, built from the live data on 8 Dec 2026. [See the current version](https://anjolok1997.github.io/energy-analytics-pipeline/)._
 
 ## Three things the data shows
 

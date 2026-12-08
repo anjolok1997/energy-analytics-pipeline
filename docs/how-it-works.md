@@ -19,7 +19,7 @@ flowchart LR
     X & G & P & PS & M -.->|every step| T[run triage:<br/>ops_run_steps]
     W --> SITE[Decoupling Watch site<br/>Observable Framework]
     T --> SITE
-    GA[GitHub Actions: CI on every PR,<br/>site build + preview artifact] -.-> SITE
+    GA[GitHub Actions: CI on every PR;<br/>site build, published to GitHub Pages<br/>from main weekly and on merge] -.-> SITE
 ```
 
 **The reliability story**, each part tested in CI:

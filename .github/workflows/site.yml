@@ -3,9 +3,9 @@
 # - Every run builds the site and uploads it as an artifact ("site-preview") that can be
 #   downloaded and opened locally for review.
 # - It deploys to GitHub Pages ONLY when the repository variable PUBLISH_SITE is "true"
-#   and the run is on main. That variable is not set by this PR: the owner sets it
-#   (Settings -> Secrets and variables -> Actions -> Variables) after approving a preview.
-#   Until then the existing dbt-docs workflow keeps publishing the dbt docs as before.
+#   and the run is on main. The owner turned it on at launch (8 Dec 2026), so every merge
+#   to main, the weekly run and a manual run publish
+#   https://anjolok1997.github.io/energy-analytics-pipeline/. Pull requests only build.
 # - Any failed dbt test (including the findings' claim guards) or a broken quality gate
 #   stops the build, so nothing is deployed and the last published site stays up.
 
