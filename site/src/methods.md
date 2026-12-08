@@ -35,7 +35,7 @@ ${plainWords()}
 
 <details class="more"><summary>Decoupling groups (Q2)</summary>
 
-GDP trend *g* and CO₂ trend *c* over the same window, each a log-linear trend in %/yr; flat band *b* = 0.5 %/yr. Every country falls in exactly one group, separately for each basis.
+GDP trend *g* and CO₂ trend *c* over the same window, each a log-linear trend in %/yr; flat band *b* = 0.5 %/yr. Every country falls in exactly one group, separately for each of the two counts of CO₂.
 
 | # | Class | Rule |
 |---|---|---|
@@ -47,7 +47,7 @@ GDP trend *g* and CO₂ trend *c* over the same window, each a log-linear trend 
 | 6 | **Emissions flat or rising, economy flat or shrinking** | g ≤ b and c ≥ −b |
 | 7 | **n/a** | GDP or CO₂ missing for > 20% of the window's years |
 
-Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tapio's "recessive decoupling", which requires GDP to fall (Tapio 2005, doi:10.1016/j.tranpol.2005.01.001). A country is marked **not robust** if the Theil–Sen trend (a second way of fitting it, less swayed by unusual years) or the 2015 window puts it in a different group, or if a trend lies within 0.1 %/yr of a group boundary.
+Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tapio's "recessive decoupling", which requires GDP to fall (Tapio 2005, doi:10.1016/j.tranpol.2005.01.001). A country is marked **not robust** if the Theil–Sen trend (a second way of fitting it, less swayed by unusual years) or the 2015 window puts it in a different group, or if a trend lies within 0.1 %/yr of a group boundary. When the period starts in 2015, the 2015 check compares the result with itself, so only the second calculation method and closeness to a group boundary are checked.
 
 </details>
 
@@ -55,8 +55,8 @@ Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tap
 
 | Term | Definition |
 |---|---|
-| Fossil CO₂, production basis | Fossil CO₂ (fossil fuels + cement), territorial, excluding land use. CO₂ only, not all greenhouse gases. Global Carbon Project via OWID |
-| Fossil CO₂, consumption basis | Fossil CO₂ adjusted for trade (emissions in imported goods added, exported removed), excluding land use. Covers about 120 countries and ends a year earlier |
+| CO₂ released here (formal name: production basis) | Fossil CO₂ (fossil fuels + cement), territorial, excluding land use. CO₂ only, not all greenhouse gases. Global Carbon Project via OWID |
+| CO₂ from what this country uses, including imports (formal name: consumption basis) | Adds the CO₂ released abroad to make what this country imports, and takes off the CO₂ released here to make what it exports. Fossil CO₂, excluding land use. Covers 115–117 of 159 countries and ends a year earlier |
 | GDP | GDP, PPP, constant 2021 international $ (World Bank `NY.GDP.MKTP.PP.KD`). The only GDP series used |
 | Trend, %/yr | (e^b − 1) × 100, where b is the slope of ln(value) on year over all years in the window, with a 95% interval |
 | Carbon intensity of power | Lifecycle gCO₂e per kWh generated (Ember). Includes upstream emissions, so it is not a Scope 2 emission factor |
@@ -73,7 +73,7 @@ Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tap
 - **CO₂ only, not all greenhouse gases.** Methane and nitrous oxide matter a lot for some countries and are not included.
 - **Land use is excluded.** Deforestation and land-use change are left out; this matters for countries such as Brazil and Indonesia.
 - **The OWID energy method changed in 2026.** OWID now measures primary energy as total energy supply (physical energy content) instead of the substitution method, so renewables shares look lower than in older OWID charts. Before/after numbers: `docs/changes/owid-catalog-migration.md` in the repository.
-- **Consumption-based CO₂ covers fewer countries** (about 120 of 159) and ends a year earlier than production data. Countries without it are "n/a", never "decoupled".
+- **CO₂ from what a country uses, including imports, covers fewer countries** (115–117 of 159) and ends a year earlier than CO₂ released here. Countries without it are "n/a", never "decoupled".
 - **Past years get revised.** The Global Carbon Budget, OWID and Ember revise earlier years with each release, so numbers can change between builds. The date of each source file is on the Data health page.
 - **Current borders.** Historical figures are assigned to today's countries.
 - **Temperature is context only.** The site does no attribution: nothing links warming or an extreme event to one country's emissions.

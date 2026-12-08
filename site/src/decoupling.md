@@ -3,7 +3,7 @@ title: Decoupling
 ---
 
 ```js
-import {note, classColor, CLASS_NAMES, CLASS_COLORS, CO2_PROD, CO2_CONS, GDP, dot, plainWords, plainGroup} from "./components/common.js";
+import {HERE, USES, USES_HOW, naText, fallUnsure, unsureFall, note, classColor, CLASS_NAMES, CLASS_COLORS, CO2_PROD, CO2_CONS, GDP, dot, plainWords, plainGroup} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 const all = FileAttachment("data/decoupling.json").json();
 import {chips, onPick} from "./components/ui.js";
@@ -13,11 +13,16 @@ import {labelDots} from "./components/labels.js";
 
 # Which countries grow their economy while cutting CO₂?
 
-<p class="q">Each dot is a country. The further right it is, the faster its economy has grown. The lower it is, the better it has done on CO₂. Click a group or a dot to look closer.</p>
+<p class="q">Each dot is a country. The further right it is, the faster its economy has grown. Below 0 on the upright scale, CO₂ fell: the lower the dot, the faster the fall. Above 0, CO₂ rose. Click a group or a dot to look closer.</p>
 
 ```js
-const basis = view(Inputs.radio(["production", "consumption"], {label: "Count CO₂", value: "production",
-  format: (d) => (d === "production" ? "where it is emitted" : "where goods are used")}));
+const basis = view(Inputs.radio(["production", "consumption"], {label: "Count", value: "production",
+  format: (d) => (d === "production" ? HERE : USES)}));
+```
+
+<p class="foot">“${USES}”: ${USES_HOW}</p>
+
+```js
 const start = view(Inputs.radio([2010, 2015], {label: "Since", value: 2010, format: (d) => String(d)}));
 const countryInput = Inputs.select(["None", ...[...new Set(all.map((d) => d.country))].sort()], {label: "Highlight a country", value: "None"});
 const highlight = view(countryInput);
@@ -36,16 +41,22 @@ const summary = CLASS_NAMES.map((name, i) => {
   return {group: name, countries: g.length, share: name === "n/a" ? null : (100 * d3.sum(g, (d) => d.co2_end_year_mt)) / total};
 });
 const abs = summary[0];
+const unsure = unsureFall(rows.filter((d) => d.class_name === CLASS_NAMES[0]));
 ```
 
 <div class="answer">${basis === "production"
-  ? html`<b>${abs.countries}</b> of ${rows.length} countries grew their economy while cutting CO₂ (${start}–${end}, counted where emitted${prelim}). They account for <b>${abs.share.toFixed(0)}%</b> of the CO₂ of the ${classified.length} countries we could put into a group.`
-  : html`<b>${abs.countries}</b> of the ${classified.length} countries with data grew their economy while cutting CO₂ (${start}–${end}, counted where goods are used). They account for <b>${abs.share.toFixed(0)}%</b> of the CO₂ of these ${classified.length} countries.`}</div>
+  ? html`<b>${abs.countries}</b> of ${rows.length} countries grew their economy while cutting CO₂ (${start}–${end}, counting CO₂ released in each country${prelim}). They account for <b>${abs.share.toFixed(0)}%</b> of the CO₂ of the ${classified.length} countries we could put into a group. ${unsure}`
+  : html`<b>${abs.countries}</b> of the ${classified.length} countries with data grew their economy while cutting CO₂ (${start}–${end}, counting CO₂ from what each country uses, including imports). They account for <b>${abs.share.toFixed(0)}%</b> of the CO₂ of these ${classified.length} countries. ${unsure}`}</div>
 
 ```js
 const clipped = classified.filter((d) => d.gdp_trend_pct_yr < -6 || d.gdp_trend_pct_yr > 9 || d.co2_trend_pct_yr < -9 || d.co2_trend_pct_yr > 11);
 const visible = classified.filter((d) => group === "All" || d.class_name === group);
 const marked = classified.filter((d) => d.country === highlight);
+const largest = visible.filter((d) => d.co2_end_year_mt > 900).sort((a, b) => b.co2_end_year_mt - a.co2_end_year_mt);
+const namesNote = marked.length ? "Only the highlighted country is named, if its dot is shown"
+  : !largest.length ? "No names are shown for this group"
+  : group === "All" ? `Names shown: the ${largest.length} largest emitters`
+  : "Names shown: countries in this group with more than 900 million tonnes of CO₂";
 display(resize((width) => {
   const plot = Plot.plot({
     width, style: {fontSize: "12px"},
@@ -63,13 +74,14 @@ display(resize((width) => {
     ]
   });
   glide(plot, "decoupling", visible, width);
-  labelDots(plot, visible, marked.length ? [highlight] : visible.filter((d) => d.co2_end_year_mt > 900).sort((a, b) => b.co2_end_year_mt - a.co2_end_year_mt).map((d) => d.country));
+  labelDots(plot, visible, marked.length ? [highlight] : largest.map((d) => d.country));
   onPick(plot, visible, "gdp_trend_pct_yr", "co2_trend_pct_yr", (d) => { countryInput.value = d.country; countryInput.dispatchEvent(new Event("input", {bubbles: true})); });
   return plot;
 }));
+display(html`<p class="foot">${namesNote}; tap any dot for its name.<br>Groups use central estimates. For some countries the rise or fall in CO₂ is within the margin of error: see the CO₂ 95% range in the “All countries” table below. “Robust” is a separate check and does not cover this.</p>`);
 const chosen = rows.find((d) => d.country === highlight);
 if (chosen) display(html`<div class="card"><h3>${chosen.country}</h3><div>${dot(chosen.class_name)}</div>
-  <div>${chosen.class_id === 7 ? chosen.na_reason : `Economy ${chosen.gdp_trend_pct_yr.toFixed(1)}% a year, CO₂ ${chosen.co2_trend_pct_yr.toFixed(1)}% a year${chosen.robust ? "" : " · not certain"}`}</div>
+  <div>${chosen.class_id === 7 ? naText(chosen.na_reason) : `Economy ${chosen.gdp_trend_pct_yr.toFixed(1)}% a year, CO₂ ${chosen.co2_trend_pct_yr.toFixed(1)}% a year${fallUnsure(chosen) ? " · fall not certain" : ""}${chosen.robust ? "" : " · not robust: could move to another group"}`}</div>
   <a href=${`./country?c=${encodeURIComponent(chosen.country)}`}>All the facts →</a></div>`);
 display(note({unit: "%/yr (average yearly change, fitted through all years in the window); dot size = CO₂ in the end year", source: "Global Carbon Project via Our World in Data; World Bank WDI",
   year: `CO₂ ${endLabel} · GDP ${meta.gdp_year}`, basis: `${basis === "production" ? CO2_PROD : CO2_CONS}. ${GDP}.`,
@@ -84,7 +96,7 @@ Inputs.table(summary, {select: false, columns: ["group", "countries", "share"], 
 ```
 
 ${note({unit: "countries; % of end-year CO₂", source: "as above", year: `CO₂ ${endLabel}`, basis: basis === "production" ? CO2_PROD : CO2_CONS,
-  extra: `Countries with ≥ 1M people in 2010: ${rows.length}. "n/a" = data missing for more than 20% of the years, or no World Bank GDP; the reason is in the table below. ${basis === "consumption" ? "Consumption-based CO₂ covers fewer countries and ends a year earlier." : ""}`})}
+  extra: `Countries with ≥ 1M people in 2010: ${rows.length}. "n/a" = data missing for more than 20% of the years, or no World Bank GDP; the reason is in the table below. ${basis === "consumption" ? "CO₂ from what each country uses, including imports, covers fewer countries and ends a year earlier." : ""}`})}
 
 </details>
 
@@ -94,10 +106,10 @@ ${note({unit: "countries; % of end-year CO₂", source: "as above", year: `CO₂
 Inputs.table(rows, {select: false, columns: ["country", "class_name", "gdp_trend_pct_yr", "co2_trend_pct_yr", "co2_trend_ci_low", "co2_trend_ci_high", "robust", "na_reason", "region"],
   header: {country: "Country", class_name: "Group", gdp_trend_pct_yr: "GDP %/yr", co2_trend_pct_yr: "CO₂ %/yr", co2_trend_ci_low: "CO₂ 95% range, low", co2_trend_ci_high: "CO₂ 95% range, high", robust: "Robust", na_reason: "Why n/a", region: "Region"},
   format: {class_name: (d) => dot(d), gdp_trend_pct_yr: (x) => x?.toFixed(1) ?? "", co2_trend_pct_yr: (x) => x?.toFixed(1) ?? "", co2_trend_ci_low: (x) => x?.toFixed(1) ?? "", co2_trend_ci_high: (x) => x?.toFixed(1) ?? "",
-    robust: (x) => (x == null ? "" : x ? "yes" : "no"), na_reason: (x) => x ?? ""}, rows: 15, layout: "auto"})
+    robust: (x) => (x == null ? "" : x ? "yes" : "no"), na_reason: (x) => naText(x) ?? ""}, rows: 15, layout: "auto"})
 ```
 
-<p class="foot">Groups 5 and 6 cover a flat <i>or</i> shrinking economy (GDP trend ≤ 0.5 %/yr), so every country fits exactly one group. Not robust = a different group under a second way of fitting the trend that is less swayed by unusual years (Theil–Sen), or in the 2015 window, or a trend within 0.1 %/yr of a group boundary. See the <a href="./methods">Methods</a> page for details.</p>
+<p class="foot">Groups 5 and 6 cover a flat <i>or</i> shrinking economy (GDP trend ≤ 0.5 %/yr), so every country fits exactly one group. Not robust = a different group under a second way of fitting the trend that is less swayed by unusual years (Theil–Sen), or in the 2015 window, or a trend within 0.1 %/yr of a group boundary. When the period starts in 2015, only the second calculation method and closeness to a group boundary are checked. See the <a href="./methods">Methods</a> page for details.</p>
 
 </details>
 

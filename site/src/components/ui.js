@@ -1,6 +1,6 @@
 import * as Plot from "npm:@observablehq/plot";
 import {html} from "npm:htl";
-import {note, dot, CO2_PROD, CO2_CONS} from "./common.js";
+import {note, dot, CO2_PROD, CO2_CONS, HERE, USES, USES_HOW, naText, fallUnsure} from "./common.js";
 
 // A row of real buttons that behaves like an input: use with view().
 export function chips(options, {value = options[0], format = (d) => d, label} = {}) {
@@ -20,22 +20,25 @@ export function chips(options, {value = options[0], format = (d) => d, label} = 
 const signed = (x) => (x == null ? "n/a" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}%`);
 
 // One country at a glance: used on the Overview and the Country page.
-export function countryView(c, meta, width) {
+export function countryView(c, meta, width, decoupling) {
   const pick = (rows, f) => rows.filter(f).sort((a, b) => (b.window_end ?? b.year) - (a.window_end ?? a.year))[0];
   const prod = pick(c.decoupling, (d) => d.basis === "production" && d.window_start === 2010);
   const cons = pick(c.decoupling, (d) => d.basis === "consumption" && d.window_start === 2010);
   const fair = pick(c.fairness, (d) => d.basis === "production");
   const power = pick(c.power, (d) => d.window_start === 2010);
+  // The 95% range is only in the decoupling table.
+  const full = (d) => d && decoupling.find((x) => x.iso_code === c.iso_code && x.basis === d.basis && x.window_start === d.window_start && x.window_end === d.window_end);
   const verdict = (label, d) => html`<div class="verdict"><div class="eyebrow">${label}</div>
     <div class="verdict-text">${dot(d?.class_name)}</div>
-    <div class="foot">${d ? `2010–${d.window_end}${d.robust === false ? " · not certain: a slightly different method could give another answer" : ""}${d.na_reason ? ` · ${d.na_reason}` : ""}` : "No data"}</div></div>`;
+    <div class="foot">${d ? `2010–${d.window_end}${fallUnsure(full(d)) ? " · fall not certain" : ""}${d.robust === false ? " · group not certain: a slightly different method could give another answer" : ""}${d.na_reason ? ` · ${naText(d.na_reason)}` : ""}` : "No data"}</div></div>`;
   const stat = (value, label) => html`<div class="stat"><strong>${value}</strong><span>${label}</span></div>`;
   const lines = c.series.flatMap((d) => [
-    {year: d.year, value: d.co2_mt, kind: "Emitted in the country"},
-    {year: d.year, value: d.consumption_co2_mt, kind: "From what the country uses"}]).filter((d) => d.value != null);
+    {year: d.year, value: d.co2_mt, kind: HERE},
+    {year: d.year, value: d.consumption_co2_mt, kind: USES}]).filter((d) => d.value != null);
   return html`<div class="card explorer">
     <h3 class="country-name">${c.country}</h3>
-    <div class="verdicts">${verdict("CO₂ released inside the country", prod)}${verdict("CO₂ from the goods it uses", cons)}</div>
+    <div class="verdicts">${verdict(HERE, prod)}${verdict(USES, cons)}</div>
+    <p class="foot">“${USES}”: ${USES_HOW}</p>
     <div class="stats">
       ${stat(signed(prod?.gdp_trend_pct_yr), "economy, yearly average since 2010")}
       ${stat(signed(prod?.co2_trend_pct_yr), "CO₂, yearly average since 2010")}
@@ -44,10 +47,10 @@ export function countryView(c, meta, width) {
     </div>
     ${Plot.plot({width: Math.max(280, width - 40), height: 260, title: "CO₂ over time", x: {label: null, tickFormat: "d"},
       y: {label: "Million tonnes of CO₂ a year", grid: true},
-      color: {domain: ["Emitted in the country", "From what the country uses"], range: ["#a63a00", "#4b2e83"], legend: true},
+      color: {domain: [HERE, USES], range: ["#a63a00", "#4b2e83"], legend: true},
       marks: [Plot.ruleY([0]), Plot.lineY(lines, {x: "year", y: "value", stroke: "kind", strokeWidth: 2, channels: {Year: (d) => String(d.year), Counted: "kind"}, tip: {format: {x: false, stroke: false, z: false}}})]})}
     ${note({unit: "Mt CO₂ per year; per person in tonnes; electricity in lifecycle gCO₂e/kWh", source: "Global Carbon Project via Our World in Data; World Bank (GDP); Ember (electricity)",
-      year: `CO₂ ${meta.co2_year} (preliminary) · goods-used CO₂ ${meta.consumption_year}`, basis: `${CO2_PROD}. Goods used: ${CO2_CONS}`})}
+      year: `${HERE}: ${meta.co2_year} (preliminary) · ${USES}: ${meta.consumption_year}`, basis: `${CO2_PROD}. ${CO2_CONS}`})}
   </div>`;
 }
 
