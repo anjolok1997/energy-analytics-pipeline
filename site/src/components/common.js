@@ -1,6 +1,6 @@
 import {html} from "npm:htl";
 
-// One colour per decoupling group, used on every page (colour-blind safe, Dark2).
+// One colour per decoupling group, used on every page (colour-blind safe, checked with a colour-vision simulation).
 export const CLASS_NAMES = [
   "Absolute decoupling",
   "Flat emissions",
@@ -10,9 +10,9 @@ export const CLASS_NAMES = [
   "Emissions flat or rising, economy flat or shrinking",
   "n/a"
 ];
-export const CLASS_COLORS = ["#1b9e77", "#66a61e", "#e6ab02", "#d95f02", "#7570b3", "#e7298a", "#bdbdbd"];
+export const CLASS_COLORS = ["#00604f", "#56b4e9", "#e69f00", "#a63a00", "#4b2e83", "#d6609d", "#bdbdbd"];
 export const classColor = {domain: CLASS_NAMES, range: CLASS_COLORS, legend: true};
-export const COLORS = {clean: "#1b9e77", emissions: "#d95f02", temperature: "#b45309", neutral: "#6b7280", gap: "#bdbdbd"};
+export const COLORS = {clean: "#00604f", emissions: "#a63a00", temperature: "#b45309", neutral: "#6b7280", gap: "#bdbdbd"};
 
 export const CO2_PROD = "Fossil CO₂ (fossil fuels + cement), territorial, excluding land use. CO₂ only, not all greenhouse gases";
 export const CO2_CONS = "Fossil CO₂ adjusted for trade (consumption-based), excluding land use. CO₂ only";

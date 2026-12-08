@@ -53,7 +53,8 @@ ${note({unit: "Mt CO₂e per year", source: "Ember, Yearly Electricity Data (CC 
 ## Cleaner per kWh vs total emissions
 
 ```js
-display(Plot.plot({
+display(resize((width) => Plot.plot({
+  width, style: {fontSize: "12px"},
   title: `Intensity trend vs emissions trend, ${start}–${end} (grids ≥ 5 TWh)`, height: 500, grid: true,
   x: {label: "Carbon-intensity trend, %/yr →", domain: [-10, 6]}, y: {label: "↑ Power-sector emissions trend, %/yr", domain: [-12, 14]}, r: {range: [2, 22]}, clip: true,
   marks: [
@@ -64,7 +65,7 @@ display(Plot.plot({
       channels: {Country: "country", "TWh (latest year)": "latest_generation_twh", "Both trends clear": (d) => (d.both_trends_clear ? "yes" : "no")}}),
     Plot.text(ranked.filter((d) => d.latest_generation_twh > 300), {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", text: "country", dy: -12, fontSize: 10})
   ]
-}));
+})));
 display(note({unit: "%/yr, average yearly change fitted through all years; dot size = generation (TWh, latest year)", source: "Ember, Yearly Electricity Data (CC BY 4.0)", year: `${end}, or each country's latest year`, basis: "Lifecycle gCO₂e/kWh and MtCO₂e",
   extra: "Shaded corner (orange dots) = cleaner per kWh but more total emissions: demand grew faster than the grid got clean (finding F6). Grids at least 95% clean are not marked: their small lifecycle-emissions rise comes from new hydro or nuclear plants, not fossil power."}));
 ```
@@ -76,7 +77,7 @@ Inputs.table(rows, {columns: ["country", "rank_lowest_intensity", "latest_intens
   header: {country: "Country", rank_lowest_intensity: "Rank (cleanest)", latest_intensity: "gCO₂e/kWh", latest_clean_share_pct: "Low-carbon share", intensity_trend_pct_yr: "Intensity %/yr", emissions_trend_pct_yr: "Emissions %/yr",
     latest_generation_twh: "TWh", latest_generation_year: "Year", not_ranked_reason: "Not ranked because"},
   format: {latest_intensity: (x) => (x == null ? "" : Math.round(x)), latest_clean_share_pct: (x) => (x == null ? "" : `${Math.round(x)}%`), intensity_trend_pct_yr: (x) => x?.toFixed(1) ?? "",
-    emissions_trend_pct_yr: (x) => x?.toFixed(1) ?? "", latest_generation_twh: (x) => (x == null ? "" : x.toFixed(1)), latest_generation_year: (x) => (x == null ? "" : String(x)), not_ranked_reason: (x) => x ?? ""}, rows: 25})
+    emissions_trend_pct_yr: (x) => x?.toFixed(1) ?? "", latest_generation_twh: (x) => (x == null ? "" : x.toFixed(1)), latest_generation_year: (x) => (x == null ? "" : String(x)), not_ranked_reason: (x) => x ?? ""}, rows: 25, layout: "auto"})
 ```
 
 <p class="foot">${ranked.length} ranked / ${notRanked.length} not ranked. Countries generating less than 5 TWh in their latest available year stay in the table, greyed out of the ranking. Low-carbon share = renewables + nuclear, % of generation. This page uses Ember's own latest release (file dated ${meta.ember_release}), so figures can differ slightly from OWID's charts, which use an earlier Ember release. These lifecycle figures include upstream emissions and are not comparable with direct (operational) grid factors such as the UK's half-hourly carbon intensity.</p>

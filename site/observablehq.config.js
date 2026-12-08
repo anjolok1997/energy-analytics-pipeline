@@ -8,15 +8,21 @@ export default {
   output: "dist",
   pages: [
     {name: "Overview", path: "/"},
-    {name: "Findings", path: "/findings"},
-    {name: "Decoupling", path: "/decoupling"},
-    {name: "Fastest cutters", path: "/fastest-cutters"},
-    {name: "Power", path: "/power"},
-    {name: "Fairness", path: "/fairness"},
-    {name: "Climate context", path: "/climate-context"},
-    {name: "Country", path: "/country"},
-    {name: "Methods & caveats", path: "/methods"},
-    {name: "Data health", path: "/data-health"}
+    {name: "Questions", collapsible: false, pages: [
+      {name: "Decoupling", path: "/decoupling"},
+      {name: "Fastest cutters", path: "/fastest-cutters"},
+      {name: "Power", path: "/power"},
+      {name: "Fairness", path: "/fairness"}
+    ]},
+    {name: "Explore", collapsible: false, pages: [
+      {name: "Country", path: "/country"},
+      {name: "Climate context", path: "/climate-context"}
+    ]},
+    {name: "Evidence", collapsible: false, pages: [
+      {name: "Findings", path: "/findings"},
+      {name: "Methods & caveats", path: "/methods"},
+      {name: "Data health", path: "/data-health"}
+    ]}
   ],
   interpreters: {".py": [process.env.SITE_PYTHON || "python3"]},
   style: "style.css",
