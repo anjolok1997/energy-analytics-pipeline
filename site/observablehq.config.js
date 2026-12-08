@@ -8,7 +8,7 @@ export default {
   output: "dist",
   pages: [
     {name: "Overview", path: "/"},
-    {name: "Questions", collapsible: false, pages: [
+    {name: "Topics", collapsible: false, pages: [
       {name: "Decoupling", path: "/decoupling"},
       {name: "Fastest cutters", path: "/fastest-cutters"},
       {name: "Power", path: "/power"},
@@ -26,7 +26,7 @@ export default {
   ],
   interpreters: {".py": [process.env.SITE_PYTHON || "python3"]},
   style: "style.css",
-  footer: `Decoupling Watch · real public data only, rebuilt when sources update (not live) ·
+  footer: `Decoupling Watch · real public data only, not live; most figures are yearly ·
     Data: <a href="https://ourworldindata.org">Our World in Data</a> (CC BY 4.0), Global Carbon Project via OWID,
     <a href="https://data.worldbank.org">World Bank WDI</a> (CC BY 4.0, World Bank dataset terms),
     <a href="https://ember-energy.org/data/">Ember</a> (CC BY 4.0), NASA GISS/GISTEMP,

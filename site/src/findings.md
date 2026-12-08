@@ -11,15 +11,17 @@ const findings = FileAttachment("data/findings.json").json();
 
 # Findings
 
-<p class="q">Eight claims the data supports today. Each is a sentence from a fixed template with every number filled in from the tested tables, and each has a test that fails the build if the claim stops being true.</p>
+<p class="q">There are eight findings. Each is tested automatically, and if the data stops supporting one, the site does not update.</p>
 
 ```js
-for (const c of findingCards(findings, meta)) display(html`<div class="card pipeline"><h2 style="margin-top:0">${c.id} · ${c.title}</h2>
-  <div class="kpi">${c.headline}</div><p>${c.sentence}</p><p class="foot">${c.footer}</p>
-  <p class="foot">More on the <a href=${c.page}>${c.question}</a> page.</p></div>`);
+display(html`<div class="findings">${findingCards(findings, meta).map((c) => html`<div class="card finding">
+  <div class="eyebrow">${c.id} · ${c.question}</div><div class="kpi">${c.headline}</div><h3>${c.title}</h3>
+  ${c.robust === false ? html`<div class="not-robust">${c.caveat}</div>` : ""}
+  <details><summary>Full definition</summary><p>${c.sentence}</p><p>${c.footer}</p></details>
+  <a class="go" href=${c.page}>${c.question} →</a></div>`)}</div>`);
 ```
 
-## F2: who moves, and how robust it is
+<details class="more"><summary>F2: which countries move when imports are counted (table)</summary>
 
 <p class="q">Countries whose absolute-decoupling status differs between the production and consumption basis, 2010–${findings.rows.find((r) => r.finding_id === "F2").window_end}. "Robust" means the same group under a second trend method and in the 2015 window, and no trend within 0.1 %/yr of a group boundary.</p>
 
@@ -33,7 +35,9 @@ Inputs.table(findings.f2_moves, {select: false,
 })
 ```
 
-## F3: the two top-10 lists
+</details>
+
+<details class="more"><summary>F3: the two top-10 lists (tables)</summary>
 
 <div class="grid grid-cols-2">
 <div class="card">
@@ -57,3 +61,5 @@ Inputs.table(findings.f3_mt, {select: false, columns: ["country", "co2_change_mt
 </div>
 
 <p class="foot">Fast % falls can come from economic crisis, not policy; check the decoupling group. Change in Mt = 3-year average at the end minus 3-year average at the start.</p>
+
+</details>

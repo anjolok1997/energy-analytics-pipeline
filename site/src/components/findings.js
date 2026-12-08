@@ -20,7 +20,8 @@ export function findingCards(f, meta) {
   const prelim = (y) => (y === meta.co2_year ? `${y}; ${y} figures are preliminary` : `${y}`);
   const the = (c) => (["United States", "United Kingdom", "Netherlands", "Philippines", "United Arab Emirates", "Democratic Republic of Congo"].includes(c) ? `the ${c}` : c);
   const poss = (c) => (c.endsWith("s") ? `${the(c)}'` : `${the(c)}'s`);
-  const f2NotRobust = f.f2_moves.filter((d) => d.direction === "absolute on production only" && !d.robust_both).length;
+  const f2Changes = F2.k + F2.k2, f2NotRobust = f.f2_moves.filter((d) => !d.robust_both).length;
+  const f2Split = `${F2.k} drop off the list, ${F2.k2} join it`;
   const f6Years = list(f.f6_years.map((d) => d.year).map(String)).replace(" and ", " or ");
   const f6NoData = F6.value_3 ?? 0, f6Small = (F6.value_1 ?? 0) - f6NoData;
   const f6Clean = f.f6_clean_left_out.map((d) => d.country);
@@ -42,11 +43,11 @@ export function findingCards(f, meta) {
     {
       id: "F2", question: "Decoupling", page: "./decoupling",
       headline: `${F2.k} of ${F2.n_countries}`,
-      title: `Trade may change who counts as decoupled, both ways (${f2NotRobust === F2.k ? `none of the ${F2.k} is robust` : `${f2NotRobust} of ${F2.k} not robust`})`,
+      title: `Trade may change who counts as decoupled, both ways (${f2NotRobust === f2Changes ? `none of the ${f2Changes} changes is robust` : `${f2NotRobust} of ${f2Changes} changes not robust`})`,
       robust: f2NotRobust === 0,
-      caveat: `Not robust: ${f2NotRobust === F2.k ? `each of the ${F2.k} moves` : `${f2NotRobust} of the ${F2.k} moves`} could change with a second trend method or a 2015 start, or because a trend sits within 0.1 %/yr of a group line.`,
+      caveat: `Not robust: ${f2NotRobust === f2Changes ? `each of the ${f2Changes} changes` : `${f2NotRobust} of the ${f2Changes} changes`} (${f2Split}) could change with a second trend method or a 2015 start, or because a trend sits within 0.1 %/yr of a group line.`,
       definition: f2NotRobust ? `${f2Base} Fossil CO₂, excluding land use; data to ${F2.window_end}.` : undefined,
-      sentence: `${f2Base} ${f2NotRobust === F2.k ? `None of the ${F2.k} is robust` : `${f2NotRobust} of the ${F2.k} are not robust`}: a second trend method, a 2015 start or a trend within 0.1 %/yr of a group line could put them in a different group. Fossil CO₂, excluding land use; data to ${F2.window_end}.`,
+      sentence: `${f2Base} ${f2NotRobust === f2Changes ? `None of the ${f2Changes} changes (${f2Split}) is robust` : `${f2NotRobust} of the ${f2Changes} changes (${f2Split}) are not robust`}: a second trend method, a 2015 start or a trend within 0.1 %/yr of a group line could put them in a different group. Fossil CO₂, excluding land use; data to ${F2.window_end}.`,
       footer: `Most of the change is a move into the flat band, a much weaker result than becoming coupled. The countries are listed in the table on the Findings page, with robustness flags.`
     },
     {
@@ -59,8 +60,8 @@ export function findingCards(f, meta) {
     {
       id: "F4", question: "Fastest cutters", page: "./fastest-cutters",
       headline: `${F4.k} of ${F4.n_countries}`,
-      title: "Hardly anyone is cutting at the 1.5 °C pace",
-      sentence: `Over 2010–${F4.window_end}, only ${F4.k} of ${F4.n_countries} countries' production-based fossil CO₂ fell as fast as the average 1.5 °C pathway requires from 2019 to 2030 (about ${r(F4.value_2)} %/yr, our arithmetic from the IPCC's 48% median cut). That is a global average pathway, not a national fair share. Data to ${prelim(F4.window_end)}.`,
+      title: "Hardly anyone is cutting at the 1.5 °C pace, on central estimates",
+      sentence: `On central estimates, over 2010–${F4.window_end}, only ${F4.k} of ${F4.n_countries} countries' production-based fossil CO₂ fell as fast as the average 1.5 °C pathway requires from 2019 to 2030 (about ${r(F4.value_2)} %/yr, our arithmetic from the IPCC's 48% median cut). That is a global average pathway, not a national fair share. Data to ${prelim(F4.window_end)}.`,
       footer: f.f4_list.map((d) => `${d.country}: ${r(d.trend_pct_yr)} %/yr (95% range ${r(d.trend_ci_low)} to ${r(d.trend_ci_high)}), ${d.decoupling_class_name}`).join("; ")
     },
     {
@@ -73,7 +74,7 @@ export function findingCards(f, meta) {
     {
       id: "F6", question: "Power", page: "./power",
       headline: `${F6.k} of ${F6.n_countries}`,
-      title: "Cleaner electricity, yet power emissions rising",
+      title: `Cleaner electricity, yet power emissions rising (${F6.k2} of the ${F6.k} statistically clear)`,
       robust: true,
       short: `In ${F6.k} of the ${F6.n_countries} countries generating at least 5 TWh (${F6.k2} of them statistically clear), each kWh of electricity got cleaner from 2010 to the latest year (${f6Years}), yet total power-sector emissions rose. Generation grew faster than the grid got cleaner.`,
       sentence: `In ${F6.k} of the ${F6.n_countries} countries generating at least 5 TWh, ${F6.k2} of them statistically clear, each kWh of electricity got cleaner from 2010 to the latest year (${f6Years}), with carbon intensity falling by more than 0.5% a year, while total power-sector emissions rose by more than 0.5% a year: generation grew faster than the grid got cleaner. These include ${list(named6)}.${f6Clean.length ? ` Grids that are at least 95% clean (${list(f6Clean.map(the))}) are left out: their small rise in lifecycle emissions comes from generating more clean power, which Ember counts at a small rate per kWh for building and running the plants, not from fossil power.` : ""} Lifecycle emissions, Ember data.`,
@@ -82,9 +83,9 @@ export function findingCards(f, meta) {
     {
       id: "F7", question: "Fairness", page: "./fairness",
       headline: `${p0(F7.value_1)} of people, ${p0(F7.value_2)} of CO₂`,
-      title: "Countries emitting more than their share of the population",
+      title: "Countries whose share of CO₂ is larger than their share of people",
       sentence: `Countries whose share of world CO₂ is larger than their share of world population hold ${p0(F7.value_1)} of people and emit ${p0(F7.value_2)} of fossil CO₂ (production basis, ${prelim(F7.window_end)}). On a consumption basis (${F7c.window_end}, ${F7c.n_countries} countries with data): ${p0(F7c.value_1)} of people, ${p0(F7c.value_2)} of CO₂.`,
-      footer: `c > p is partly true by definition; what matters is the size of the gap. Shares are of the ${F7.n_countries} countries (≥ 1M people) with data.`
+      footer: `Countries with a bigger share of the world's CO₂ than of its people are, by definition, above their share; what matters is how big the gap is. Shares are of the ${F7.n_countries} countries (≥ 1M people) with data.`
     },
     {
       id: "F8", question: "Climate context", page: "./climate-context",

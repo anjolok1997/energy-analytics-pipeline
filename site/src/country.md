@@ -6,11 +6,12 @@ title: Country
 import {dot, fmt, note, CO2_PROD, CO2_CONS, COLORS} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 const countries = FileAttachment("data/countries.json").json();
+import {countryView} from "./components/ui.js";
 ```
 
-# Country facts
+# How is a country doing?
 
-<p class="q">One card per country: its group and rank on each question, and the data year of each source.</p>
+<p class="q">Choose a country to see its record.</p>
 
 ```js
 const names = countries.map((d) => d.country);
@@ -28,8 +29,10 @@ const row = (label, value) => html`<tr><th scope="row">${label}</th><td>${value}
 const decCell = (d) => (d ? html`${dot(d.class_name)}${d.na_reason ? ` (${d.na_reason})` : ` · GDP ${fmt.trend(d.gdp_trend_pct_yr)}, CO₂ ${fmt.trend(d.co2_trend_pct_yr)}`}${d.robust === false ? " · not robust" : ""} <span class="foot">(2010–${d.window_end})</span>` : "n/a");
 ```
 
-<div class="card pipeline">
-<h2 style="margin-top:0">${c.country}</h2>
+${resize((width) => countryView(c, meta, width))}
+
+<details class="more"><summary>All the numbers, with ranks and ranges</summary>
+
 <p class="foot">${c.region ?? "Not in the World Bank country list"} · ${c.income_group ?? ""}</p>
 <table class="facts">
 ${row("Decoupling, production basis", decCell(dec("production")))}
@@ -42,16 +45,7 @@ ${row("Power: trends", pw?.intensity_trend_pct_yr != null ? html`intensity ${fmt
 ${row("Share of CO₂ vs people", fp ? html`${fmt.pct(fp.co2_share_pct, 1)} of CO₂, ${fmt.pct(fp.population_share_pct, 1)} of people (production, ${fp.year})${fc ? html`<br>${fmt.pct(fc.co2_share_pct, 1)} of CO₂ (consumption, ${fc.year})` : ""}` : "n/a")}
 ${row("CO₂ per person", fp ? `${fp.co2_per_capita_t.toFixed(1)} t (${fp.year})` : "n/a")}
 </table>
-</div>
 
-```js
-const s = c.series.filter((d) => d.co2_mt != null);
-display(Plot.plot({title: `${c.country}: CO₂ emissions since 2000`, height: 260, x: {tickFormat: "d", label: null}, y: {label: "Mt CO₂ per year", grid: true, zero: true},
-  color: {domain: ["Production", "Consumption"], range: [COLORS.emissions, COLORS.neutral], legend: true},
-  marks: [Plot.lineY(s, {x: "year", y: "co2_mt", stroke: () => "Production", strokeWidth: 2}),
-          Plot.lineY(s.filter((d) => d.consumption_co2_mt != null), {x: "year", y: "consumption_co2_mt", stroke: () => "Consumption", strokeWidth: 2, strokeDasharray: "4,3"}),
-          Plot.ruleY([0])]}));
-display(note({unit: "Mt CO₂ per year", source: "Global Carbon Project via Our World in Data", year: `production ${meta.co2_year} (preliminary), consumption ${meta.consumption_year}`, basis: `${CO2_PROD}. Dashed: ${CO2_CONS}`}));
-```
+</details>
 
 <p class="foot">Data years: CO₂ ${meta.co2_year} (preliminary) · consumption CO₂ ${meta.consumption_year} · GDP ${meta.gdp_year} (World Bank) · power ${meta.power_year} (Ember). Country groups use current borders.</p>

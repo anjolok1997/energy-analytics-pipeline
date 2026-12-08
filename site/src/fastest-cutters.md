@@ -3,20 +3,24 @@ title: Fastest cutters
 ---
 
 ```js
-import {note, classColor, CO2_PROD, dot, COLORS, plainWords} from "./components/common.js";
+import {note, classColor, CO2_PROD, dot, COLORS, plainWords, plainGroup} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 const all = FileAttachment("data/cutters.json").json();
+import {chips} from "./components/ui.js";
+import {growBars} from "./components/motion.js";
 ```
 
-# Fastest CO₂ cutters
+# Who is cutting CO₂ fastest?
 
-<p class="q">Who is cutting production-based CO₂ fastest, in total and per person?</p>
-
-${plainWords()}
+<p class="q">There are three ways to measure this. Click a bar to see that country.</p>
 
 ```js
-const start = view(Inputs.radio([2010, 2015], {label: "Window starts", value: 2010, format: (d) => String(d)}));
+const start = view(Inputs.radio([2010, 2015], {label: "Since", value: 2010, format: (d) => String(d)}));
 const peer = view(Inputs.select(["All countries", ...new Set(all.map((d) => d.income_group).filter(Boolean))].sort(), {label: "Compare within", value: "All countries"}));
+```
+
+```js
+const measure = view(chips(["total", "person", "tonnes"], {label: "Measure", format: (d) => ({total: "% a year", person: "% a year, per person", tonnes: "Tonnes cut"}[d])}));
 ```
 
 ```js
@@ -24,47 +28,46 @@ const rows = all.filter((d) => d.window_start === start && (peer === "All countr
 const ranked = rows.filter((d) => d.ranked);
 const excluded = rows.filter((d) => !d.ranked);
 const end = rows[0]?.window_end;
-const top = ranked.filter((d) => d.clear_fall).sort((a, b) => a.trend_pct_yr - b.trend_pct_yr).slice(0, 15);
+const key = {total: "trend_pct_yr", person: "pc_trend_pct_yr", tonnes: "co2_change_mt"}[measure];
+const clear = measure === "person" ? "clear_fall_per_capita" : "clear_fall";
+// Each view is ranked by the measure it shows.
+const data = ranked.filter((d) => d[clear] && d[key] < 0).sort((a, b) => a[key] - b[key]).slice(0, 15);
+const best = data[0];
+const within = peer === "All countries" ? "On central estimates" : `Among ${peer.toLowerCase()} countries, on central estimates`;
 const pace = -5.8;
 ```
 
-<div class="answer">${top[0]?.country ?? "—"} cut fastest, ${top[0]?.trend_pct_yr.toFixed(1)} %/yr over ${start}–${end}. ${ranked.length} countries ranked, ${excluded.length} not ranked.</div>
+<div class="answer">${!best ? "No country here has a statistically clear fall on this measure." : measure === "tonnes"
+  ? html`${peer === "All countries" ? "" : `Among ${peer.toLowerCase()} countries, `}<b>${best.country}</b> cut the most: its yearly CO₂ was ${Math.round(-best.co2_change_mt).toLocaleString("en-GB")} million tonnes lower at the end than at the start (3-year averages, ${start}–${end}).`
+  : html`${within}, <b>${best.country}</b> has cut CO₂${measure === "person" ? " per person" : ""} fastest: down ${Math.abs(best[key]).toFixed(1)}% a year, ${start}–${end}.`}${best ? " A sharp fall can be caused by war or an economic crisis rather than government policy. These figures do not show the cause." : ""}</div>
 
 ```js
-const shown = classColor.domain.filter((n) => top.some((d) => d.decoupling_class_name === n));
-const bars = (key, lo, hi, title) => resize((width) => Plot.plot({
-  width, title, height: 30 + top.length * 24, marginLeft: 150, x: {label: "%/yr →", grid: true, domain: [Math.min(-10, d3.min(top, (d) => d[lo] ?? d[key]) - 0.5), 0]},
-  y: {domain: top.map((d) => d.country), label: null}, color: {domain: shown, range: shown.map((n) => classColor.range[classColor.domain.indexOf(n)]), legend: true},
+const ci = {total: ["trend_ci_low", "trend_ci_high"], person: ["pc_trend_ci_low", "pc_trend_ci_high"]}[measure];
+const shown = classColor.domain.filter((n) => data.some((d) => d.decoupling_class_name === n));
+// Falls are drawn as positive "size of the cut", so each bar starts at 0 beside its country name.
+const cuts = data.map((d) => ({...d, cut: -d[key], low: ci ? -d[ci[1]] : null, high: ci ? -d[ci[0]] : null}));
+const noGdp = (n) => (n === "n/a" ? "Not enough GDP data" : plainGroup(n));
+if (cuts.length) display(html`<div class="card">${resize((width) => growBars(Plot.plot({
+  width, height: 60 + cuts.length * 26, marginLeft: Math.min(150, width * 0.4), marginTop: 30,
+  x: {label: measure === "tonnes" ? "Cut, million tonnes CO₂ →" : "Average fall, % a year →", grid: true, ticks: width < 500 ? 4 : 8},
+  y: {domain: cuts.map((d) => d.country), label: null}, color: {domain: shown, range: shown.map((n) => classColor.range[classColor.domain.indexOf(n)]), legend: true, tickFormat: noGdp},
   marks: [
-    Plot.barX(top, {y: "country", x: key, fill: "decoupling_class_name", tip: true}),
-    Plot.ruleY(top, {y: "country", x1: lo, x2: hi, stroke: "#333"}),
-    Plot.ruleX([pace], {stroke: COLORS.emissions, strokeDasharray: "3,3"}),
-    Plot.text([{x: pace}], {x: "x", y: top[0]?.country, text: () => "1.5 °C average path ≈ −5.8 %/yr", dy: -10, dx: 4, textAnchor: "start", fill: COLORS.emissions, fontSize: 10}),
+    Plot.barX(cuts, {y: "country", x: "cut", fill: "decoupling_class_name", channels: {Country: "country", Group: (d) => noGdp(d.decoupling_class_name)}, tip: {format: {y: false, fill: false}}, href: (d) => `./country?c=${encodeURIComponent(d.country)}`}),
+    ci ? Plot.ruleY(cuts, {y: "country", x1: "low", x2: "high", stroke: "#333"}) : null,
+    measure === "total" ? Plot.ruleX([-pace], {stroke: COLORS.emissions, strokeDasharray: "4,3", strokeWidth: 2}) : null,
+    measure === "total" ? Plot.text([-pace], {x: (d) => d, frameAnchor: "top", dy: -16, textAnchor: width < 500 ? "end" : "middle", text: () => "1.5 °C pace, world average", fontWeight: 700, fill: "currentColor"}) : null,
     Plot.ruleX([0])
   ]
-}));
+}), "cutters", `${measure} ${start} ${peer}`))}
+${note(measure === "tonnes"
+  ? {unit: "Mt CO₂: 3-year average at the end minus 3-year average at the start", source: "Global Carbon Project via Our World in Data", year: `${end} (preliminary)`, basis: CO2_PROD, extra: "Top 15 by tonnes, among countries whose fall in total CO₂ is statistically clear. Colour = group."}
+  : {unit: `%/yr, average yearly fall; thin line = 95% range${measure === "total" ? "; dashed line = 5.8 %/yr fall" : ""}`, source: "Global Carbon Project via Our World in Data", year: `${end} (preliminary)`, basis: CO2_PROD,
+     extra: `Top 15 on this measure, among countries whose fall is statistically clear. Colour = group.${measure === "total" ? " The 5.8 %/yr line is a global average 1.5 °C pathway (our arithmetic from the IPCC's 48% cut 2019–2030), not a national fair share." : " The 1.5 °C pace is for total CO₂, so it is not drawn here."}`})}</div>`);
 ```
 
-<div class="grid grid-cols-2">
-<div class="card">${bars("trend_pct_yr", "trend_ci_low", "trend_ci_high", "Total CO₂")}</div>
-<div class="card">${bars("pc_trend_pct_yr", "pc_trend_ci_low", "pc_trend_ci_high", "CO₂ per person")}</div>
-</div>
+<details class="more"><summary>All countries (table)</summary>
 
-${note({unit: "%/yr, average yearly change fitted through all years; line = 95% range", source: "Global Carbon Project via Our World in Data", year: `${end} (preliminary)`, basis: CO2_PROD,
-  extra: "Top 15 by total, among countries whose fall is statistically clear; the same countries per person on the right. Colour = decoupling group. Fast % falls can come from economic crisis, not policy; check the decoupling group. The −5.8 %/yr line is a global average 1.5 °C pathway (our arithmetic from the IPCC's 48% cut 2019–2030), not a national fair share."})}
 
-## Biggest cuts in tonnes
-
-```js
-Inputs.table(ranked.filter((d) => d.clear_fall).sort((a, b) => a.co2_change_mt - b.co2_change_mt).slice(0, 15), {select: false, 
-  columns: ["country", "co2_change_mt", "trend_pct_yr", "pc_trend_pct_yr", "decoupling_class_name"],
-  header: {country: "Country", co2_change_mt: "Change, Mt CO₂", trend_pct_yr: "Total, %/yr", pc_trend_pct_yr: "Per person, %/yr", decoupling_class_name: "Decoupling group"},
-  format: {co2_change_mt: (x) => Math.round(x).toLocaleString("en-GB"), trend_pct_yr: (x) => x.toFixed(1), pc_trend_pct_yr: (x) => x?.toFixed(1) ?? "n/a", decoupling_class_name: (d) => dot(d)}, sort: null, rows: 18, layout: "auto"})
-```
-
-${note({unit: "Mt CO₂: 3-year average at the end minus 3-year average at the start", source: "as above", year: `${end} (preliminary)`, basis: CO2_PROD})}
-
-## All countries
 
 ```js
 Inputs.table(rows, {select: false, columns: ["country", "rank_total_pct", "trend_pct_yr", "trend_ci_low", "trend_ci_high", "rank_per_capita_pct", "pc_trend_pct_yr", "co2_change_mt", "decoupling_class_name", "excluded_reason", "income_group"],
@@ -75,3 +78,7 @@ Inputs.table(rows, {select: false, columns: ["country", "rank_total_pct", "trend
 ```
 
 <p class="foot">${ranked.length} ranked / ${excluded.length} not ranked${excluded.length ? ` (${excluded.map((d) => `${d.country}: ${d.excluded_reason}`).join("; ")})` : ""}. Universe: countries with ≥ 1M people in 2010. Ranks are within the selected peer group.</p>
+
+</details>
+
+${plainWords()}

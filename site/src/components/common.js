@@ -29,14 +29,26 @@ export const PLAIN = [
   ["95% range", "the band the underlying yearly change very likely lies in, given the ups and downs from year to year. When the whole band is below zero, the fall is statistically clear."],
   ["Robust", "the country lands in the same group with a second way of fitting the trend that is less swayed by unusual years (Theil–Sen) and with the period starting in 2015, and none of its trends is within 0.1 %/yr of a group line. Not robust means a small change in method or data could move it to another group."]
 ];
+// Plain-English names for the decoupling groups; the formal name stays in the data and Methods.
+export const PLAIN_GROUP = {
+  "Absolute decoupling": "Economy up, CO₂ down",
+  "Flat emissions": "Economy up, CO₂ flat",
+  "Relative decoupling": "CO₂ up, but more slowly than the economy",
+  "Coupled": "CO₂ up as fast as the economy, or faster",
+  "Emissions falling, economy flat or shrinking": "CO₂ down, economy not growing",
+  "Emissions flat or rising, economy flat or shrinking": "CO₂ not falling, economy not growing",
+  "n/a": "Not enough data"
+};
+export const plainGroup = (name) => PLAIN_GROUP[name ?? "n/a"] ?? name;
+
 export function plainWords() {
-  return html`<details class="plain"><summary>What the terms mean</summary><dl>${PLAIN.map(([t, d]) => html`<dt>${t}</dt><dd>${d}</dd>`)}</dl></details>`;
+  return html`<details class="plain"><summary>What the terms mean</summary><dl>${PLAIN.map(([t, d]) => html`<dt>${t}</dt><dd>${d}</dd>`)}${Object.entries(PLAIN_GROUP).map(([t, d]) => html`<dt>${d}</dt><dd>formal name: ${t}</dd>`)}</dl></details>`;
 }
 
 // Footer under every chart: unit, source, data year and basis (acceptance check).
 export function note({unit, source, year, basis, extra}) {
   return html`<div class="foot"><b>Unit:</b> ${unit} · <b>Source:</b> ${source} · <b>Data year:</b> ${year}${
-    basis ? html` · <b>Basis:</b> ${basis}` : ""}${extra ? html`<br>${extra}` : ""}</div>`;
+    basis ? html` · <b>Basis:</b> ${basis}` : ""}${extra ? html`<details><summary>How to read this chart</summary>${extra}</details>` : ""}</div>`;
 }
 
 export const fmt = {
@@ -50,7 +62,7 @@ export const fmt = {
 
 export function dot(className) {
   const i = CLASS_NAMES.indexOf(className ?? "n/a");
-  return html`<span class="dot" style="background:${CLASS_COLORS[i < 0 ? 6 : i]}"></span>${className ?? "n/a"}`;
+  return html`<span class="dot" style="background:${CLASS_COLORS[i < 0 ? 6 : i]}"></span>${plainGroup(className)}`;
 }
 
 export function findingRow(findings, id, start = 2010) {
