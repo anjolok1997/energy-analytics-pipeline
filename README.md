@@ -6,9 +6,9 @@
 
 An energy and climate dashboard built on a tested data pipeline: six real, public sources → Airflow → dbt → a 10-page static site. Every chart and finding comes from a table that passed its tests; the few hand-checked climate facts on the Climate context page are labelled as such, with their dates. The public site is rebuilt from the sources every week and on every merge to main; if any test fails, nothing is published and the last good version stays up.
 
-![Demo of the Decoupling page: picking a group of countries, highlighting the United Kingdom, then changing the start year and the way CO₂ is counted](docs/screenshots/demo.gif)
+![Demo: the world temperature chart replaying from 1950 to 2025, then the Decoupling page with a group of countries picked, the United Kingdom highlighted, and the start year and CO₂ count changed](docs/screenshots/demo.gif)
 
-_Recorded on the live site's Decoupling page, 8 Dec 2026. [Try it yourself](https://anjolok1997.github.io/energy-analytics-pipeline/decoupling)._
+_Recorded on the live site (Overview, then Decoupling), December 2026; the temperature replay is shown 1.5× faster. [Try it yourself](https://anjolok1997.github.io/energy-analytics-pipeline/)._
 
 ## Three things the data shows
 
