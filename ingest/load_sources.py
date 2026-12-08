@@ -38,6 +38,7 @@ import worldbank
 
 import owid_energy
 from common import (
+    allow_stale_default,
     candidate_table,
     ensure_ops_tables,
     fetch,
@@ -45,6 +46,8 @@ from common import (
     last_passed_sha256,
     load_table,
     promote_candidate,
+    record_freshness,
+    stale_fallback,
 )
 
 UNCHANGED_EXIT_CODE = 99
@@ -59,7 +62,14 @@ def _land(module, source_file: str | None):
         # The API is JSON across several calls: build one tidy CSV, then land it.
         with tempfile.TemporaryDirectory() as tmp:
             built = os.path.join(tmp, module.FILENAME)
-            worldbank.build_csv(built)
+            try:
+                worldbank.build_csv(built)
+            except Exception as exc:
+                fallback = allow_stale_default() and stale_fallback(
+                    module.SOURCE, None, module.FILENAME, f"{type(exc).__name__}: {str(exc)[:200]}")
+                if fallback:
+                    return fallback
+                raise
             return fetch(module.SOURCE, built, module.FILENAME)
     return fetch(module.SOURCE, module.URL, module.FILENAME)
 
@@ -70,6 +80,7 @@ def load_one(engine, module, *, source_file=None, candidate=False, skip_if_uncha
         print(f"[ingest] {module.SOURCE}: this file (sha256 {landed.sha256[:12]}) already "
               "passed the quality gate and is loaded; nothing to load.")
         return UNCHANGED_EXIT_CODE
+    record_freshness(engine, landed)
     for table, df in module.read(landed.path).items():
         print(f"[ingest] {module.SOURCE}: read {len(df):,} rows, {len(df.columns)} columns")
         load_table(df, candidate_table(table) if candidate else table, engine, landed)

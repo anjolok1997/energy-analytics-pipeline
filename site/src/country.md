@@ -51,7 +51,7 @@ display(Plot.plot({title: `${c.country}: CO₂ emissions since 2000`, height: 26
   marks: [Plot.lineY(s, {x: "year", y: "co2_mt", stroke: () => "Production", strokeWidth: 2}),
           Plot.lineY(s.filter((d) => d.consumption_co2_mt != null), {x: "year", y: "consumption_co2_mt", stroke: () => "Consumption", strokeWidth: 2, strokeDasharray: "4,3"}),
           Plot.ruleY([0])]}));
-display(note({unit: "Mt CO₂ per year", source: "Global Carbon Project via Our World in Data", year: `production ${meta.co2_year}, consumption ${meta.consumption_year}`, basis: `${CO2_PROD}. Dashed: ${CO2_CONS}`}));
+display(note({unit: "Mt CO₂ per year", source: "Global Carbon Project via Our World in Data", year: `production ${meta.co2_year} (preliminary), consumption ${meta.consumption_year}`, basis: `${CO2_PROD}. Dashed: ${CO2_CONS}`}));
 ```
 
-<p class="foot">Data years: CO₂ ${meta.co2_year} · consumption CO₂ ${meta.consumption_year} · GDP ${meta.gdp_year} (World Bank) · power ${meta.power_year} (Ember). Country groups use current borders.</p>
+<p class="foot">Data years: CO₂ ${meta.co2_year} (preliminary) · consumption CO₂ ${meta.consumption_year} · GDP ${meta.gdp_year} (World Bank) · power ${meta.power_year} (Ember). Country groups use current borders.</p>

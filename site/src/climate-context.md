@@ -23,7 +23,7 @@ const last = temp.at(-1);
 const F8 = findings.rows.find((d) => d.finding_id === "F8");
 ```
 
-<div class="answer">${last.year} was <b>${last.anomaly_vs_1880_1900_c.toFixed(2)} °C</b> above the 1880–1900 average in NASA's record, and the ${F8.n_countries} warmest years since 1880 are all 2015 or later.</div>
+<div class="answer">${last.year} was <b>${last.anomaly_vs_1880_1900_c.toFixed(2)} °C</b> above the 1880–1900 average in NASA's record, and the ${F8.n_countries} warmest years since 1880 are all 2015 or later. In NASA's record ${last.year} is the ${["", "", "2nd", "3rd"][F8.value_3] ?? `${F8.value_3}th`}${F8.value_3 === 1 ? "" : " "}warmest year${last.year === 2025 ? "; Copernicus (ERA5, below) ranks it 3rd. The datasets differ slightly, and each ranking is right for its own data" : ""}.</div>
 
 ```js
 Plot.plot({title: "Global mean surface temperature, 1880 to " + last.year, height: 300, x: {tickFormat: "d", label: null},

@@ -4,6 +4,11 @@ Shared download and load helpers used by every source module.
 - `fetch()` downloads a file with retries and exponential backoff. It sends the
   last ETag it saw, so an unchanged upstream file isn't downloaded again. It lands
   the file under data/raw/<source>/ and records a sha256 manifest.
+- If a download fails and ALLOW_STALE_SOURCES=1 (the site build sets it), `fetch()`
+  falls back to the last good copy already landed for that source and marks it
+  stale, so one unreachable source doesn't stop the whole build. The site then shows
+  a "stale" flag with the date of that copy. Without the variable (Airflow, tests) a
+  failed download still fails the step.
 - `fetch()` also accepts a local file path instead of a URL. CI uses that to run
   the pipeline on small sample files, without the network.
 - `load_table()` replaces a raw table and adds load metadata columns
@@ -45,6 +50,28 @@ class LandedFile:
     last_modified: str | None
     fetched_at: str
     from_cache: bool
+    stale: bool = False
+    stale_reason: str | None = None
+
+
+def allow_stale_default() -> bool:
+    return os.environ.get("ALLOW_STALE_SOURCES", "") == "1"
+
+
+def stale_fallback(source: str, location: str | None, filename: str, reason: str,
+                   raw_dir: Path | None = None) -> LandedFile | None:
+    """The last good copy landed for `source`, marked stale, or None if there isn't one.
+    `location` None accepts any previous location (sources built from an API)."""
+    source_dir = Path(raw_dir or DEFAULT_RAW_DIR) / source
+    previous = _read_manifest(source_dir)
+    target = source_dir / filename
+    if not previous or not target.exists() or sha256_of(target) != previous.get("sha256"):
+        return None
+    if location is not None and previous.get("url") != location:
+        return None
+    print(f"[ingest] {source}: SOURCE UNAVAILABLE ({reason}); using the last good copy "
+          f"from {previous.get('fetched_at')} and marking it stale")
+    return LandedFile(**{**previous, "from_cache": True, "stale": True, "stale_reason": reason})
 
 
 def get_engine(url: str | None = None):
@@ -97,8 +124,13 @@ def fetch(
     raw_dir: Path | None = None,
     session: requests.Session | None = None,
     timeout: int = 120,
+    allow_stale: bool | None = None,
 ) -> LandedFile:
-    """Land `location` (an http(s) URL or a local path) under raw_dir/source/filename."""
+    """Land `location` (an http(s) URL or a local path) under raw_dir/source/filename.
+    With allow_stale (default: ALLOW_STALE_SOURCES=1), a failed download returns the
+    last good copy marked stale instead of raising, if there is one."""
+    if allow_stale is None:
+        allow_stale = allow_stale_default()
     source_dir = Path(raw_dir or DEFAULT_RAW_DIR) / source
     source_dir.mkdir(parents=True, exist_ok=True)
     target = source_dir / filename
@@ -123,11 +155,24 @@ def fetch(
         headers["If-None-Match"] = previous["etag"]
 
     print(f"[ingest] {source}: downloading {location}")
+    try:
+        return _download(source, location, source_dir, target, previous, headers, session, timeout, now)
+    except Exception as exc:
+        if allow_stale:
+            reason = f"{type(exc).__name__}: {str(exc)[:200]}"
+            fallback = stale_fallback(source, location, filename, reason, raw_dir)
+            if fallback is not None:
+                return fallback
+        raise
+
+
+def _download(source, location, source_dir, target, previous, headers, session, timeout, now) -> LandedFile:
     resp = session.get(location, headers=headers, timeout=timeout, stream=True)
 
     if resp.status_code == 304:
         print(f"[ingest] {source}: unchanged upstream (ETag match), reusing {target.name}")
-        landed = LandedFile(**{**previous, "fetched_at": now, "from_cache": True})
+        landed = LandedFile(**{**previous, "fetched_at": now, "from_cache": True,
+                                "stale": False, "stale_reason": None})
         _manifest_path(source_dir).write_text(json.dumps(asdict(landed), indent=2))
         return landed
 
@@ -283,7 +328,22 @@ OPS_DDL = [
     "CREATE TABLE IF NOT EXISTS ops_dbt_results ("
     "run_id VARCHAR(250), step VARCHAR(100), unique_id VARCHAR(500), resource_type VARCHAR(50), "
     "status VARCHAR(50), failures INTEGER, message TEXT, recorded_at TIMESTAMP)",
+    "CREATE TABLE IF NOT EXISTS ops_source_freshness ("
+    "source VARCHAR(100), stale BOOLEAN, data_fetched_at VARCHAR(40), stale_reason TEXT, "
+    "checked_at TIMESTAMP)",
 ]
+
+
+def record_freshness(engine, landed: LandedFile) -> None:
+    """One row per source: whether this run used fresh data or a stale last good copy."""
+    with engine.begin() as conn:
+        conn.exec_driver_sql(OPS_DDL[2])
+        conn.execute(text("DELETE FROM ops_source_freshness WHERE source = :s"), {"s": landed.source})
+        conn.execute(
+            text("INSERT INTO ops_source_freshness VALUES (:s, :stale, :f, :r, :ts)"),
+            {"s": landed.source, "stale": bool(landed.stale), "f": landed.fetched_at,
+             "r": landed.stale_reason, "ts": dt.datetime.now(dt.UTC).replace(tzinfo=None)},
+        )
 
 
 def ensure_ops_tables(engine) -> None:

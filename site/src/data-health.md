@@ -5,11 +5,14 @@ title: Data health
 ```js
 const health = FileAttachment("data/health.json").json();
 const meta = FileAttachment("data/meta.json").json();
+import {staleBanner} from "./components/common.js";
 ```
 
 # Data health
 
 <p class="q">Can you trust what you see? How fresh each source is, what was checked on this build, and what went wrong in recent pipeline runs.</p>
+
+${staleBanner(meta)}
 
 ```js
 const res = health.dbt.results;
@@ -23,7 +26,7 @@ const when = health.dbt.generated_at ? new Date(health.dbt.generated_at).toLocal
 ```
 
 <div class="answer">${failed.length === 0
-  ? html`<span class="ok">All ${passed} data tests passed</span> on this build (${when}), including ${guards.length} checks that the findings still hold. (${nodes} build steps in total: the ${passed} tests plus the models and seed they check.)${warned.length ? ` ${warned.length} warning(s).` : ""}`
+  ? html`<span class="ok">All ${passed} data tests passed</span> on this build (${when}), including ${guards.length} checks that the findings still hold. (${nodes} build steps in total: the ${passed} tests plus the models and seeds they check.)${warned.length ? ` ${warned.length} warning(s).` : ""}`
   : html`<span class="bad">${failed.length} check(s) failed</span> on this build (${when}). The site is published only when every check passes, so these pages show the last data that passed.`}</div>
 
 ## Sources

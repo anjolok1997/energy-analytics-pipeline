@@ -1,26 +1,83 @@
 @import url("observablehq:default.css");
 @import url("observablehq:theme-air.css");
 
-/* site styles (loaded via the "style" option, so they work under any base path) */
-
-:root { --theme-foreground-focus: #1b9e77; }
-.q { color: var(--theme-foreground-muted); font-size: 1.05rem; margin-top: -0.5rem; }
-.answer { font-size: 1.1rem; border-left: 4px solid #1b9e77; padding: 0.4rem 0.8rem; background: #f4faf7; }
-.foot { font-size: 12px; color: var(--theme-foreground-muted); margin-top: 0.3rem; line-height: 1.4; }
+/* Decoupling Watch design tokens */
+:root {
+  --sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: var(--sans-serif);
+  --theme-background: #f6f7f5;
+  --theme-background-alt: #ffffff;
+  --theme-foreground: #17211f;
+  --theme-foreground-muted: #53605d;
+  --theme-foreground-focus: #00604f;
+  --dw-line: #dde3e0;
+  --dw-brand: #00604f;
+  --dw-warn: #9a4a06;
+  --dw-radius: 12px;
+}
+body { font-family: var(--sans-serif); font-size: 16px; }
+#observablehq-main h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.5rem; max-width: none; }
+#observablehq-main h2 { font-size: 1.35rem; line-height: 1.25; margin: 2.5rem 0 0.75rem; max-width: none; }
+#observablehq-main h3 { font-size: 0.95rem; line-height: 1.35; font-weight: 600; color: var(--theme-foreground); margin: 0; }
+sub { font-size: 0.72em; }
+.q { font-size: 1.1rem; line-height: 1.5; color: var(--theme-foreground-muted); margin: 0 0 1.25rem; max-width: 44rem; }
+.answer { font-size: 1.1rem; line-height: 1.55; background: var(--theme-background-alt); border: 1px solid var(--dw-line);
+  border-left: 5px solid var(--dw-brand); border-radius: var(--dw-radius); padding: 0.9rem 1.1rem; margin: 1rem 0; }
+.card { background: var(--theme-background-alt); border: 1px solid var(--dw-line); border-radius: var(--dw-radius); padding: 1.1rem 1.2rem; }
+.foot { font-size: 12.5px; line-height: 1.5; color: var(--theme-foreground-muted); margin-top: 0.5rem; max-width: 62rem; font-family: var(--sans-serif); }
 .foot b { color: var(--theme-foreground); font-weight: 600; }
-.kpi { font-size: 2rem; font-weight: 700; line-height: 1.1; }
-.handchecked {
-  border: 2px dashed #b45309; background: #fffbeb; border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0;
-}
-.handchecked::before {
-  content: "HAND-CHECKED FACTS — NOT PIPELINE DATA"; display: block; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; color: #b45309; margin-bottom: 0.4rem;
-}
-.pipeline { border: 1px solid #d1d5db; border-radius: 8px; padding: 0.8rem 1rem; }
-.pipeline::before {
-  content: "PIPELINE DATA — computed from the tested tables"; display: block; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; color: #1b9e77; margin-bottom: 0.4rem;
-}
+.card > .foot { border-top: 1px solid var(--dw-line); padding-top: 0.5rem; }
+
+/* hero: lead finding next to a zero-based bar pair */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding: 1.5rem; }
+.hero h2 { margin: 0 0 0.75rem !important; }
+.pair { display: grid; gap: 0.9rem; }
+.pair-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.9rem; gap: 1rem; }
+.pair-label strong { font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.track { height: 16px; background: #eef1ef; border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--dw-brand); }
+.track.diverging { position: relative; }
+.track.diverging::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--theme-foreground-muted); }
+.fill.alt { background: #a63a00; }
+.pair-title { font-size: 0.9rem; font-weight: 600; }
+.not-robust { font-size: 12px; font-weight: 600; color: #9a4a06; background: #fdf3e7; border-left: 3px solid #9a4a06; padding: 0.3rem 0.5rem; border-radius: 4px; }
+details.plain { margin: 1rem 0; font-size: 14px; }
+details.plain summary { cursor: pointer; font-weight: 600; }
+details.plain dt { font-weight: 600; margin-top: 0.5rem; }
+details.plain dd { margin: 0.15rem 0 0 0; color: var(--theme-foreground-muted); }
+.scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--theme-foreground-muted); }
+
+/* finding cards: number, claim, scope; full definition on demand */
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+.finding { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dw-brand); }
+.kpi { font-size: 2.1rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.finding details { font-size: 13px; line-height: 1.5; color: var(--theme-foreground-muted); }
+.finding summary { cursor: pointer; padding: 0.35rem 0; }
+.finding .go { margin-top: auto; font-weight: 600; font-size: 0.9rem; padding-top: 0.4rem; }
+
+/* tables never silently cut words */
+#observablehq-main form table td, #observablehq-main form table th { padding-top: 5px; padding-bottom: 5px; }
+#observablehq-main form:has(table) { background: var(--theme-background-alt); border: 1px solid var(--dw-line); border-radius: var(--dw-radius); overflow: auto; }
+
+/* provenance: the two boxes stay visibly different */
+.handchecked { border: 2px dashed var(--dw-warn); background: #fff8ea; border-radius: var(--dw-radius); padding: 1rem 1.2rem; margin: 1rem 0; }
+.handchecked::before { content: "HAND-CHECKED FACTS — NOT PIPELINE DATA"; display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--dw-warn); margin-bottom: 0.4rem; }
+.pipeline { border: 1px solid var(--dw-line); background: var(--theme-background-alt); border-radius: var(--dw-radius); padding: 0.8rem 1rem; }
+.pipeline::before { content: "PIPELINE DATA — computed from the tested tables"; display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--dw-brand); margin-bottom: 0.4rem; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-.ok { color: #1b9e77; font-weight: 600; } .bad { color: #b91c1c; font-weight: 600; } .warn { color: #b45309; font-weight: 600; }
+.ok { color: var(--dw-brand); font-weight: 600; } .bad { color: #a3161a; font-weight: 600; } .warn { color: var(--dw-warn); font-weight: 600; }
 table.facts td { padding: 2px 10px 2px 0; vertical-align: top; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 1.25rem; padding: 1.1rem; }
+}
+
+/* chart titles (Plot renders them as h2) */
+#observablehq-main figure h2 { font-size: 1.05rem; margin: 0 0 0.6rem !important; }
+#observablehq-main .card figure { margin: 0 0 0.5rem; }
+
+/* long source URLs must wrap on phones */
+#observablehq-main a { overflow-wrap: anywhere; }
+
+.stale { margin: 1rem 0; padding: 0.6rem 0.8rem; border-left: 4px solid #9a4a06; background: #fdf3e7; border-radius: 6px; font-size: 14px; }

@@ -66,7 +66,12 @@ flagged as (
             when coalesce(intensity_coverage, 0) < {{ var('min_coverage') }}
                 then 'intensity missing for more than 20% of the years'
         end                                                                       as not_ranked_reason,
-        intensity_trend_pct_yr < -{{ b }} and emissions_trend_pct_yr > {{ b }}    as cleaner_but_rising,
+        coalesce(latest_clean_share_pct, 0) >= {{ var('clean_grid_pct') }}       as nearly_all_clean,
+        -- F6 pattern: cleaner per kWh but more power-sector emissions. Grids that are already
+        -- (nearly) all clean are left out: Ember's lifecycle emissions include building and
+        -- running hydro and nuclear plants, so their "rising emissions" are not fossil power.
+        intensity_trend_pct_yr < -{{ b }} and emissions_trend_pct_yr > {{ b }}
+          and coalesce(latest_clean_share_pct, 0) < {{ var('clean_grid_pct') }}  as cleaner_but_rising,
         intensity_trend_ci_high < 0 and emissions_trend_ci_low > 0                as both_trends_clear,
         -- within boundary_margin of the ±flat_band cut-off: a small revision could flip it
         abs(intensity_trend_pct_yr + {{ b }}) <= {{ var('boundary_margin') }}

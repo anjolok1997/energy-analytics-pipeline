@@ -40,9 +40,19 @@ jobs:
         with:
           node-version: "22"
       - run: pip install -r requirements-ci.txt
+      # The source files from the last successful build (saved only when the job succeeds).
+      # If a source can't be downloaded, the build uses its last good copy and the site
+      # shows a "stale" flag for it (ALLOW_STALE_SOURCES); with no copy, the build fails.
+      - name: Restore last good source files
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: data/raw
+          key: raw-sources-${{ github.run_id }}
+          restore-keys: raw-sources-
       - name: Load live data, dbt build (all tests + claim guards), deliberate gate check, build site
         env:
           SITE_LOAD: live
+          ALLOW_STALE_SOURCES: "1"
         run: |
           cd site && npm ci --no-audit --no-fund && cd ..
           scripts/build_site.sh

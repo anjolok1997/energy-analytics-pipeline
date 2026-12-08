@@ -8,3 +8,12 @@ seeds:
     columns:
       - name: df
         data_tests: [not_null, unique]
+  - name: reviewed_findings
+    description: >
+      The finding values a person last reviewed against the site's wording (one row per
+      finding and window, as in mart_findings). The drift check
+      tests/singular/assert_findings_match_reviewed_values.sql fails the build when the
+      data moves away from them. Update only after re-reading each changed finding.
+    config:
+      column_types: {finding_id: varchar, window_start: integer, n_countries: bigint, k: bigint, k2: bigint,
+                     value_1: double precision, value_2: double precision, value_3: double precision}

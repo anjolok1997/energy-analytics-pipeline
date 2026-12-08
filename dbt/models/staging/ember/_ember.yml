@@ -24,8 +24,8 @@ models:
       - name: clean_share_pct
         description: "% of electricity generation from clean sources (renewables + nuclear)."
         data_tests:
-          - value_between: {arguments: {min_value: 0, max_value: 100.5}}
+          - value_between: {arguments: {min_value: 0, max_value: 100}}
       - name: fossil_share_pct
         description: "% of electricity generation from fossil fuels."
         data_tests:
-          - value_between: {arguments: {min_value: 0, max_value: 100.5}}
+          - value_between: {arguments: {min_value: 0, max_value: 100}}

@@ -16,9 +16,13 @@ pivoted as (
         max(case when electricity_source = 'Total generation' then emissions_mtco2e end)   as emissions_mtco2e,
         max(case when electricity_source = 'Total generation' then intensity_gco2e_per_kwh end)
                                                                                            as intensity_gco2e_per_kwh,
-        max(case when electricity_source = 'Clean' then share_of_generation_pct end)       as clean_share_pct,
-        max(case when electricity_source = 'Fossil' then share_of_generation_pct end)      as fossil_share_pct,
-        max(case when electricity_source = 'Wind and solar' then share_of_generation_pct end)
+        -- Ember's shares are rounded per source, so a 100%-clean grid can sum to 100.001%:
+        -- cap at 100 so no page shows a share above 100%.
+        least(max(case when electricity_source = 'Clean' then share_of_generation_pct end), 100)
+                                                                                           as clean_share_pct,
+        least(max(case when electricity_source = 'Fossil' then share_of_generation_pct end), 100)
+                                                                                           as fossil_share_pct,
+        least(max(case when electricity_source = 'Wind and solar' then share_of_generation_pct end), 100)
                                                                                            as wind_solar_share_pct,
         max(_loaded_at)                                                                    as _loaded_at,
         max(_source_sha256)                                                                as _source_sha256
