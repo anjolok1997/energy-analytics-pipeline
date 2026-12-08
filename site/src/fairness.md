@@ -45,7 +45,7 @@ display(note({unit: "% of the summed CO₂ / population of the countries with da
 ## Per person and cumulative
 
 ```js
-Inputs.table(rows, {columns: ["country", "co2_per_capita_t", "co2_share_pct", "population_share_pct", "cumulative_co2_share_pct", "above_population_share"],
+Inputs.table(rows, {select: false, columns: ["country", "co2_per_capita_t", "co2_share_pct", "population_share_pct", "cumulative_co2_share_pct", "above_population_share"],
   header: {country: "Country", co2_per_capita_t: "t CO₂ per person", co2_share_pct: "% of CO₂", population_share_pct: "% of people", cumulative_co2_share_pct: "% of cumulative CO₂", above_population_share: "Above its share"},
   format: {co2_per_capita_t: (x) => x.toFixed(1), co2_share_pct: (x) => x.toFixed(1), population_share_pct: (x) => x.toFixed(1), cumulative_co2_share_pct: (x) => (x == null ? "n/a" : x.toFixed(1)),
     above_population_share: (x) => (x ? "yes" : "no")}, rows: 25})

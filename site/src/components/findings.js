@@ -24,16 +24,20 @@ export function findingCards(f, meta) {
   const f6Years = list(f.f6_years.map((d) => d.year).map(String)).replace(" and ", " or ");
   const f6NoData = F6.value_3 ?? 0, f6Small = (F6.value_1 ?? 0) - f6NoData;
   const f6Clean = f.f6_clean_left_out.map((d) => d.country);
+  const f2Base = `Of the ${F2.n_countries} countries that decoupled absolutely on a production basis over 2010–${F2.window_end}, ${F2.k} did not on a consumption basis. ${r(F2.value_1, 0)} moved to flat emissions (consumption CO₂ within ±0.5 %/yr), ${r(F2.value_2, 0)} to relative decoupling and ${r(F2.value_3, 0)} to coupled. In the other direction, ${F2.k2} countries decoupled absolutely only on a consumption basis.`;
+  const f1Base = `Among the ${F1.n_countries} countries with both production- and consumption-based CO₂ data, those that decoupled absolutely (economy growing, CO₂ falling by more than 0.5% a year) over 2010–${F1.window_end} emitted ${r(F1.value_1)}% of the group's production-based CO₂ in ${F1.window_end}. Measured on a consumption basis, which counts the CO₂ in imported goods, the countries that decoupled absolutely emitted ${r(F1.value_2)}% of the group's consumption-based CO₂. Fossil CO₂, excluding land use; data to ${F1.window_end}.`;
   return [
     {
       id: "F1", question: "Decoupling", page: "./decoupling",
       headline: `${r(F1.value_1)}% → ${r(F1.value_2)}%`,
       title: pivots.length ? `Counting trade shrinks absolute decoupling, but it depends on ${list(pivots.map((d) => the(d.country)))}` : "Counting trade shrinks absolute decoupling",
       robust: pivots.length === 0,
-      caveat: pivots.map((d) => `Not robust: depends on ${the(d.country)}. Its ${d.basis}-based CO₂ ${d.co2_trend < 0 ? "fell" : "rose"} ${Math.abs(d.co2_trend).toFixed(2)}% a year, ${d.is_absolute ? "just past" : "just short of"} the 0.5% line. Classed the other way, ${r(F1.value_1)}% → ${r(F1.value_2)}% becomes ${r(d.production_pct_if_flipped)}% → ${r(d.consumption_pct_if_flipped)}% and the result reverses.`).join(" "),
-      sentence: `Among the ${F1.n_countries} countries with both production- and consumption-based CO₂ data, those that decoupled absolutely (economy growing, CO₂ falling by more than 0.5% a year) over 2010–${F1.window_end} emitted ${r(F1.value_1)}% of the group's production-based CO₂ in ${F1.window_end}. Measured on a consumption basis, which counts the CO₂ in imported goods, the countries that decoupled absolutely emitted ${r(F1.value_2)}% of the group's consumption-based CO₂. Fossil CO₂, excluding land use; data to ${F1.window_end}.`
-        + (pivots.length ? pivots.map((d) => ` Not robust: ${poss(d.country)} ${d.basis}-based CO₂ ${d.co2_trend < 0 ? "fell" : "rose"} ${Math.abs(d.co2_trend).toFixed(2)}% a year, within 0.1 of the 0.5% line for absolute decoupling, so it ${d.is_absolute ? "just counts" : "just misses counting"} as absolute decoupling. Classed the other way, the figures would be ${r(d.production_pct_if_flipped)}% vs ${r(d.consumption_pct_if_flipped)}%, and the result would reverse.`).join("") : " No single borderline country reverses this result."),
-      footer: `${F1.n_countries} of ${meta.universe} countries (≥ 1M people) have both production- and consumption-based data. The result doesn't depend on the weighting: weighted by production CO₂ for both bases, it is ${r(F1.value_1)}% vs ${r(F1.value_3)}%. 2015–${F1b.window_end}: ${r(F1b.value_1)}% vs ${r(F1b.value_2)}%${pivots15.length ? ` (also depends on ${list(pivots15.map((d) => the(d.country)))}: ${list(pivots15.map((d) => `${r(d.consumption_pct_if_flipped)}%`))} if classed the other way)` : ""}.`
+      caveat: pivots.map((d) => `Not robust: depends on ${the(d.country)}. Its ${d.basis}-based CO₂ ${d.co2_trend < 0 ? "fell" : "rose"} ${Math.abs(d.co2_trend).toFixed(2)}% a year, ${d.is_absolute ? "just past" : "just short of"} the 0.5% cut-off for decoupling. If ${the(d.country)} ${d.is_absolute ? "did not count" : "counted"} as decoupling, ${r(F1.value_1)}% → ${r(F1.value_2)}% would become ${r(d.production_pct_if_flipped)}% → ${r(d.consumption_pct_if_flipped)}% and the result would reverse.`).join(" "),
+      // The Overview card already shows the borderline note as its caveat, so its definition leaves it out.
+      definition: pivots.length ? f1Base : undefined,
+      sentence: f1Base
+        + (pivots.length ? pivots.map((d) => ` Not robust: ${poss(d.country)} ${d.basis}-based CO₂ ${d.co2_trend < 0 ? "fell" : "rose"} ${Math.abs(d.co2_trend).toFixed(2)}% a year, within 0.1 of the 0.5% cut-off for absolute decoupling, so it ${d.is_absolute ? "just counts" : "just misses counting"} as absolute decoupling. If it ${d.is_absolute ? "did not count" : "counted"}, the figures would be ${r(d.production_pct_if_flipped)}% vs ${r(d.consumption_pct_if_flipped)}%, and the result would reverse.`).join("") : " No single borderline country reverses this result."),
+      footer: `${F1.n_countries} of ${meta.universe} countries (≥ 1M people) have both production- and consumption-based data. The result doesn't depend on the weighting: weighted by production CO₂ for both bases, it is ${r(F1.value_1)}% vs ${r(F1.value_3)}%. 2015–${F1b.window_end}: ${r(F1b.value_1)}% vs ${r(F1b.value_2)}%${pivots15.length ? ` (also depends on ${list(pivots15.map((d) => `${the(d.country)}: ${r(d.consumption_pct_if_flipped)}% if it ${d.is_absolute ? "did not count" : "counted"} as decoupling`))})` : ""}.`
     },
     {
       id: "F2", question: "Decoupling", page: "./decoupling",
@@ -41,7 +45,8 @@ export function findingCards(f, meta) {
       title: `Trade may change who counts as decoupled, both ways (${f2NotRobust === F2.k ? `none of the ${F2.k} is robust` : `${f2NotRobust} of ${F2.k} not robust`})`,
       robust: f2NotRobust === 0,
       caveat: `Not robust: ${f2NotRobust === F2.k ? `each of the ${F2.k} moves` : `${f2NotRobust} of the ${F2.k} moves`} could change with a second trend method or a 2015 start, or because a trend sits within 0.1 %/yr of a group line.`,
-      sentence: `Of the ${F2.n_countries} countries that decoupled absolutely on a production basis over 2010–${F2.window_end}, ${F2.k} did not on a consumption basis. ${r(F2.value_1, 0)} moved to flat emissions (consumption CO₂ within ±0.5 %/yr), ${r(F2.value_2, 0)} to relative decoupling and ${r(F2.value_3, 0)} to coupled. In the other direction, ${F2.k2} countries decoupled absolutely only on a consumption basis. ${f2NotRobust === F2.k ? `None of the ${F2.k} is robust` : `${f2NotRobust} of the ${F2.k} are not robust`}: a second trend method, a 2015 start or a trend within 0.1 %/yr of a group line could put them in a different group. Fossil CO₂, excluding land use; data to ${F2.window_end}.`,
+      definition: f2NotRobust ? `${f2Base} Fossil CO₂, excluding land use; data to ${F2.window_end}.` : undefined,
+      sentence: `${f2Base} ${f2NotRobust === F2.k ? `None of the ${F2.k} is robust` : `${f2NotRobust} of the ${F2.k} are not robust`}: a second trend method, a 2015 start or a trend within 0.1 %/yr of a group line could put them in a different group. Fossil CO₂, excluding land use; data to ${F2.window_end}.`,
       footer: `Most of the change is a move into the flat band, a much weaker result than becoming coupled. The countries are listed in the table on the Findings page, with robustness flags.`
     },
     {
@@ -70,13 +75,14 @@ export function findingCards(f, meta) {
       headline: `${F6.k} of ${F6.n_countries}`,
       title: "Cleaner electricity, yet power emissions rising",
       robust: true,
+      short: `In ${F6.k} of the ${F6.n_countries} countries generating at least 5 TWh (${F6.k2} of them statistically clear), each kWh of electricity got cleaner from 2010 to the latest year (${f6Years}), yet total power-sector emissions rose. Generation grew faster than the grid got cleaner.`,
       sentence: `In ${F6.k} of the ${F6.n_countries} countries generating at least 5 TWh, ${F6.k2} of them statistically clear, each kWh of electricity got cleaner from 2010 to the latest year (${f6Years}), with carbon intensity falling by more than 0.5% a year, while total power-sector emissions rose by more than 0.5% a year: generation grew faster than the grid got cleaner. These include ${list(named6)}.${f6Clean.length ? ` Grids that are at least 95% clean (${list(f6Clean.map(the))}) are left out: their small rise in lifecycle emissions comes from generating more clean power, which Ember counts at a small rate per kWh for building and running the plants, not from fossil power.` : ""} Lifecycle emissions, Ember data.`,
       footer: `Not ranked: ${f6Small} countries generate less than 5 TWh, plus ${f6NoData} with no data in Ember. Countries are named only if both trends are statistically clear in both the 2010 and the 2015 window and neither trend is within 0.1 %/yr of the ±0.5 %/yr cut-off.`
     },
     {
       id: "F7", question: "Fairness", page: "./fairness",
       headline: `${p0(F7.value_1)} of people, ${p0(F7.value_2)} of CO₂`,
-      title: "Above-share emitters",
+      title: "Countries emitting more than their share of the population",
       sentence: `Countries whose share of world CO₂ is larger than their share of world population hold ${p0(F7.value_1)} of people and emit ${p0(F7.value_2)} of fossil CO₂ (production basis, ${prelim(F7.window_end)}). On a consumption basis (${F7c.window_end}, ${F7c.n_countries} countries with data): ${p0(F7c.value_1)} of people, ${p0(F7c.value_2)} of CO₂.`,
       footer: `c > p is partly true by definition; what matters is the size of the gap. Shares are of the ${F7.n_countries} countries (≥ 1M people) with data.`
     },

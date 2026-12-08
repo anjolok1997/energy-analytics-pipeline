@@ -53,6 +53,17 @@ ${note({unit: "Mt CO₂e per year", source: "Ember, Yearly Electricity Data (CC 
 ## Cleaner per kWh vs total emissions
 
 ```js
+// Name the biggest grids, but skip a name that would overlap one already placed, so labels
+// stay readable at phone width. Every dot still shows its name on hover or tap.
+const placeLabels = (data, width, height) => {
+  const innerW = width - 60, innerH = height - 50, placed = [];
+  return [...data].sort((a, b) => b.latest_generation_twh - a.latest_generation_twh).filter((d) => {
+    const cx = ((d.intensity_trend_pct_yr + 10) / 16) * innerW, cy = ((14 - d.emissions_trend_pct_yr) / 26) * innerH - 12;
+    const box = {x1: cx - d.country.length * 3.2 - 3, x2: cx + d.country.length * 3.2 + 3, y1: cy - 7, y2: cy + 7};
+    if (placed.some((b) => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1)) return false;
+    placed.push(box); return true;
+  });
+};
 display(resize((width) => Plot.plot({
   width, style: {fontSize: "12px"},
   title: `Intensity trend vs emissions trend, ${start}–${end} (grids ≥ 5 TWh)`, height: 500, grid: true,
@@ -63,7 +74,7 @@ display(resize((width) => Plot.plot({
     Plot.dot(ranked, {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", r: "latest_generation_twh",
       fill: (d) => (d.cleaner_but_rising ? COLORS.emissions : COLORS.neutral), fillOpacity: 0.7, stroke: "white", tip: true,
       channels: {Country: "country", "TWh (latest year)": "latest_generation_twh", "Both trends clear": (d) => (d.both_trends_clear ? "yes" : "no")}}),
-    Plot.text(ranked.filter((d) => d.latest_generation_twh > 300), {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", text: "country", dy: -12, fontSize: 10})
+    Plot.text(placeLabels(ranked.filter((d) => d.latest_generation_twh > 300), width, 500), {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", text: "country", dy: -12, fontSize: 10, stroke: "white", strokeWidth: 3, paintOrder: "stroke"})
   ]
 })));
 display(note({unit: "%/yr, average yearly change fitted through all years; dot size = generation (TWh, latest year)", source: "Ember, Yearly Electricity Data (CC BY 4.0)", year: `${end}, or each country's latest year`, basis: "Lifecycle gCO₂e/kWh and MtCO₂e",
@@ -73,7 +84,7 @@ display(note({unit: "%/yr, average yearly change fitted through all years; dot s
 ## Countries, ranked by carbon intensity
 
 ```js
-Inputs.table(rows, {columns: ["country", "rank_lowest_intensity", "latest_intensity", "latest_clean_share_pct", "intensity_trend_pct_yr", "emissions_trend_pct_yr", "latest_generation_twh", "latest_generation_year", "not_ranked_reason"],
+Inputs.table(rows, {select: false, columns: ["country", "rank_lowest_intensity", "latest_intensity", "latest_clean_share_pct", "intensity_trend_pct_yr", "emissions_trend_pct_yr", "latest_generation_twh", "latest_generation_year", "not_ranked_reason"],
   header: {country: "Country", rank_lowest_intensity: "Rank (cleanest)", latest_intensity: "gCO₂e/kWh", latest_clean_share_pct: "Low-carbon share", intensity_trend_pct_yr: "Intensity %/yr", emissions_trend_pct_yr: "Emissions %/yr",
     latest_generation_twh: "TWh", latest_generation_year: "Year", not_ranked_reason: "Not ranked because"},
   format: {latest_intensity: (x) => (x == null ? "" : Math.round(x)), latest_clean_share_pct: (x) => (x == null ? "" : `${Math.round(x)}%`), intensity_trend_pct_yr: (x) => x?.toFixed(1) ?? "",

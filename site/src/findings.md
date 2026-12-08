@@ -24,7 +24,7 @@ for (const c of findingCards(findings, meta)) display(html`<div class="card pipe
 <p class="q">Countries whose absolute-decoupling status differs between the production and consumption basis, 2010–${findings.rows.find((r) => r.finding_id === "F2").window_end}. "Robust" means the same group under a second trend method and in the 2015 window, and no trend within 0.1 %/yr of a group boundary.</p>
 
 ```js
-Inputs.table(findings.f2_moves, {
+Inputs.table(findings.f2_moves, {select: false, 
   columns: ["direction", "country", "production_class_name", "consumption_class_name", "consumption_co2_trend_pct_yr", "gdp_trend_pct_yr", "robust_both"],
   header: {direction: "Direction", country: "Country", production_class_name: "Production basis", consumption_class_name: "Consumption basis",
     consumption_co2_trend_pct_yr: "Consumption CO₂ trend, %/yr", gdp_trend_pct_yr: "GDP trend, %/yr", robust_both: "Robust on both bases"},
@@ -41,7 +41,7 @@ Inputs.table(findings.f2_moves, {
 ### Fastest in % per year
 
 ```js
-Inputs.table(findings.f3_pct, {columns: ["country", "trend_pct_yr", "decoupling_class_name"], header: {country: "Country", trend_pct_yr: "Trend, %/yr", decoupling_class_name: "Decoupling group"},
+Inputs.table(findings.f3_pct, {select: false, columns: ["country", "trend_pct_yr", "decoupling_class_name"], header: {country: "Country", trend_pct_yr: "Trend, %/yr", decoupling_class_name: "Decoupling group"},
   format: {trend_pct_yr: (x) => x.toFixed(1), decoupling_class_name: (d) => dot(d)}, sort: "trend_pct_yr"})
 ```
 </div>
@@ -50,7 +50,7 @@ Inputs.table(findings.f3_pct, {columns: ["country", "trend_pct_yr", "decoupling_
 ### Biggest cuts in tonnes
 
 ```js
-Inputs.table(findings.f3_mt, {columns: ["country", "co2_change_mt", "decoupling_class_name"], header: {country: "Country", co2_change_mt: "Change, Mt CO₂", decoupling_class_name: "Decoupling group"},
+Inputs.table(findings.f3_mt, {select: false, columns: ["country", "co2_change_mt", "decoupling_class_name"], header: {country: "Country", co2_change_mt: "Change, Mt CO₂", decoupling_class_name: "Decoupling group"},
   format: {co2_change_mt: (x) => Math.round(x).toLocaleString("en-GB"), decoupling_class_name: (d) => dot(d)}, sort: "co2_change_mt"})
 ```
 </div>

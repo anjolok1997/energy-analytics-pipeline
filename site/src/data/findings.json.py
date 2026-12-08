@@ -19,7 +19,7 @@ f6_years = rows("""select latest_generation_year as year, count(*) as n from mar
 f6_clean_left_out = rows("""select country, latest_clean_share_pct from mart_power_carbon_intensity
     where window_start = 2010 and ranked and nearly_all_clean
       and intensity_trend_pct_yr < -0.5 and emissions_trend_pct_yr > 0.5 order by country""")
-# F1: borderline countries that would reverse F1 on their own if classed the other way.
+# F1: borderline countries that would reverse F1 on their own if put in the other group.
 f1_pivots = rows("""select window_start, country, basis, co2_trend, is_absolute,
     production_pct_if_flipped, consumption_pct_if_flipped
     from mart_finding_f1_sensitivity where reverses_f1 order by window_start, mt desc""")

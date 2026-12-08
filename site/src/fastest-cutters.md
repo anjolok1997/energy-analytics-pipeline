@@ -56,7 +56,7 @@ ${note({unit: "%/yr, average yearly change fitted through all years; line = 95% 
 ## Biggest cuts in tonnes
 
 ```js
-Inputs.table(ranked.filter((d) => d.clear_fall).sort((a, b) => a.co2_change_mt - b.co2_change_mt).slice(0, 15), {
+Inputs.table(ranked.filter((d) => d.clear_fall).sort((a, b) => a.co2_change_mt - b.co2_change_mt).slice(0, 15), {select: false, 
   columns: ["country", "co2_change_mt", "trend_pct_yr", "pc_trend_pct_yr", "decoupling_class_name"],
   header: {country: "Country", co2_change_mt: "Change, Mt CO₂", trend_pct_yr: "Total, %/yr", pc_trend_pct_yr: "Per person, %/yr", decoupling_class_name: "Decoupling group"},
   format: {co2_change_mt: (x) => Math.round(x).toLocaleString("en-GB"), trend_pct_yr: (x) => x.toFixed(1), pc_trend_pct_yr: (x) => x?.toFixed(1) ?? "n/a", decoupling_class_name: (d) => dot(d)}, sort: null, rows: 18, layout: "auto"})
@@ -67,7 +67,7 @@ ${note({unit: "Mt CO₂: 3-year average at the end minus 3-year average at the s
 ## All countries
 
 ```js
-Inputs.table(rows, {columns: ["country", "rank_total_pct", "trend_pct_yr", "trend_ci_low", "trend_ci_high", "rank_per_capita_pct", "pc_trend_pct_yr", "co2_change_mt", "decoupling_class_name", "excluded_reason", "income_group"],
+Inputs.table(rows, {select: false, columns: ["country", "rank_total_pct", "trend_pct_yr", "trend_ci_low", "trend_ci_high", "rank_per_capita_pct", "pc_trend_pct_yr", "co2_change_mt", "decoupling_class_name", "excluded_reason", "income_group"],
   header: {country: "Country", rank_total_pct: "Rank (total)", trend_pct_yr: "Total %/yr", trend_ci_low: "95% range, low", trend_ci_high: "95% range, high", rank_per_capita_pct: "Rank (per person)", pc_trend_pct_yr: "Per person %/yr",
     co2_change_mt: "Mt change", decoupling_class_name: "Decoupling group", excluded_reason: "Not ranked because", income_group: "Income group"},
   format: {trend_pct_yr: (x) => x?.toFixed(1) ?? "", trend_ci_low: (x) => x?.toFixed(1) ?? "", trend_ci_high: (x) => x?.toFixed(1) ?? "", pc_trend_pct_yr: (x) => x?.toFixed(1) ?? "",

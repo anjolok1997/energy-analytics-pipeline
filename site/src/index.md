@@ -34,7 +34,7 @@ const card = (id, scope) => { const c = byId[id]; return html`<div class="card f
   <div class="eyebrow">${c.question}</div><div class="kpi">${c.headline}</div><h3>${c.title}</h3>
   ${c.robust === false ? html`<div class="not-robust">${c.caveat ?? "Not robust: a small change in method or data could change it."}</div>` : ""}
   <div class="foot">${scope}</div>
-  <details><summary>Full definition</summary>${c.sentence}</details>
+  <details><summary>Full definition</summary>${c.definition ?? c.sentence}</details>
   <a class="go" href=${c.page}>${c.question} →</a></div>`; };
 ```
 
@@ -43,7 +43,8 @@ const card = (id, scope) => { const c = byId[id]; return html`<div class="card f
 <div class="eyebrow">${byId.F6.question}</div>
 <h2>${byId.F6.title}</h2>
 <div class="kpi">${byId.F6.headline} countries</div>
-<div class="foot">${byId.F6.sentence}</div>
+<p class="lead">${byId.F6.short}</p>
+<details><summary>Full definition</summary>${byId.F6.sentence} ${byId.F6.footer}</details>
 </div>
 <div class="pair">
 <div class="pair-title">World electricity, ${F5.window_start}–${F5.window_end}</div>
@@ -74,7 +75,7 @@ ${plainWords()}
 const latestEnd = Math.max(...decoupling.filter((d) => d.basis === "consumption").map((d) => d.window_end));
 const prodEnd = Math.max(...decoupling.filter((d) => d.basis === "production").map((d) => d.window_end));
 const names = [...new Set(decoupling.map((d) => d.country))].sort();
-const pick = view(Inputs.text({placeholder: "Type a country, e.g. India", datalist: names, autocomplete: "off"}));
+const pick = view(Inputs.text({label: "Country", placeholder: "Type a country, e.g. India", datalist: names, autocomplete: "off"}));
 ```
 
 ```js

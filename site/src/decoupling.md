@@ -58,7 +58,7 @@ display(note({unit: "%/yr (average yearly change, fitted through all years in th
 ## Every country in exactly one group
 
 ```js
-Inputs.table(summary, {columns: ["group", "countries", "share"], header: {group: "Group", countries: "Countries", share: "% of CO₂ of countries with a group"},
+Inputs.table(summary, {select: false, columns: ["group", "countries", "share"], header: {group: "Group", countries: "Countries", share: "% of CO₂ of countries with a group"},
   format: {group: (d) => dot(d), share: (x) => (x == null ? "—" : `${x.toFixed(0)}%`)}, sort: null, rows: 12})
 ```
 
@@ -68,10 +68,10 @@ ${note({unit: "countries; % of end-year CO₂", source: "as above", year: `CO₂
 ## All countries
 
 ```js
-Inputs.table(rows, {columns: ["country", "class_name", "gdp_trend_pct_yr", "co2_trend_pct_yr", "co2_trend_ci_low", "co2_trend_ci_high", "robust", "na_reason", "region"],
+Inputs.table(rows, {select: false, columns: ["country", "class_name", "gdp_trend_pct_yr", "co2_trend_pct_yr", "co2_trend_ci_low", "co2_trend_ci_high", "robust", "na_reason", "region"],
   header: {country: "Country", class_name: "Group", gdp_trend_pct_yr: "GDP %/yr", co2_trend_pct_yr: "CO₂ %/yr", co2_trend_ci_low: "CO₂ 95% range, low", co2_trend_ci_high: "CO₂ 95% range, high", robust: "Robust", na_reason: "Why n/a", region: "Region"},
   format: {class_name: (d) => dot(d), gdp_trend_pct_yr: (x) => x?.toFixed(1) ?? "", co2_trend_pct_yr: (x) => x?.toFixed(1) ?? "", co2_trend_ci_low: (x) => x?.toFixed(1) ?? "", co2_trend_ci_high: (x) => x?.toFixed(1) ?? "",
     robust: (x) => (x == null ? "" : x ? "yes" : "no"), na_reason: (x) => x ?? ""}, rows: 15, layout: "auto"})
 ```
 
-<p class="foot">Groups 5 and 6 cover a flat <i>or</i> shrinking economy (GDP trend ≤ 0.5 %/yr), so every country fits exactly one group. Not robust = a different group under the Theil–Sen trend or in the 2015 window, or a trend within 0.1 %/yr of a group boundary. Methods on the <a href="./methods">Methods</a> page.</p>
+<p class="foot">Groups 5 and 6 cover a flat <i>or</i> shrinking economy (GDP trend ≤ 0.5 %/yr), so every country fits exactly one group. Not robust = a different group under a second way of fitting the trend that is less swayed by unusual years (Theil–Sen), or in the 2015 window, or a trend within 0.1 %/yr of a group boundary. Methods on the <a href="./methods">Methods</a> page.</p>

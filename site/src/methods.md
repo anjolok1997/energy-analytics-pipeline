@@ -20,7 +20,7 @@ ${plainWords()}
 | Countries | Real countries only (3-letter ISO code), matched to the World Bank list; Kosovo via XKX |
 | Ranking universe | ≥ 1M people in 2010 and data for ≥ 80% of the window's years; every ranking shows "N ranked / M excluded (why)" |
 | Window | 2010 → latest year all metrics on the page share; 2015 → latest as the second view |
-| Trend | Log-linear slope over all years, %/yr, with a 95% interval; checked with Theil–Sen and 3-year end averages |
+| Trend | Log-linear slope over all years, %/yr, with a 95% interval; checked with Theil–Sen (a second way of fitting the trend, less swayed by unusual years) and 3-year end averages |
 | Flat band | ±0.5 %/yr counts as "flat" (a judgement call; the Tapio elasticity is shown so you can set your own) |
 | Power rankings | Only countries generating ≥ 5 TWh in their latest year with data; smaller ones are listed but not ranked |
 | No GDP | Taiwan and Venezuela: "n/a: no World Bank GDP"; their CO₂ is still ranked |
@@ -29,7 +29,7 @@ ${plainWords()}
 | Latest CO₂ year | Preliminary: the Global Carbon Project usually revises the latest year in its next release |
 | Electricity shares | Capped at 100%: Ember rounds each source's share, so a fully clean grid can add up to slightly over 100% |
 | Cleaner grids, rising emissions (F6) | Grids at least 95% clean in their latest year are left out: Ember's lifecycle emissions include building and running hydro and nuclear plants, so their small rise isn't fossil power |
-| Borderline countries (F1) | A finding that would reverse if one country within 0.1 %/yr of a group line were classed the other way says so next to the number |
+| Borderline countries (F1) | A finding that would reverse if one country within 0.1 %/yr of a group line would land in the other group says so next to the number |
 
 ## Decoupling groups (Q2)
 
@@ -45,7 +45,7 @@ GDP trend *g* and CO₂ trend *c* over the same window, each a log-linear trend 
 | 6 | **Emissions flat or rising, economy flat or shrinking** | g ≤ b and c ≥ −b |
 | 7 | **n/a** | GDP or CO₂ missing for > 20% of the window's years |
 
-Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tapio's "recessive decoupling", which requires GDP to fall (Tapio 2005, doi:10.1016/j.tranpol.2005.01.001). A country is marked **not robust** if the Theil–Sen trend or the 2015 window puts it in a different group, or if a trend lies within 0.1 %/yr of a group boundary.
+Groups 5 and 6 cover a flat *or* shrinking economy, so they are broader than Tapio's "recessive decoupling", which requires GDP to fall (Tapio 2005, doi:10.1016/j.tranpol.2005.01.001). A country is marked **not robust** if the Theil–Sen trend (a second way of fitting it, less swayed by unusual years) or the 2015 window puts it in a different group, or if a trend lies within 0.1 %/yr of a group boundary.
 
 ## Glossary (same wording as the chart footers)
 

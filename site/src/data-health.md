@@ -34,7 +34,7 @@ const when = health.dbt.generated_at ? new Date(health.dbt.generated_at).toLocal
 <p class="q">Three different dates per source: when we last checked it, when the source itself last changed, and the latest year it has data for.</p>
 
 ```js
-Inputs.table(health.sources.map((d) => ({...d, source_updated: d.source_updated ?? "not published by the source"})), {columns: ["source", "last_checked", "source_updated", "latest_data_year", "n_rows", "sha256"],
+Inputs.table(health.sources.map((d) => ({...d, source_updated: d.source_updated ?? "not published by the source"})), {select: false, columns: ["source", "last_checked", "source_updated", "latest_data_year", "n_rows", "sha256"],
   header: {source: "Source", last_checked: "Last checked by us", source_updated: "Source file last updated", latest_data_year: "Latest data year", n_rows: "Rows loaded", sha256: "File fingerprint (sha256)"},
   format: {latest_data_year: (x) => String(x), last_checked: (x) => (x ? x.slice(0, 16).replace("T", " ") + " UTC" : "n/a"), 
     sha256: (x) => (x ? x.slice(0, 12) : ""), n_rows: (x) => x.toLocaleString("en-GB")}, sort: null, rows: 10, layout: "auto"})
@@ -53,7 +53,7 @@ const triageRows = health.triage.map((d) => d.source === "demo_bad_data"
      next_step: "Nothing: this test runs on every build to prove the gate works."}
   : d);
 display(health.triage.length
-  ? Inputs.table(triageRows, {columns: ["started_at", "source", "step", "status", "cause", "what_happened", "next_step", "failed_checks"],
+  ? Inputs.table(triageRows, {select: false, columns: ["started_at", "source", "step", "status", "cause", "what_happened", "next_step", "failed_checks"],
       header: {started_at: "When (UTC)", source: "Source", step: "Step", status: "Result", cause: "Cause", what_happened: "What happened", next_step: "What happens next", failed_checks: "Failed checks"},
       format: {started_at: (x) => x.slice(0, 16).replace("T", " "), failed_checks: (x) => x ?? ""},
       sort: null, rows: 15, layout: "auto"})
@@ -65,7 +65,7 @@ display(health.triage.length
 ## Recent runs
 
 ```js
-Inputs.table(health.runs.map((d) => ({...d, state: d.source === "demo_bad_data" ? "expected failure (deliberate test)" : d.state})), {columns: ["started_at", "dag_id", "source", "state", "steps_recorded"],
+Inputs.table(health.runs.map((d) => ({...d, state: d.source === "demo_bad_data" ? "expected failure (deliberate test)" : d.state})), {select: false, columns: ["started_at", "dag_id", "source", "state", "steps_recorded"],
   header: {started_at: "Started (UTC)", dag_id: "Pipeline", source: "Source", state: "Result", steps_recorded: "Steps"},
   format: {started_at: (x) => x.slice(0, 16).replace("T", " ")}, sort: null, rows: 10})
 ```
@@ -74,8 +74,8 @@ Inputs.table(health.runs.map((d) => ({...d, state: d.source === "demo_bad_data" 
 
 ```js
 const byType = d3.rollups(tests, (v) => v.length, (d) => d.status).map(([status, n]) => ({status, n}));
-display(Inputs.table(byType, {header: {status: "Result", n: "Checks"}, sort: null}));
-display(Inputs.table(tests, {columns: ["name", "status", "failures"], header: {name: "Check", status: "Result", failures: "Rows failing"}, rows: 12}));
+display(Inputs.table(byType, {select: false, header: {status: "Result", n: "Checks"}, sort: null}));
+display(Inputs.table(tests, {select: false, columns: ["name", "status", "failures"], header: {name: "Check", status: "Result", failures: "Rows failing"}, rows: 12}));
 ```
 
 <p class="foot">Checks cover keys and joins, value ranges, shares adding up, minimum country counts, data freshness, one decoupling group per country, known country gaps (Kosovo, Taiwan, Venezuela), the 1880–1900 temperature baseline and the eight findings. Built ${meta.built}.</p>

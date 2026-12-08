@@ -24,7 +24,7 @@ const dec = (basis, start = 2010) => c.decoupling.filter((d) => d.basis === basi
 const cut = c.cutters.find((d) => d.window_start === 2010);
 const pw = c.power.find((d) => d.window_start === 2010);
 const fp = c.fairness.find((d) => d.basis === "production"), fc = c.fairness.find((d) => d.basis === "consumption");
-const row = (label, value) => html`<tr><td><b>${label}</b></td><td>${value}</td></tr>`;
+const row = (label, value) => html`<tr><th scope="row">${label}</th><td>${value}</td></tr>`;
 const decCell = (d) => (d ? html`${dot(d.class_name)}${d.na_reason ? ` (${d.na_reason})` : ` · GDP ${fmt.trend(d.gdp_trend_pct_yr)}, CO₂ ${fmt.trend(d.co2_trend_pct_yr)}`}${d.robust === false ? " · not robust" : ""} <span class="foot">(2010–${d.window_end})</span>` : "n/a");
 ```
 
