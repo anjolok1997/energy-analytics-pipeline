@@ -9,6 +9,7 @@ const power = FileAttachment("data/power.json").json();
 const findings = FileAttachment("data/findings.json").json();
 import {onPick} from "./components/ui.js";
 import {glide, worldPower} from "./components/motion.js";
+import {labelDots} from "./components/labels.js";
 ```
 
 # How clean is electricity?
@@ -45,17 +46,6 @@ const highlight = view(countryInput);
 ```
 
 ```js
-// Name the biggest grids, but skip a name that would overlap one already placed, so labels
-// stay readable at phone width. Every dot still shows its name on hover or tap.
-const placeLabels = (data, width, height) => {
-  const innerW = width - 60, innerH = height - 50, placed = [];
-  return [...data].sort((a, b) => b.latest_generation_twh - a.latest_generation_twh).filter((d) => {
-    const cx = ((d.intensity_trend_pct_yr + 10) / 16) * innerW, cy = ((14 - d.emissions_trend_pct_yr) / 26) * innerH - 12;
-    const box = {x1: cx - d.country.length * 3.2 - 3, x2: cx + d.country.length * 3.2 + 3, y1: cy - 7, y2: cy + 7};
-    if (placed.some((b) => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1)) return false;
-    placed.push(box); return true;
-  });
-};
 const marked = ranked.filter((d) => d.country === highlight);
 const clipped = ranked.filter((d) => d.intensity_trend_pct_yr < -10 || d.intensity_trend_pct_yr > 6 || d.emissions_trend_pct_yr < -12 || d.emissions_trend_pct_yr > 14);
 display(resize((width) => { const plot = Plot.plot({
@@ -70,11 +60,12 @@ display(resize((width) => { const plot = Plot.plot({
     Plot.dot(ranked, {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", r: "latest_generation_twh",
       fill: (d) => (d.cleaner_but_rising ? COLORS.emissions : COLORS.neutral), fillOpacity: marked.length ? 0.25 : 0.7, stroke: "white", tip: {format: {r: false, fill: false}},
       channels: {Country: "country", "TWh (latest year)": "latest_generation_twh", "Both trends clear": (d) => (d.both_trends_clear ? "yes" : "no")}}),
-    Plot.dot(marked, {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", r: 8, stroke: "#000", strokeWidth: 2.5}),
-    Plot.text(marked.length ? marked : placeLabels(ranked.filter((d) => d.latest_generation_twh > 300), width, 500), {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", text: "country", dy: -12, fontSize: 11, fill: "currentColor", stroke: "white", strokeWidth: 3, paintOrder: "stroke"})
+    Plot.dot(marked, {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", r: 8, stroke: "#000", strokeWidth: 2.5})
   ]
 });
   glide(plot, "power", ranked, width);
+  // Names for the largest grids, or only the highlighted country.
+  labelDots(plot, ranked, marked.length ? [highlight] : ranked.filter((d) => d.latest_generation_twh > 300).sort((a, b) => b.latest_generation_twh - a.latest_generation_twh).slice(0, width < 500 ? 5 : 7).map((d) => d.country));
   onPick(plot, ranked, "intensity_trend_pct_yr", "emissions_trend_pct_yr", (d) => { countryInput.value = d.country; countryInput.dispatchEvent(new Event("input", {bubbles: true})); });
   return plot; }));
 if (marked.length) display(html`<div class="card"><h3>${highlight}</h3>CO₂e per unit ${marked[0].intensity_trend_pct_yr.toFixed(1)}% a year · total power emissions ${marked[0].emissions_trend_pct_yr.toFixed(1)}% a year${marked[0].both_trends_clear ? "" : " · trend not clear"}<br><a href=${`./country?c=${encodeURIComponent(highlight)}`}>All the facts →</a></div>`);

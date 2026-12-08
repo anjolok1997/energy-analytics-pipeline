@@ -8,6 +8,7 @@ const meta = FileAttachment("data/meta.json").json();
 const all = FileAttachment("data/decoupling.json").json();
 import {chips, onPick} from "./components/ui.js";
 import {glide} from "./components/motion.js";
+import {labelDots} from "./components/labels.js";
 ```
 
 # Which countries grow their economy while cutting CO₂?
@@ -58,11 +59,11 @@ display(resize((width) => {
         tip: {format: {fill: false, r: false}}, channels: {Country: "country", Group: (d) => plainGroup(d.class_name), "CO₂, Mt": "co2_end_year_mt", Robust: (d) => (d.robust ? "yes" : "no")}}),
       Plot.text(["Economy up, CO₂ down"], {frameAnchor: "bottom-right", dx: -6, dy: -6, fontSize: 13, fontWeight: 700, fill: "#00604f", stroke: "white", strokeWidth: 3, paintOrder: "stroke"}),
       Plot.text(["Dashed line: CO₂ rising as fast as the economy"], {frameAnchor: "top-right", dx: -6, dy: 6, lineWidth: width < 500 ? 10 : 30, fill: "currentColor", stroke: "white", strokeWidth: 3, paintOrder: "stroke"}),
-      Plot.dot(marked, {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", r: 8, fill: "class_name", stroke: "#000", strokeWidth: 2}),
-      Plot.text(marked.length ? marked : visible.filter((d) => d.co2_end_year_mt > 900), {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", text: "country", dy: -14, fontSize: 12, fontWeight: 600})
+      Plot.dot(marked, {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", r: 8, fill: "class_name", stroke: "#000", strokeWidth: 2})
     ]
   });
   glide(plot, "decoupling", visible, width);
+  labelDots(plot, visible, marked.length ? [highlight] : visible.filter((d) => d.co2_end_year_mt > 900).sort((a, b) => b.co2_end_year_mt - a.co2_end_year_mt).map((d) => d.country));
   onPick(plot, visible, "gdp_trend_pct_yr", "co2_trend_pct_yr", (d) => { countryInput.value = d.country; countryInput.dispatchEvent(new Event("input", {bubbles: true})); });
   return plot;
 }));

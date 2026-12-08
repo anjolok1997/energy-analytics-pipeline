@@ -14,7 +14,7 @@ export function growBars(plot, id, key) {
   if (same || still()) return plot;
   plot.querySelectorAll("g[aria-label=bar] rect").forEach((r) => {
     r.style.transformBox = "fill-box"; r.style.transformOrigin = "left";
-    r.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {duration: 700, easing: "ease-out"});
+    r.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {duration: 1200, easing: "ease-out"});
   });
   return plot;
 }
@@ -27,8 +27,8 @@ export function glide(plot, id, data, width) {
     now.set(name, [x, y]);
     if (!before || before.width !== width || still()) return;
     const from = before.now.get(name);
-    if (!from) c.animate([{opacity: 0}, {opacity: 1}], {duration: 900});
-    else if (from[0] !== x || from[1] !== y) c.animate([{transform: `translate(${from[0] - x}px, ${from[1] - y}px)`}, {transform: "translate(0, 0)"}], {duration: 900, easing: "ease-in-out"});
+    if (!from) c.animate([{opacity: 0}, {opacity: 1}], {duration: 1600});
+    else if (from[0] !== x || from[1] !== y) c.animate([{transform: `translate(${from[0] - x}px, ${from[1] - y}px)`}, {transform: "translate(0, 0)"}], {duration: 1600, easing: "ease-in-out"});
   });
   dotPositions.set(id, {width, now});
   return plot;
@@ -71,7 +71,7 @@ export function worldPower(rows, invalidation) {
   const play = () => {
     if (i >= rows.length - 1) i = 0;
     clearInterval(timer);
-    timer = setInterval(() => { if (i >= rows.length - 1) stop(); else { i++; show(); } }, 200);
+    timer = setInterval(() => { if (i >= rows.length - 1) stop(); else { i++; show(); } }, 450);
     show();
   };
   button.onclick = () => (timer ? stop() : play());

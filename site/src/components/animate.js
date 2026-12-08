@@ -50,7 +50,7 @@ export function timeline(warming, meta, invalidation) {
   function play() {
     if (i >= view.rows.length - 1) i = 0;
     clearInterval(timer);
-    timer = setInterval(() => { if (i >= view.rows.length - 1) stop(); else { i++; show(); } }, 80);
+    timer = setInterval(() => { if (i >= view.rows.length - 1) stop(); else { i++; show(); } }, 180);
     show();
   }
   function choose() {
