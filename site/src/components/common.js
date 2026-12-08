@@ -17,6 +17,21 @@ export const COLORS = {clean: "#1b9e77", emissions: "#d95f02", temperature: "#b4
 export const CO2_PROD = "Fossil CO₂ (fossil fuels + cement), territorial, excluding land use. CO₂ only, not all greenhouse gases";
 export const CO2_CONS = "Fossil CO₂ adjusted for trade (consumption-based), excluding land use. CO₂ only";
 export const GDP = "GDP, PPP, constant 2021 international $ (World Bank)";
+// World total shown on the Overview: the sum of countries, so it leaves out international
+// aviation and shipping (bunker fuels), which no country is assigned. OWID's "World" row
+// includes them, which is why it is about 1.2 Gt higher.
+export const CO2_WORLD_SUM = "Sum of countries, excl. international aviation and shipping";
+export const PRELIM = "The latest year's CO₂ figures are preliminary: the Global Carbon Project usually revises them in its next release.";
+
+// The three statistical terms used across the site, in plain words.
+export const PLAIN = [
+  ["Trend (%/yr)", "the average yearly change over the whole period. It is fitted through every year's value (a log-linear trend), so one unusual first or last year can't decide it."],
+  ["95% range", "the band the underlying yearly change very likely lies in, given the ups and downs from year to year. When the whole band is below zero, the fall is statistically clear."],
+  ["Robust", "the country lands in the same group with a second fitting method (Theil–Sen) and with the period starting in 2015, and none of its trends is within 0.1 %/yr of a group line. Not robust means a small change in method or data could move it to another group."]
+];
+export function plainWords() {
+  return html`<details class="plain"><summary>What the terms mean</summary><dl>${PLAIN.map(([t, d]) => html`<dt>${t}</dt><dd>${d}</dd>`)}</dl></details>`;
+}
 
 // Footer under every chart: unit, source, data year and basis (acceptance check).
 export function note({unit, source, year, basis, extra}) {

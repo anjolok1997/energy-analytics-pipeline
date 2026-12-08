@@ -3,7 +3,7 @@ title: Power
 ---
 
 ```js
-import {note, COLORS} from "./components/common.js";
+import {note, COLORS, plainWords} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 const power = FileAttachment("data/power.json").json();
 const findings = FileAttachment("data/findings.json").json();
@@ -12,6 +12,8 @@ const findings = FileAttachment("data/findings.json").json();
 # Power
 
 <p class="q">How carbon-intensive is each country's electricity, and how fast is it getting cleaner?</p>
+
+${plainWords()}
 
 ```js
 const start = view(Inputs.radio([2010, 2015], {label: "Window starts", value: 2010, format: (d) => String(d)}));
@@ -63,8 +65,8 @@ display(Plot.plot({
     Plot.text(ranked.filter((d) => d.latest_generation_twh > 300), {x: "intensity_trend_pct_yr", y: "emissions_trend_pct_yr", text: "country", dy: -12, fontSize: 10})
   ]
 }));
-display(note({unit: "%/yr, log-linear trends; dot size = generation (TWh, latest year)", source: "Ember, Yearly Electricity Data (CC BY 4.0)", year: `${end}, or each country's latest year`, basis: "Lifecycle gCO₂e/kWh and MtCO₂e",
-  extra: "Shaded corner (orange dots) = cleaner per kWh but more total emissions: demand grew faster than the grid got clean (finding F6)."}));
+display(note({unit: "%/yr, average yearly change fitted through all years; dot size = generation (TWh, latest year)", source: "Ember, Yearly Electricity Data (CC BY 4.0)", year: `${end}, or each country's latest year`, basis: "Lifecycle gCO₂e/kWh and MtCO₂e",
+  extra: "Shaded corner (orange dots) = cleaner per kWh but more total emissions: demand grew faster than the grid got clean (finding F6). Grids at least 95% clean are not marked: their small lifecycle-emissions rise comes from new hydro or nuclear plants, not fossil power."}));
 ```
 
 ## Countries, ranked by carbon intensity

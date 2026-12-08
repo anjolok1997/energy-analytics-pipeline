@@ -10,9 +10,9 @@ _Screenshot of the Overview page, built from the live data on 1 Dec 2026._
 
 ## Three things the data shows
 
-- **Counting trade shrinks decoupling.** Among 115 countries with both measures, those that cut CO₂ while growing emitted 23.6% of the group's CO₂ on a production basis, but only 15.7% once emissions in imported goods are counted (2010–2024).
+- **Cleaner electricity, yet power emissions rising.** In 21 of 126 countries generating at least 5 TWh (17 statistically clear), each kWh got cleaner from 2010 to the latest year (2024 or 2025) while total power-sector emissions rose: demand grew faster than the grid got clean. Worldwide, power got cleaner per kWh after 2015, yet power-sector emissions still rose 1.4% a year.
 - **Hardly anyone cuts at the 1.5 °C pace.** Only 1 of 159 countries (Estonia) cut CO₂ as fast as the global average 1.5 °C pathway needs (a global average, not a national fair share).
-- **Cleaner power, but more of it.** The world's electricity got cleaner per kWh after 2015, yet power-sector emissions still rose 1.4% a year.
+- **Counting trade may shrink decoupling, but it hinges on one country.** Among 115 countries with both measures, those that cut CO₂ while growing emitted 23.6% of the group's CO₂ on a production basis and 15.7% once emissions in imported goods are counted (2010–2024). This is not robust: US consumption-based CO₂ fell 0.48% a year, just short of the 0.5% line; counted as decoupling, the 15.7% becomes 30.9% and the result reverses.
 
 [All 8 findings, with definitions →](docs/findings.md)
 

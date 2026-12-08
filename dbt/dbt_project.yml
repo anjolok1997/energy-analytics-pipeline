@@ -19,6 +19,8 @@ vars:
   min_population: 1000000     # ranking universe: >= 1M people in 2010
   min_coverage: 0.8           # >= 80% of the window's years with data
   min_generation_twh: 5       # Q3 ranking floor, on each country's latest available year
+  clean_grid_pct: 95          # F6: grids at least this % clean (latest year) are left out: their small
+                              # lifecycle emissions growth comes from new hydro/nuclear, not fossil power
   pace_1p5c: -5.8             # %/yr, global average 1.5 °C path 2019-2030 (our arithmetic from IPCC AR6 48%)
   claim_guards: true          # findings' claim-guard tests (off on the small CI sample)
 

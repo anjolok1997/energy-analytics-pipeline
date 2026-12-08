@@ -118,8 +118,9 @@ f5 as (
     from {{ ref('mart_power_world') }}
 ),
 
--- F6: among ranked grids, cleaner per kWh but more emissions. k = cleaner_but_rising,
--- k2 = of those, both trends statistically clear; value_1 = countries not ranked.
+-- F6: among ranked grids, cleaner per kWh but more emissions (grids >= clean_grid_pct clean
+-- left out). k = cleaner_but_rising, k2 = of those, both trends statistically clear;
+-- value_1 = countries not ranked; value_2 = nameable; value_3 = not ranked for lack of data.
 f6 as (
     select
         'F6' as finding_id, window_start, window_end,
@@ -128,7 +129,8 @@ f6 as (
         sum(case when ranked and cleaner_but_rising and both_trends_clear then 1 else 0 end) as k2,
         cast(sum(case when not ranked then 1 else 0 end) as {{ dbt.type_float() }})          as value_1,
         cast(sum(case when ranked and f6_nameable then 1 else 0 end) as {{ dbt.type_float() }}) as value_2,
-        cast(null as {{ dbt.type_float() }})                                                  as value_3
+        cast(sum(case when not_ranked_reason = 'no Ember power data' then 1 else 0 end) as {{ dbt.type_float() }})
+                                                                                              as value_3
     from {{ ref('mart_power_carbon_intensity') }}
     group by window_start, window_end
 ),
@@ -160,8 +162,29 @@ f8 as (
         cast(null as bigint)                                                            as k2,
         cast(max(case when year = (select max(year) from {{ ref('mart_warming_context') }}) then anomaly_vs_1880_1900_c end) as {{ dbt.type_float() }}) as value_1,
         cast(max(rebase_shift_c) as {{ dbt.type_float() }})                             as value_2,
-        cast(null as {{ dbt.type_float() }})                                            as value_3
+        cast(max(case when year = (select max(year) from {{ ref('mart_warming_context') }}) then warmest_rank end) as {{ dbt.type_float() }})
+                                                                                        as value_3
     from {{ ref('mart_warming_context') }}
+),
+
+-- F1s: F1's sensitivity (mart_finding_f1_sensitivity). n_countries = borderline countries;
+-- k = how many of them would reverse F1 on their own; value_1 / value_2 = production /
+-- consumption share with the largest reversing country classed the other way;
+-- value_3 = that country's CO₂ trend (%/yr).
+f1s as (
+    select
+        'F1s' as finding_id, s.window_start, max(s.window_end) as window_end,
+        count(*)                                                                        as n_countries,
+        sum(case when s.reverses_f1 then 1 else 0 end)                                  as k,
+        cast(null as bigint)                                                            as k2,
+        cast(max(case when s.reverses_f1 and s.rn = 1 then s.production_pct_if_flipped end) as {{ dbt.type_float() }})  as value_1,
+        cast(max(case when s.reverses_f1 and s.rn = 1 then s.consumption_pct_if_flipped end) as {{ dbt.type_float() }}) as value_2,
+        cast(max(case when s.reverses_f1 and s.rn = 1 then s.co2_trend end) as {{ dbt.type_float() }})                  as value_3
+    from (
+        select *, row_number() over (partition by window_start, reverses_f1 order by mt desc) as rn
+        from {{ ref('mart_finding_f1_sensitivity') }}
+    ) s
+    group by s.window_start
 )
 
 select f.*, u.n_universe
@@ -174,5 +197,6 @@ from (
     union all select * from f6
     union all select * from f7
     union all select * from f8
+    union all select * from f1s
 ) f
 cross join universe_size u

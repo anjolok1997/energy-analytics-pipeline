@@ -3,7 +3,7 @@ title: Decoupling
 ---
 
 ```js
-import {note, classColor, CLASS_NAMES, CLASS_COLORS, CO2_PROD, CO2_CONS, GDP, dot} from "./components/common.js";
+import {note, classColor, CLASS_NAMES, CLASS_COLORS, CO2_PROD, CO2_CONS, GDP, dot, plainWords} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 const all = FileAttachment("data/decoupling.json").json();
 ```
@@ -11,6 +11,8 @@ const all = FileAttachment("data/decoupling.json").json();
 # Decoupling
 
 <p class="q">Is the economy growing while CO₂ falls, on a production and a consumption basis?</p>
+
+${plainWords()}
 
 ```js
 const basis = view(Inputs.radio(["production", "consumption"], {label: "Emissions basis", value: "production",
@@ -46,7 +48,7 @@ display(Plot.plot({
     Plot.text(classified.filter((d) => d.co2_end_year_mt > 900), {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", text: "country", dy: -12, fontSize: 10})
   ]
 }));
-display(note({unit: "%/yr (log-linear trend over all years in the window); dot size = CO₂ in the end year", source: "Global Carbon Project via Our World in Data; World Bank WDI",
+display(note({unit: "%/yr (average yearly change, fitted through all years in the window); dot size = CO₂ in the end year", source: "Global Carbon Project via Our World in Data; World Bank WDI",
   year: `CO₂ ${end} · GDP ${meta.gdp_year}`, basis: `${basis === "production" ? CO2_PROD : CO2_CONS}. ${GDP}.`,
   extra: html`Grey band = "flat" (within ±0.5 %/yr). Above the dashed line, emissions grow faster than GDP (coupled).${clipped.length ? ` Outside the chart area but counted in the table: ${clipped.map((d) => d.country).join(", ")}.` : ""}`}));
 ```
@@ -65,7 +67,7 @@ ${note({unit: "countries; % of end-year CO₂", source: "as above", year: `CO₂
 
 ```js
 Inputs.table(rows, {columns: ["country", "class_name", "gdp_trend_pct_yr", "co2_trend_pct_yr", "co2_trend_ci_low", "co2_trend_ci_high", "robust", "na_reason", "region"],
-  header: {country: "Country", class_name: "Group", gdp_trend_pct_yr: "GDP %/yr", co2_trend_pct_yr: "CO₂ %/yr", co2_trend_ci_low: "CO₂ 95% low", co2_trend_ci_high: "CO₂ 95% high", robust: "Robust", na_reason: "Why n/a", region: "Region"},
+  header: {country: "Country", class_name: "Group", gdp_trend_pct_yr: "GDP %/yr", co2_trend_pct_yr: "CO₂ %/yr", co2_trend_ci_low: "CO₂ 95% range, low", co2_trend_ci_high: "CO₂ 95% range, high", robust: "Robust", na_reason: "Why n/a", region: "Region"},
   format: {class_name: (d) => dot(d), gdp_trend_pct_yr: (x) => x?.toFixed(1) ?? "", co2_trend_pct_yr: (x) => x?.toFixed(1) ?? "", co2_trend_ci_low: (x) => x?.toFixed(1) ?? "", co2_trend_ci_high: (x) => x?.toFixed(1) ?? "",
     robust: (x) => (x == null ? "" : x ? "yes" : "no"), na_reason: (x) => x ?? ""}, rows: 25})
 ```

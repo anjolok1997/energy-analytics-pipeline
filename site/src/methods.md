@@ -3,12 +3,15 @@ title: Methods & caveats
 ---
 
 ```js
+import {plainWords} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 ```
 
 # Methods & caveats
 
 <p class="q">How each number is made, what it covers, and what it doesn't.</p>
+
+${plainWords()}
 
 ## Shared rules
 
@@ -23,6 +26,10 @@ const meta = FileAttachment("data/meta.json").json();
 | No GDP | Taiwan and Venezuela: "n/a: no World Bank GDP"; their CO₂ is still ranked |
 | World total | Sum of countries, so it excludes international aviation and shipping |
 | Data year | Every number shows the data year of its own source |
+| Latest CO₂ year | Preliminary: the Global Carbon Project usually revises the latest year in its next release |
+| Electricity shares | Capped at 100%: Ember rounds each source's share, so a fully clean grid can add up to slightly over 100% |
+| Cleaner grids, rising emissions (F6) | Grids at least 95% clean in their latest year are left out: Ember's lifecycle emissions include building and running hydro and nuclear plants, so their small rise isn't fossil power |
+| Borderline countries (F1) | A finding that would reverse if one country within 0.1 %/yr of a group line were classed the other way says so next to the number |
 
 ## Decoupling groups (Q2)
 
