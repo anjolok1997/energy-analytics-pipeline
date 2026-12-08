@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The deliberate failure shown on the Data health page: build the models on a copy of
+# The deliberate failure the site build checks for (kept out of the public site): build the models on a copy of
 # the real sample data with two impossible values (a 140% renewables share and a negative
 # carbon intensity) in a throwaway DuckDB. dbt is expected to FAIL; this script exits with
 # dbt's exit code so run_step.py records it as a failed step with cause data_quality.

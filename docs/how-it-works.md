@@ -31,8 +31,9 @@ flowchart LR
   green.
 - **Proven with deliberate failures.** CI feeds in a copy of real data with a 140%
   renewables share and a negative carbon intensity, on DuckDB and Postgres, and checks that
-  the build fails and the dashboard tables aren't built. The site build repeats this, and
-  the Data health page shows the failed check in plain words.
+  the build fails and the dashboard tables aren't built. The site build repeats this and checks
+  that run triage records the failure as `data_quality`; the result stays in the build log,
+  not on the public site.
 - **Findings are tested claims.** Each finding sentence is a fixed template filled from
   the data. A dbt test per finding fails the build if the claim stops being true.
 - **Numbers can't drift unseen.** The build also compares every finding's numbers with
@@ -46,8 +47,9 @@ flowchart LR
 - **Run triage.** Every pipeline step records its result. Fixed rules label each failure
   (`data_quality`, `source_unavailable`, `source_changed_format`, `stale_data`,
   `finding_broken`, `our_setup`, `skipped_unchanged`, `unknown`) with a next step.
-- **Honest freshness.** Per source: when we last checked it, when the source last changed,
-  and its latest data year. A weekly run of a yearly dataset doesn't make the data newer.
+- **Honest freshness.** The Data health page shows, per source, its latest data year and
+  the date of the source file, and whether this build passed its data tests. Run history
+  and failure details stay in the build log and the warehouse, not on the public site. A weekly run of a yearly dataset doesn't make the data newer.
 
 ## CI jobs
 
