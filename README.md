@@ -6,7 +6,7 @@ An energy and climate dashboard built on a tested data pipeline: six real, publi
 
 ![Decoupling Watch, Overview page](docs/screenshots/index.png)
 
-_Screenshot of the Overview page, built from the live data on 1 Dec 2026._
+_Screenshot of the Overview page, built from the live data on 8 Dec 2026._
 
 ## Three things the data shows
 

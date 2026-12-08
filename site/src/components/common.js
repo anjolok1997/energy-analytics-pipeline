@@ -62,6 +62,6 @@ const SOURCE_NAMES = {owid_energy: "Our World in Data energy", owid_co2: "Global
   worldbank: "World Bank GDP and population", ember: "Ember electricity", gistemp: "NASA GISTEMP temperature",
   noaa_roni: "NOAA El Niño index (RONI)"};
 export function staleBanner(meta) {
-  if (!meta.stale?.length) return html``;
+  if (!meta.stale?.length) return "";
   return html`<div class="stale"><b>Stale data:</b> ${meta.stale.map((d) => `${SOURCE_NAMES[d.source] ?? d.source} (last good copy from ${String(d.data_fetched_at).slice(0, 10)})`).join(", ")}. The source couldn't be reached when this site was built, so its figures may be out of date. Details on the <a href="./data-health">Data health</a> page.</div>`;
 }
