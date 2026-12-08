@@ -1,5 +1,6 @@
-"""Data health: per source last checked / source updated / latest data year, the dbt
-results of this build, and run triage (every recorded pipeline step with its cause)."""
+"""Data health, for readers: each source's latest data year and file date, and whether
+this build passed its data tests. Run history is not
+exported, because every file a page loads is published with the site."""
 import json
 import os
 
@@ -15,28 +16,14 @@ SOURCES = [
 ]
 sources = []
 for name, table, q in SOURCES:
-    meta = rows(f"""select count(*) as n_rows, max(_loaded_at) as last_checked,
-        max(_source_last_modified) as source_updated, max(_source_sha256) as sha256, max(_source_url) as url
-        from {table}""")[0]
-    sources.append({"source": name, **meta, "latest_data_year": one(q)})
+    updated = rows(f"select max(_source_last_modified) as source_updated from {table}")[0]
+    sources.append({"source": name, **updated, "latest_data_year": one(q)})
 
 target = os.environ.get("SITE_DBT_TARGET", str(REPO / "dbt" / "target"))
-results = []
 rr = os.path.join(target, "run_results.json")
+statuses = []
 if os.path.exists(rr):
-    data = json.load(open(rr))
-    for r in data.get("results", []):
-        uid = r.get("unique_id", "")
-        results.append({"type": uid.split(".")[0], "name": uid.split(".")[-1] if uid.startswith("model") else uid.split(".")[2],
-                        "status": r.get("status"), "failures": r.get("failures")})
-    generated = data.get("metadata", {}).get("generated_at")
-else:
-    generated = None
+    with open(rr) as f:
+        statuses = [r.get("status") for r in json.load(f).get("results", []) if r.get("unique_id", "").startswith("test.")]
 
-emit({
-    "sources": sources,
-    "dbt": {"generated_at": generated, "results": results},
-    "runs": rows("select * from ops_run_history order by started_at desc limit 50"),
-    "triage": rows("""select run_id, dag_id, source, step, started_at, status, cause, severity,
-        what_happened, next_step, failed_checks from ops_run_triage order by started_at desc limit 50"""),
-})
+emit({"sources": sources, "checks_passed": bool(statuses) and not {"fail", "error"} & set(statuses)})

@@ -58,4 +58,7 @@ cd site
 # always reflects this build's warehouse.
 rm -rf src/.observablehq/cache
 SITE_PYTHON="${SITE_PYTHON:-$(command -v python)}" SITE_DUCKDB="$DUCKDB_FILE" npx observable build
+# Accessibility: declare the page language for screen readers, and allow pinch-zoom
+# (Framework 1.13 has no setting for either).
+find dist -name "*.html" -exec perl -pi -e 's/^<html>$/<html lang="en">/; s/, maximum-scale=1//' {} +
 echo "Site built: site/dist"

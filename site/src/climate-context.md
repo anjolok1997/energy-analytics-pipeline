@@ -28,7 +28,7 @@ const F8 = findings.rows.find((d) => d.finding_id === "F8");
 ```js
 Plot.plot({title: "Global mean surface temperature, 1880 to " + last.year, height: 300, x: {tickFormat: "d", label: null},
   y: {label: "°C above the 1880–1900 average", grid: true},
-  marks: [Plot.ruleY([0]), Plot.dot(temp, {x: "year", y: "anomaly_vs_1880_1900_c", r: 2, fill: COLORS.temperature, fillOpacity: 0.5, tip: true}),
+  marks: [Plot.ruleY([0]), Plot.dot(temp, {x: "year", y: "anomaly_vs_1880_1900_c", r: 2, fill: COLORS.temperature, fillOpacity: 0.5, channels: {Year: (d) => String(d.year)}, tip: {format: {x: false}}}),
           Plot.lineY(temp, {x: "year", y: "anomaly_10yr_mean_vs_1880_1900_c", stroke: COLORS.temperature, strokeWidth: 2})]})
 ```
 
@@ -38,12 +38,13 @@ ${note({unit: "°C, annual mean (dots) and 10-year mean (line)", source: "NASA's
 
 <div class="handchecked">
 
-**Hand-checked against primary sources, manually verified on 30 Nov 2026.** Every number shows its source and "as of" date; these are not refreshed automatically.
+**Checked by hand on 30 Nov 2026; many figures re-checked on 8 Dec. IPCC and Vogel & Hickel figures were not re-opened.** Every number shows its source and "as of" date; these are not refreshed automatically.
 
 **Temperature baseline:** unless stated otherwise, every warming figure in this box is **above 1850–1900**, the IPCC's "pre-industrial" reference. The NASA chart above uses 1880–1900.
 
-### 1. How warm is it now?
-This section gives four different kinds of number:
+<details class="more"><summary>1. How warm is it now?</summary>
+
+This section gives three different kinds of number:
 - a long-term estimate of **human-caused** warming, with natural year-to-year swings removed;
 - two **single observed years**;
 - a **forecast** for this year.
@@ -62,16 +63,22 @@ They answer different questions, so they differ.
 - **Note:** a single year above 1.5 °C is not the same as crossing the Paris 1.5 °C limit, which refers to a 20-year average.
 - Temperature datasets differ slightly. NASA GISTEMP, shifted by us to its 1880–1900 average (the chart above), gives 2024 at 1.50 °C; Copernicus, against 1850–1900, gives 1.60 °C. About 0.1 °C apart.
 
-### 2. El Niño right now
+</details>
+
+<details class="more"><summary>2. El Niño right now</summary>
+
 - NOAA has an **El Niño Advisory** in place. The Niño-3.4 index was **+2.5 °C** above average (the recent average, not pre-industrial). A strong to very strong El Niño is likely through January–March 2027 (more than 79% chance). As of NOAA's update of 12 Nov 2026; next update 10 Dec 2026. [4]
 - El Niño adds short-term heat on top of the long-term trend; it doesn't cause the trend.
 
-### 3. Where emissions are heading
+</details>
+
+<details class="more"><summary>3. Where emissions are heading</summary>
+
 - **Projected fossil CO₂ in 2026 (excluding land use): 38.2 Gt CO₂, down 0.4% on 2025.** Global Carbon Budget 2026, Nov 2026. [5]
   - This is a projection for a year that hasn't finished yet.
   - The country charts on the other pages use OWID's data, which ends at 2025, so totals can differ slightly.
-- **Remaining carbon budget: 150 Gt CO₂ from the start of 2026, for a 50% chance of keeping warming to 1.5 °C**, less than four years at the current rate. GCB 2026, Nov 2026. [5]
-  - Budget estimates change between editions and between research groups. The 2025 GCB paper gave 170 Gt CO₂ from the same start date.
+- **Remaining carbon budget for keeping warming to 1.5 °C: 150 Gt CO₂**, less than four years at the current rate. GCB 2026, Nov 2026. [5]
+  - Budget estimates change between editions and between research groups.
 - **Warming by 2100**, according to the UN Environment Programme's Emissions Gap Report 2026 (21 Oct 2026) [6]:
 
 | If… | Warming this century |
@@ -80,13 +87,16 @@ They answer different questions, so they differ.
 | all national pledges (NDCs) are met | **2.6 °C** |
 | pledges and the additional net-zero targets are all met | **2.1 °C** ("the most optimistic scenario") |
 
-- The "lowest possible" path from here would still overshoot: warming peaks at **1.7–1.8 °C** around mid-century and returns to 1.5 °C by 2100 (about a 50% chance).
+- The "lowest possible" path from here would still overshoot: warming peaks at **1.7–1.8 °C** around mid-century and returns to or below 1.5 °C by 2100 (about a 50% chance).
   - It needs greenhouse gas emissions **18% lower by 2030, 45% by 2035 and 69% by 2040**, compared with 2025. [6]
   - Full delivery of the national pledges would cut only 5–8% by 2030. [6]
 - **What 1.5 °C would have needed (IPCC, 2023):** 1.5 °C pathways with no or limited overshoot cut CO₂ by **48%** (range 36–69%) and all greenhouse gases by **43%** by 2030, compared with 2019. [7]
   - This uses a different base year from UNEP (2019, not 2025), so the two aren't directly comparable.
 
-### 4. What more warming means
+</details>
+
+<details class="more"><summary>4. What more warming means</summary>
+
 Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
 
 - **Where 2.8 °C fits in:** current policies (about 2.8 °C) sit close to the IPCC's **intermediate scenario (SSP2-4.5)**. That scenario warms the world **2.1–3.5 °C** by 2081–2100 (very likely range). [8] The scenarios aren't an exact match for UNEP's estimate; this only places it.
@@ -108,7 +118,10 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
 - **Coral reefs** decline by a further 70–90% at 1.5 °C, and by more than 99% at 2 °C (IPCC SR1.5, 2018). "Further" means beyond the losses already seen when the report came out. [10]
 - **People:** about 3.3–3.6 billion people live in places highly vulnerable to climate change (IPCC, 2023). [11]
 
-### 5. Regional example: Europe, summer 2026
+</details>
+
+<details class="more"><summary>5. Regional example: Europe, summer 2026</summary>
+
 - **Records** (Copernicus, 2 Oct 2026) [12]:
   - Western Europe had its warmest summer on record, averaging 21.7 °C (an average temperature, not warming); Europe as a whole had its third warmest.
   - 52% of the continent had at least "very strong" heat stress by the end of the season.
@@ -121,7 +134,10 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
   - the hottest days in the region are warming at about three times the global rate.
 - **Caveat:** this section covers Europe only. Other regions had their own extremes, which aren't covered here.
 
-### 6. Why this isn't hopeless
+</details>
+
+<details class="more"><summary>6. Why this isn't hopeless</summary>
+
 - **Countries cutting emissions:** at least 18 countries have cut emissions for more than 10 years, both what they produce at home and what they consume (IPCC, 2022, data to about 2018). [15]
   - The dashboard's own count, on the Decoupling page, uses a different period and method, so it may differ.
 - **Cheaper clean energy:** solar costs fell **85%**, wind **55%** and lithium-ion batteries **85%** from 2010 to 2019 (IPCC, 2022). [16]
@@ -131,7 +147,10 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
   - The study measures progress against a "fair share" of the remaining carbon budget, which is one framing among several.
 - **Bottom line:** the danger is real, and part of it is already here. How bad it gets depends on how fast emissions fall. Every tenth of a degree avoided matters.
 
-### Caveats (hand-checked facts)
+</details>
+
+<details class="more"><summary>Caveats (hand-checked facts)</summary>
+
 - These are hand-checked facts, not pipeline data. They go out of date within months and are re-checked by hand. Each carries its "as of" date.
 - All temperatures are above 1850–1900 unless stated otherwise. Datasets differ by about 0.1 °C.
 - IPCC ranges are "likely" or "very likely" ranges, not hard limits.
@@ -141,7 +160,10 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
 - Section 5 covers Europe only.
 - Older IPCC figures (2018–2023) predate the latest data.
 
-### Sources
+</details>
+
+<details class="more"><summary>Sources</summary>
+
 1. Forster P.M. et al. (2026), Indicators of Global Climate Change 2025, *ESSD* 18, 3889–3933. doi:10.5194/essd-18-3889-2026
 2. Copernicus C3S, "2025 was the third hottest year on record". https://climate.copernicus.eu/copernicus-2025-was-third-hottest-year-record
 3. Copernicus C3S, October 2026 bulletin. https://climate.copernicus.eu/copernicus-warmest-october-record-2026-virtually-certain-exceed-15degc
@@ -155,11 +177,13 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
 11. IPCC AR6 SYR (2023), SPM, A.2.2
 12. Copernicus C3S, summer 2026 release, 2 Oct 2026. https://climate.copernicus.eu/copernicus-record-heat-stress-and-low-river-flows-marked-europes-2026-summer
 13. Copernicus Marine, first-half 2026 release, 1 Jul 2026. https://marine.copernicus.eu/press/press-releases/persistent-ocean-warmth-and-expanding-marine-heatwaves-mark-first-half-2026
-14. World Weather Attribution, 26 Jun 2026. https://worldweatherattribution.org/fossil-fuel-emissions-have-rapidly-worsened-european-heatwaves-in-just-a-few-decades
+14. World Weather Attribution, 26 Jun 2026. https://worldweatherattribution.org/fossil-fuel-emissions-have-rapidly-worsened-european-heatwaves-in-just-a-few-decades · Full study (use of forecast data): https://hdl.handle.net/10044/1/130926 · Rapid studies are published before peer review: https://www.worldweatherattribution.org/faqs/
 15. IPCC AR6 WGIII (2022), SPM, B.3.5
 16. IPCC AR6 WGIII (2022), SPM, B.4.1
 17. Ember, Global Electricity Review 2026, 21 Apr 2026. https://ember-energy.org/latest-insights/global-electricity-review-2026/
 18. Vogel & Hickel (2023), *Lancet Planet. Health* 7(9). doi:10.1016/S2542-5196(23)00174-2
+
+</details>
 
 </div>
 
@@ -173,10 +197,10 @@ const lastR = roni.at(-1);
 ```
 
 ```js
-Plot.plot({title: "Relative Oceanic Niño Index (RONI), 3-month seasons", height: 220, x: {label: null, tickFormat: "d"}, y: {label: "°C", grid: true},
+resize((width) => Plot.plot({width, title: "Relative Oceanic Niño Index (RONI), 3-month seasons", height: 220, x: {label: null, tickFormat: "d"}, y: {label: "°C", grid: true},
   color: {domain: ["El Niño", "Neutral", "La Niña"], range: ["#d95f02", "#bdbdbd", "#1f77b4"], legend: true},
   marks: [Plot.ruleY([0]), Plot.ruleY([0.5, -0.5], {strokeDasharray: "3,3", stroke: "#999"}),
-          Plot.barY(roni, {x: "t", y: "roni_c", fill: "enso_phase", interval: 1 / 12, fillOpacity: (d) => (d.provisional ? 0.4 : 1), tip: true})]})
+          Plot.rectY(roni, {x1: (d) => d.t - 1 / 24, x2: (d) => d.t + 1 / 24, y: "roni_c", fill: "enso_phase", channels: {Season: (d) => `${d.season} ${d.year}`, Phase: "enso_phase"}, fillOpacity: (d) => (d.provisional ? 0.4 : 1), tip: {format: {x: false, fill: false}}})]}))
 ```
 
 ${note({unit: "°C (relative index)", source: "NOAA Climate Prediction Center, Relative Oceanic Niño Index (RONI), public domain", year: `${lastR.season} ${lastR.year} (latest 2 seasons provisional, shown paler)`,
