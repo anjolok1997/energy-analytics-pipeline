@@ -1,7 +1,17 @@
 """Data years per source and the build date, shown in footers and on every page."""
 import datetime as dt
 
-from _lib import emit, one
+from _lib import emit, one, rows
+
+
+def stale_sources():
+    """Sources this build couldn't download, so it used their last good copy."""
+    try:
+        return rows("""select source, data_fetched_at, stale_reason from ops_source_freshness
+            where stale order by source""")
+    except Exception:  # table absent (e.g. a warehouse built before this check existed)
+        return []
+
 
 emit({
     "built": dt.date.today().isoformat(),
@@ -15,4 +25,5 @@ emit({
     "universe": one("select count(*) from int_country_conformed where in_universe"),
     "window_start": 2010,
     "sensitivity_start": 2015,
+    "stale": stale_sources(),
 })

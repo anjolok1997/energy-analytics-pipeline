@@ -71,6 +71,36 @@ def test_fetch_failure_keeps_previous_file(tmp_path):
     assert (tmp_path / "demo" / "data.csv").read_bytes() == b"good\n"
 
 
+def test_fetch_failure_uses_last_good_copy_when_stale_allowed(tmp_path):
+    ok = FakeSession([FakeResponse(200, b"good\n", {"ETag": '"v1"'})])
+    first = common.fetch("demo", URL, "data.csv", raw_dir=tmp_path, session=ok)
+
+    broken = FakeSession([FakeResponse(503)])
+    landed = common.fetch("demo", URL, "data.csv", raw_dir=tmp_path, session=broken, allow_stale=True)
+
+    assert landed.stale and landed.from_cache and "503" in landed.stale_reason
+    assert landed.sha256 == first.sha256 and landed.fetched_at == first.fetched_at
+    manifest = json.loads((tmp_path / "demo" / "manifest.json").read_text())
+    assert manifest["stale"] is False  # the manifest still describes the last good download
+
+
+def test_fetch_failure_without_a_last_good_copy_still_fails(tmp_path):
+    broken = FakeSession([FakeResponse(503)])
+    with pytest.raises(RuntimeError):
+        common.fetch("demo", URL, "data.csv", raw_dir=tmp_path, session=broken, allow_stale=True)
+
+
+def test_record_freshness_keeps_one_row_per_source(tmp_path):
+    engine = create_engine(f"duckdb:///{tmp_path / 'w.duckdb'}")
+    landed = common.LandedFile("demo", URL, "p", "sha", None, None, "2026-12-01T00:00:00+00:00", True,
+                               stale=True, stale_reason="ConnectionError: down")
+    common.record_freshness(engine, landed)
+    common.record_freshness(engine, landed)
+    with engine.connect() as conn:
+        rows = conn.execute(text("select source, stale, data_fetched_at from ops_source_freshness")).fetchall()
+    assert rows == [("demo", True, "2026-12-01T00:00:00+00:00")]
+
+
 def test_fetch_local_file(tmp_path):
     src = tmp_path / "sample.csv"
     src.write_text("a\n1\n")

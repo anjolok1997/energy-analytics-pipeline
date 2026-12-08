@@ -4,7 +4,7 @@ title: Overview
 
 ```js
 import {findingCards} from "./components/findings.js";
-import {note, CO2_PROD, CO2_WORLD_SUM, PRELIM, COLORS, plainWords} from "./components/common.js";
+import {note, CO2_PROD, CO2_WORLD_SUM, PRELIM, COLORS, plainWords, staleBanner} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 const findings = FileAttachment("data/findings.json").json();
 const warming = FileAttachment("data/warming.json").json();
@@ -19,6 +19,8 @@ const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
 # Decoupling Watch
 
 <p class="q">Are countries growing their economies while cutting CO₂? Who is cutting fastest, how clean is their power, and who emits more than their share?</p>
+
+${staleBanner(meta)}
 
 ```js
 // Lead: F6 (cleaner electricity, yet power emissions rising), with the world picture

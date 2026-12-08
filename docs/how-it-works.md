@@ -35,6 +35,14 @@ flowchart LR
   the Data health page shows the failed check in plain words.
 - **Findings are tested claims.** Each finding sentence is a fixed template filled from
   the data. A dbt test per finding fails the build if the claim stops being true.
+- **Numbers can't drift unseen.** The build also compares every finding's numbers with
+  the values a person last reviewed (`dbt/seeds/reviewed_findings.csv`) and fails if one
+  has moved, until someone re-reads the wording and updates the file.
+- **One unreachable source doesn't stop the site.** The site build keeps the source files
+  of its last successful run. If a download fails after retries, it uses that last good
+  copy, and the Overview and Data health pages show a "stale" flag with the copy's date.
+  With no earlier copy, the build fails as before. Airflow runs don't fall back: their
+  steps fail and retry.
 - **Run triage.** Every pipeline step records its result. Fixed rules label each failure
   (`data_quality`, `source_unavailable`, `source_changed_format`, `stale_data`,
   `finding_broken`, `our_setup`, `skipped_unchanged`, `unknown`) with a next step.
