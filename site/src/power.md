@@ -67,7 +67,7 @@ display(resize((width) => Plot.plot({
   ]
 })));
 display(note({unit: "%/yr, average yearly change fitted through all years; dot size = generation (TWh, latest year)", source: "Ember, Yearly Electricity Data (CC BY 4.0)", year: `${end}, or each country's latest year`, basis: "Lifecycle gCO₂e/kWh and MtCO₂e",
-  extra: "Shaded corner (orange dots) = cleaner per kWh but more total emissions: demand grew faster than the grid got clean (finding F6). Grids at least 95% clean are not marked: their small lifecycle-emissions rise comes from new hydro or nuclear plants, not fossil power."}));
+  extra: "Shaded corner (orange dots) = cleaner per kWh but more total emissions: generation grew faster than the grid got cleaner (finding F6). Grids at least 95% clean are not marked: their small rise in lifecycle emissions comes from generating more clean power, which Ember counts at a small rate per kWh for building and running the plants, not from fossil power."}));
 ```
 
 ## Countries, ranked by carbon intensity

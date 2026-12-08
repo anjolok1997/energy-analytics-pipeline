@@ -16,6 +16,7 @@ export function findingCards(f, meta) {
   const w = f.f5;
   const named6 = f.f6_named.map((d) => d.country);
   const pivots = f.f1_pivots.filter((d) => d.window_start === 2010);
+  const pivots15 = f.f1_pivots.filter((d) => d.window_start === 2015);
   const prelim = (y) => (y === meta.co2_year ? `${y}; ${y} figures are preliminary` : `${y}`);
   const the = (c) => (["United States", "United Kingdom", "Netherlands", "Philippines", "United Arab Emirates", "Democratic Republic of Congo"].includes(c) ? `the ${c}` : c);
   const poss = (c) => (c.endsWith("s") ? `${the(c)}'` : `${the(c)}'s`);
@@ -32,12 +33,12 @@ export function findingCards(f, meta) {
       caveat: pivots.map((d) => `Not robust: depends on ${the(d.country)}. Its ${d.basis}-based CO₂ ${d.co2_trend < 0 ? "fell" : "rose"} ${Math.abs(d.co2_trend).toFixed(2)}% a year, ${d.is_absolute ? "just past" : "just short of"} the 0.5% line. Classed the other way, ${r(F1.value_1)}% → ${r(F1.value_2)}% becomes ${r(d.production_pct_if_flipped)}% → ${r(d.consumption_pct_if_flipped)}% and the result reverses.`).join(" "),
       sentence: `Among the ${F1.n_countries} countries with both production- and consumption-based CO₂ data, those that decoupled absolutely (economy growing, CO₂ falling by more than 0.5% a year) over 2010–${F1.window_end} emitted ${r(F1.value_1)}% of the group's production-based CO₂ in ${F1.window_end}. Measured on a consumption basis, which counts the CO₂ in imported goods, the countries that decoupled absolutely emitted ${r(F1.value_2)}% of the group's consumption-based CO₂. Fossil CO₂, excluding land use; data to ${F1.window_end}.`
         + (pivots.length ? pivots.map((d) => ` Not robust: ${poss(d.country)} ${d.basis}-based CO₂ ${d.co2_trend < 0 ? "fell" : "rose"} ${Math.abs(d.co2_trend).toFixed(2)}% a year, within 0.1 of the 0.5% line for absolute decoupling, so it ${d.is_absolute ? "just counts" : "just misses counting"} as absolute decoupling. Classed the other way, the figures would be ${r(d.production_pct_if_flipped)}% vs ${r(d.consumption_pct_if_flipped)}%, and the result would reverse.`).join("") : " No single borderline country reverses this result."),
-      footer: `${F1.n_countries} of ${meta.universe} countries (≥ 1M people) have both production- and consumption-based data. The result doesn't depend on the weighting: weighted by production CO₂ for both bases, it is ${r(F1.value_1)}% vs ${r(F1.value_3)}%. 2015–${F1b.window_end}: ${r(F1b.value_1)}% vs ${r(F1b.value_2)}%.`
+      footer: `${F1.n_countries} of ${meta.universe} countries (≥ 1M people) have both production- and consumption-based data. The result doesn't depend on the weighting: weighted by production CO₂ for both bases, it is ${r(F1.value_1)}% vs ${r(F1.value_3)}%. 2015–${F1b.window_end}: ${r(F1b.value_1)}% vs ${r(F1b.value_2)}%${pivots15.length ? ` (also depends on ${list(pivots15.map((d) => the(d.country)))}: ${list(pivots15.map((d) => `${r(d.consumption_pct_if_flipped)}%`))} if classed the other way)` : ""}.`
     },
     {
       id: "F2", question: "Decoupling", page: "./decoupling",
       headline: `${F2.k} of ${F2.n_countries}`,
-      title: `Trade changes who counts as decoupled, both ways (${f2NotRobust === F2.k ? `none of the ${F2.k} is robust` : `${f2NotRobust} of ${F2.k} not robust`})`,
+      title: `Trade may change who counts as decoupled, both ways (${f2NotRobust === F2.k ? `none of the ${F2.k} is robust` : `${f2NotRobust} of ${F2.k} not robust`})`,
       robust: f2NotRobust === 0,
       caveat: `Not robust: ${f2NotRobust === F2.k ? `each of the ${F2.k} moves` : `${f2NotRobust} of the ${F2.k} moves`} could change with a second trend method or a 2015 start, or because a trend sits within 0.1 %/yr of a group line.`,
       sentence: `Of the ${F2.n_countries} countries that decoupled absolutely on a production basis over 2010–${F2.window_end}, ${F2.k} did not on a consumption basis. ${r(F2.value_1, 0)} moved to flat emissions (consumption CO₂ within ±0.5 %/yr), ${r(F2.value_2, 0)} to relative decoupling and ${r(F2.value_3, 0)} to coupled. In the other direction, ${F2.k2} countries decoupled absolutely only on a consumption basis. ${f2NotRobust === F2.k ? `None of the ${F2.k} is robust` : `${f2NotRobust} of the ${F2.k} are not robust`}: a second trend method, a 2015 start or a trend within 0.1 %/yr of a group line could put them in a different group. Fossil CO₂, excluding land use; data to ${F2.window_end}.`,
@@ -69,7 +70,7 @@ export function findingCards(f, meta) {
       headline: `${F6.k} of ${F6.n_countries}`,
       title: "Cleaner electricity, yet power emissions rising",
       robust: true,
-      sentence: `In ${F6.k} of the ${F6.n_countries} countries generating at least 5 TWh, ${F6.k2} of them statistically clear, each kWh of electricity got cleaner from 2010 to the latest year (${f6Years}), with carbon intensity falling by more than 0.5% a year, while total power-sector emissions rose by more than 0.5% a year: demand grew faster than the grid got clean. These include ${list(named6)}.${f6Clean.length ? ` Grids that are at least 95% clean (${list(f6Clean)}) are left out: their small rise in lifecycle emissions comes from building new hydro or nuclear plants, not from fossil power.` : ""} Lifecycle emissions, Ember data.`,
+      sentence: `In ${F6.k} of the ${F6.n_countries} countries generating at least 5 TWh, ${F6.k2} of them statistically clear, each kWh of electricity got cleaner from 2010 to the latest year (${f6Years}), with carbon intensity falling by more than 0.5% a year, while total power-sector emissions rose by more than 0.5% a year: generation grew faster than the grid got cleaner. These include ${list(named6)}.${f6Clean.length ? ` Grids that are at least 95% clean (${list(f6Clean.map(the))}) are left out: their small rise in lifecycle emissions comes from generating more clean power, which Ember counts at a small rate per kWh for building and running the plants, not from fossil power.` : ""} Lifecycle emissions, Ember data.`,
       footer: `Not ranked: ${f6Small} countries generate less than 5 TWh, plus ${f6NoData} with no data in Ember. Countries are named only if both trends are statistically clear in both the 2010 and the 2015 window and neither trend is within 0.1 %/yr of the ±0.5 %/yr cut-off.`
     },
     {

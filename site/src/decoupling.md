@@ -22,6 +22,7 @@ const start = view(Inputs.radio([2010, 2015], {label: "Window starts", value: 20
 
 ```js
 const end = Math.max(...all.filter((d) => d.basis === basis).map((d) => d.window_end));
+const endLabel = end === meta.co2_year && basis === "production" ? `${end} (preliminary)` : `${end}`;
 const rows = all.filter((d) => d.basis === basis && d.window_start === start && d.window_end === end);
 const classified = rows.filter((d) => d.class_id !== 7);
 const total = d3.sum(classified, (d) => d.co2_end_year_mt);
@@ -32,7 +33,7 @@ const summary = CLASS_NAMES.map((name, i) => {
 const abs = summary[0];
 ```
 
-<div class="answer">${basis === "production" ? "Production" : "Consumption"} basis, ${start}–${end}: <b>${abs.countries}</b> of ${rows.length} countries decoupled absolutely (GDP up, CO₂ down), covering <b>${abs.share.toFixed(0)}%</b> of the CO₂ of the ${classified.length} countries with a group.</div>
+<div class="answer">${basis === "production" ? "Production" : "Consumption"} basis, ${start}–${endLabel}: <b>${abs.countries}</b> of ${rows.length} countries decoupled absolutely (GDP up, CO₂ down), covering <b>${abs.share.toFixed(0)}%</b> of the CO₂ of the ${classified.length} countries with a group.</div>
 
 ```js
 const clipped = classified.filter((d) => d.gdp_trend_pct_yr < -6 || d.gdp_trend_pct_yr > 9 || d.co2_trend_pct_yr < -9 || d.co2_trend_pct_yr > 11);
@@ -50,7 +51,7 @@ display(resize((width) => Plot.plot({
   ]
 })));
 display(note({unit: "%/yr (average yearly change, fitted through all years in the window); dot size = CO₂ in the end year", source: "Global Carbon Project via Our World in Data; World Bank WDI",
-  year: `CO₂ ${end} · GDP ${meta.gdp_year}`, basis: `${basis === "production" ? CO2_PROD : CO2_CONS}. ${GDP}.`,
+  year: `CO₂ ${endLabel} · GDP ${meta.gdp_year}`, basis: `${basis === "production" ? CO2_PROD : CO2_CONS}. ${GDP}.`,
   extra: html`Grey band = "flat" (within ±0.5 %/yr). Above the dashed line, emissions grow faster than GDP (coupled).${clipped.length ? ` Outside the chart area but counted in the table: ${clipped.map((d) => d.country).join(", ")}.` : ""}`}));
 ```
 
@@ -61,7 +62,7 @@ Inputs.table(summary, {columns: ["group", "countries", "share"], header: {group:
   format: {group: (d) => dot(d), share: (x) => (x == null ? "—" : `${x.toFixed(0)}%`)}, sort: null, rows: 12})
 ```
 
-${note({unit: "countries; % of end-year CO₂", source: "as above", year: `CO₂ ${end}`, basis: basis === "production" ? CO2_PROD : CO2_CONS,
+${note({unit: "countries; % of end-year CO₂", source: "as above", year: `CO₂ ${endLabel}`, basis: basis === "production" ? CO2_PROD : CO2_CONS,
   extra: `Countries with ≥ 1M people in 2010: ${rows.length}. "n/a" = data missing for more than 20% of the years, or no World Bank GDP; the reason is in the table below. ${basis === "consumption" ? "Consumption-based CO₂ covers fewer countries and ends a year earlier." : ""}`})}
 
 ## All countries

@@ -21,15 +21,16 @@ const basis = view(Inputs.radio(["production", "consumption"], {label: "Emission
 const rows = all.filter((d) => d.basis === basis);
 const above = rows.filter((d) => d.above_population_share);
 const year = rows[0]?.year;
+const yearLabel = year === meta.co2_year && basis === "production" ? `${year} (preliminary)` : `${year}`;
 const pPeople = d3.sum(above, (d) => d.population_share_pct), pCO2 = d3.sum(above, (d) => d.co2_share_pct);
 const top = rows.slice(0, 25);
 ```
 
-<div class="answer">${above.length} of ${rows.length} countries emit more than their share of people. Together they hold <b>${Math.round(pPeople)}%</b> of the people and emit <b>${Math.round(pCO2)}%</b> of the CO₂ (${basis} basis, ${year}).</div>
+<div class="answer">${above.length} of ${rows.length} countries emit more than their share of people. Together they hold <b>${Math.round(pPeople)}%</b> of the people and emit <b>${Math.round(pCO2)}%</b> of the CO₂ (${basis} basis, ${yearLabel}).</div>
 
 ```js
 display(Plot.plot({
-  title: `Share of CO₂ vs share of population, 25 largest emitters (${year})`, height: 30 + top.length * 22, marginLeft: 140,
+  title: `Share of CO₂ vs share of population, 25 largest emitters (${yearLabel})`, height: 30 + top.length * 22, marginLeft: 140,
   x: {label: "% of the total of countries with data →", grid: true}, y: {domain: top.map((d) => d.country), label: null}, color: {domain: ["CO₂", "Population"], range: [COLORS.emissions, COLORS.neutral], legend: true},
   marks: [
     Plot.barX(top, {y: "country", x: "co2_share_pct", fill: () => "CO₂", insetBottom: 11, tip: true}),
@@ -37,7 +38,7 @@ display(Plot.plot({
     Plot.ruleX([0])
   ]
 }));
-display(note({unit: "% of the summed CO₂ / population of the countries with data", source: "Global Carbon Project and population via Our World in Data", year,
+display(note({unit: "% of the summed CO₂ / population of the countries with data", source: "Global Carbon Project and population via Our World in Data", year: yearLabel,
   basis: basis === "production" ? CO2_PROD : CO2_CONS, extra: `Countries with ≥ 1M people in 2010 and data: ${rows.length}.`}));
 ```
 
