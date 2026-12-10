@@ -2,11 +2,11 @@
 
 [← Back to README](../README.md)
 
-Eight findings, computed from the full live data (built 8 Dec 2026). Fossil CO₂ (fossil
+Eight findings, computed from the full real data (the Findings page on the site shows the build date). Fossil CO₂ (fossil
 fuels + cement), excluding land use; the latest year (2025) is preliminary. GDP is World Bank
 PPP, constant 2021 $. A trend is the average yearly change, fitted through every year in the
-window (a log-linear fit), with a ±0.5 %/yr "flat" band. The 95% range is where the
-underlying yearly change very likely lies. Robust means the same result with a second
+window (a log-linear fit), with a ±0.5 %/yr "flat" band. The 95% range is a statistical
+range for the underlying yearly change: it reflects year-to-year noise, not errors in the source data. Robust means the same result with a second
 fitting method and a 2015 start, and no trend within 0.1 %/yr of a group line.
 
 The build compares every number below with the values last reviewed
