@@ -12,15 +12,23 @@ const decoupling = FileAttachment("data/decoupling.json").json();
 
 # Findings
 
-<p class="q">There are eight findings. Each is tested automatically, and if the data stops supporting one, the site does not update.</p>
+<p class="q">The question on the Overview is: <b>can countries get richer and still cut CO₂?</b> We chose eight statements to test. The first group below is that question and whether the answer survives counting imports. The other groups cover related questions. They are not all needed for the headline answer, and they do not cover everything about climate change. Each statement is tested automatically, and if the data stops supporting one, the site does not update.</p>
 
 ```js
-display(html`<div class="findings">${findingCards(findings, meta, decoupling).map((c) => html`<div class="card finding">
+const cards = findingCards(findings, meta, decoupling);
+const groups = [
+  {ids: ["F1", "F2"], name: "The main question: richer and cutting CO₂, and does counting imports change it?"},
+  {ids: ["F3", "F4"], name: "Who is cutting CO₂, and is it fast enough for the 1.5 °C goal?"},
+  {ids: ["F5", "F6"], name: "Is cleaner electricity enough to lower emissions from power?"},
+  {ids: ["F7"], name: "Who emits more than their share?"},
+  {ids: ["F8"], name: "Background: the world is warming (not tied to any one country)"}];
+const card = (c) => html`<div class="card finding">
   <div class="eyebrow">${c.id} · ${c.question}</div><div class="kpi">${c.headline}</div><h3>${c.title}</h3>
   ${c.unsure ? html`<p>${c.unsure}</p>` : ""}
   ${c.robust === false ? html`<div class="not-robust">${c.caveat}</div>` : ""}
   <details><summary>Full definition</summary><p>${c.sentence}</p><p>${c.footer}</p></details>
-  <a class="go" href=${c.page}>${c.question} →</a></div>`)}</div>`);
+  <a class="go" href=${c.page}>${c.question} →</a></div>`;
+display(html`${groups.map((g) => html`<h2 class="finding-group">${g.name}</h2><div class="findings">${g.ids.map((id) => card(cards.find((c) => c.id === id)))}</div>`)}`);
 ```
 
 <details class="more"><summary>F2: which countries move when imports are counted (table)</summary>

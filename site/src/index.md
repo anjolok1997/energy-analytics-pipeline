@@ -4,7 +4,7 @@ title: Overview
 
 ```js
 import {findingCards} from "./components/findings.js";
-import {HERE, USES, unsureFall, note, CO2_PROD, CO2_CONS, CO2_WORLD_SUM, PRELIM, COLORS, plainWords, staleBanner} from "./components/common.js";
+import {HERE, USES, USES_HOW, unsureFall, note, CO2_PROD, CO2_CONS, CO2_WORLD_SUM, PRELIM, COLORS, plainWords, staleBanner} from "./components/common.js";
 import {chips, countryView} from "./components/ui.js";
 const meta = FileAttachment("data/meta.json").json();
 const findings = FileAttachment("data/findings.json").json();
@@ -37,7 +37,7 @@ const main = tally("production", 2010), later = tally("production", 2015), goods
 <p class="foot">Growing and cutting mean an average change of more than 0.5% a year, up for GDP and down for CO₂. ${main.n - main.withData} of the ${main.n} countries lack the data to be grouped. These figures do not show why CO₂ fell. Source: Global Carbon Project via Our World in Data; World Bank (GDP). <a href="./decoupling">See which countries →</a></p>
 </div>
 
-<p class="q">Choose a question below, or look up a country.</p>
+<p class="q">Choose a question below. Each tab shows one or two of the eight tested findings on this site. The imports tab checks the headline count above; the others cover related questions. Or look up a country.</p>
 
 ${staleBanner(meta)}
 
@@ -77,6 +77,15 @@ const pairs = (width, rows, {title, domain, y = "label"}) => Plot.plot({width, t
   marks: [Plot.barX(rows, {y, x: "value", fill: "color"}), Plot.ruleX([0]),
     Plot.text(rows.filter((d) => d.value >= 0), {y, x: "value", text: (d) => `${Math.round(d.value * 10) / 10}%`, textAnchor: "start", dx: 5}),
     Plot.text(rows.filter((d) => d.value < 0), {y, x: "value", text: (d) => `${Math.round(d.value * 10) / 10}%`, textAnchor: "end", dx: -5})]});
+const whyImports = () => html`<div class="why-box">
+  <h3>Why count imports?</h3>
+  <div class="why-cols">
+    <div><b>${HERE}</b><span>Smoke from factories, cars and power plants inside the country.</span></div>
+    <div><b>${USES}</b><span>${USES_HOW}</span></div>
+  </div>
+  <p>A country can cut the CO₂ released inside its borders by buying goods made elsewhere instead of making them itself. The world’s CO₂ doesn’t fall when that happens; it just moves. Counting CO₂ from what each country uses, including imports, tests whether a country’s fall is real or partly moved abroad.</p>
+  <p class="why-note">The imports count is estimated from trade tables, ends in ${meta.consumption_year} (the “released here” count ends in ${meta.co2_year}) and is less certain. A country that is growing while cutting CO₂ on both counts is stronger evidence than one that qualifies on only one. <a href="./methods">How we count</a></p>
+</div>`;
 const chart = (width) => {
   if (topic === "power") { const lim = Math.ceil(Math.max(Math.abs(F5.value_2), Math.abs(F5.value_3))); const narrow = width < 500;
     const bars = [{k: "Per unit", v: F5.value_2}, {k: "In total", v: F5.value_3}];
@@ -122,6 +131,7 @@ const chart = (width) => {
 display(html`<div class="card story">
   <div class="story-head"><div class=${story.uncertain ? "big uncertain" : "big"}>${story.big}</div><p class="story-text">${story.text}</p></div>
   ${story.ids.map((id) => byId[id].robust === false ? html`<div class="not-robust">${byId[id].caveat}</div>` : "")}
+  ${topic === "trade" ? whyImports() : ""}
   ${resize((width) => chart(width))}
   <details class="how"><summary>About these figures</summary>${story.ids.map((id) => html`<p>${byId[id].definition ?? byId[id].sentence} ${byId[id].footer}</p>`)}
   <p><a href=${byId[story.ids[0]].page}>See the data: ${byId[story.ids[0]].question} →</a></p></details>

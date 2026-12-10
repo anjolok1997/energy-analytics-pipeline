@@ -20,7 +20,7 @@ const basis = view(Inputs.radio(["production", "consumption"], {label: "Count", 
   format: (d) => (d === "production" ? HERE : USES)}));
 ```
 
-<p class="foot">“${USES}”: ${USES_HOW}</p>
+<p class="foot">“${USES}”: ${USES_HOW} Why this matters: <a href="./">Overview, “What about imported goods?”</a></p>
 
 ```js
 const start = view(Inputs.radio([2010, 2015], {label: "Since", value: 2010, format: (d) => String(d)}));
