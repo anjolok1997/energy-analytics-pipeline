@@ -76,7 +76,7 @@ export function findingCards(f, meta, decoupling) {
       title: `Trade may change who counts as decoupled, both ways (${f2NotRobust === f2Changes ? `none of the ${f2Changes} changes is robust` : `${f2NotRobust} of ${f2Changes} changes not robust`})`,
       robust: f2NotRobust === 0,
       caveat: `Not robust: ${f2NotRobust === f2Changes ? `each of the ${f2Changes} changes` : `${f2NotRobust} of the ${f2Changes} changes`} (${f2Split}) could change with a second trend method or a 2015 start, or because a trend sits within 0.1 %/yr of a group line.`,
-      definition: f2NotRobust ? `${f2Base} Fossil CO₂, excluding land use; data to ${F2.window_end}.` : undefined,
+      definition: f2NotRobust ? `${f2Base} ${f2Unsure} Fossil CO₂, excluding land use; data to ${F2.window_end}.` : undefined,
       sentence: `${f2Base} ${f2Unsure} ${f2NotRobust === f2Changes ? `None of the ${f2Changes} changes (${f2Split}) is robust` : `${f2NotRobust} of the ${f2Changes} changes (${f2Split}) are not robust`}: a second trend method, a 2015 start or a trend within 0.1 %/yr of a group line could put them in a different group. Fossil CO₂, excluding land use; data to ${F2.window_end}.`,
       footer: `Most of the change is a move into the flat band, a much weaker result than becoming coupled. The countries are listed in the table on the Findings page, with robustness flags.`
     },
