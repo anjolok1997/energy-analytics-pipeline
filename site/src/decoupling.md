@@ -28,6 +28,7 @@ const start = view(Inputs.radio([2010, 2015], {label: "Since", value: 2010, form
 const countryInput = Inputs.select(["None", ...[...new Set(all.map((d) => d.country))].sort()], {label: "Highlight a country", value: "None"});
 const highlight = view(countryInput);
 const group = view(chips(["All", ...CLASS_NAMES.slice(0, 6)], {label: "Show a group", format: (d) => (d === "All" ? "All countries" : dot(d))}));
+const showRange = view(Inputs.toggle({label: "Show each country’s 95% range", value: true}));
 ```
 
 ```js
@@ -80,6 +81,8 @@ display(resize((width) => {
     x: {label: "Economy (GDP), % a year →", domain: [-6, 9]}, y: {label: "↑ CO₂, % a year", domain: [-9, 11]},
     r: {range: [2, 22]}, color: {...classColor, legend: false}, clip: true,
     marks: [
+      ...(showRange ? [Plot.ruleX(visible.filter((d) => d.co2_trend_ci_low != null && d.co2_trend_ci_high != null), {x: "gdp_trend_pct_yr", y1: "co2_trend_ci_low", y2: "co2_trend_ci_high",
+        stroke: (d) => (d.co2_trend_ci_low <= 0 && d.co2_trend_ci_high >= 0 ? "#b42318" : "#6b7280"), strokeWidth: (d) => (d.co2_trend_ci_low <= 0 && d.co2_trend_ci_high >= 0 ? 1.6 : 1), strokeOpacity: marked.length ? 0.2 : 0.7})] : []),
       Plot.rect([{x1: -6, x2: 9, y1: -0.5, y2: 0.5}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "#000", fillOpacity: 0.05}),
       Plot.ruleX([0.5], {stroke: "#999"}), Plot.line([[0.5, 0.5], [9, 9]], {stroke: "#999", strokeDasharray: "4,3"}),
       Plot.dot(visible, {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", r: "co2_end_year_mt", fill: "class_name", fillOpacity: marked.length ? 0.25 : 0.75, stroke: "white",
@@ -103,6 +106,7 @@ if (moves) {
   display(html`<div class="moves"><p><b>What changes when imports are counted.</b> ${moves.nDown} countries grew their economy while cutting CO₂ released here (${start}–${end}). <span class="key key-leave"></span><b>${moves.leave.length}</b> drop off that list (red squares). <span class="key key-join"></span><b>${moves.join.length}</b> other countries join it (blue rings). ${unsureFall(moves.join)}</p>
   <p class="foot"><b>Drop off:</b> ${names(moves.leave, false)}.<br><b>Join:</b> ${names(moves.join, true)}.</p></div>`);
 }
+if (showRange) display(html`<p class="foot"><b>Lines:</b> each is a country’s 95% range for its CO₂ trend. A <span class="range-red">red line crosses 0</span>: for that country we can’t be sure which way CO₂ moved. The range assumes each year is unrelated to the next, so it may look more certain than it is.</p>`);
 display(html`<p class="foot">${namesNote}; tap any dot for its name.<br>Groups use central estimates. For some countries the rise or fall in CO₂ is within the margin of error: see the CO₂ 95% range in the “All countries” table below. “Robust” is a separate check and does not cover this.</p>`);
 const chosen = rows.find((d) => d.country === highlight);
 if (chosen) display(html`<div class="card"><h3>${chosen.country}</h3><div>${dot(chosen.class_name)}</div>
