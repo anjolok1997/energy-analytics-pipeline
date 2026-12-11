@@ -19,6 +19,20 @@ export function chips(options, {value = options[0], format = (d) => d, label} = 
 
 const signed = (x) => (x == null ? "n/a" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(1)}%`);
 
+// Splits the change in total CO₂ between two years into a part that goes with the change in
+// population and a part that goes with the change in CO₂ per person. Plain arithmetic
+// (CO₂ = people × CO₂ per person, with the logarithmic-mean split), so the two parts add up to the
+// change exactly. It says nothing about why either one changed.
+export function peopleSplit(series, y0, y1) {
+  const a = series.find((d) => d.year === y0), b = series.find((d) => d.year === y1);
+  if (![a?.co2_mt, a?.population, b?.co2_mt, b?.population].every((v) => v != null && v > 0)) return null;
+  const pc0 = a.co2_mt / a.population, pc1 = b.co2_mt / b.population;
+  const change = b.co2_mt - a.co2_mt;
+  const mean = change === 0 ? a.co2_mt : change / Math.log(b.co2_mt / a.co2_mt);
+  return {y0, y1, c0: a.co2_mt, c1: b.co2_mt, change, people: mean * Math.log(b.population / a.population), perPerson: mean * Math.log(pc1 / pc0)};
+}
+const mt = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x) >= 10 ? Math.round(Math.abs(x)).toLocaleString("en-GB") : Math.abs(x).toFixed(1)} Mt`;
+
 // One country at a glance: used on the Overview and the Country page.
 export function countryView(c, meta, width, decoupling) {
   const pick = (rows, f) => rows.filter(f).sort((a, b) => (b.window_end ?? b.year) - (a.window_end ?? a.year))[0];
@@ -49,6 +63,7 @@ export function countryView(c, meta, width, decoupling) {
       y: {label: "Million tonnes of CO₂ a year", grid: true},
       color: {domain: [HERE, USES], range: ["#a63a00", "#4b2e83"], legend: true},
       marks: [Plot.ruleY([0]), Plot.lineY(lines, {x: "year", y: "value", stroke: "kind", strokeWidth: 2, channels: {Year: (d) => String(d.year), Counted: "kind"}, tip: {format: {x: false, stroke: false, z: false}}})]})}
+    ${splitView(c, meta, width)}
     ${note({unit: "Mt CO₂ per year; per person in tonnes; electricity in lifecycle gCO₂e/kWh", source: "Global Carbon Project via Our World in Data; World Bank (GDP); Ember (electricity)",
       year: `${HERE}: ${meta.co2_year} (preliminary) · ${USES}: ${meta.consumption_year}`, basis: `${CO2_PROD}. ${CO2_CONS}`})}
   </div>`;
@@ -68,4 +83,25 @@ export function onPick(plot, data, x, y, choose) {
     }
     if (best) choose(best);
   });
+}
+
+function splitView(c, meta, width) {
+  const sp = peopleSplit(c.series, 2010, meta.co2_year);
+  if (!sp) return html`<p class="foot">Not enough population or CO₂ data to split the change in CO₂ since 2010.</p>`;
+  const bars = [
+    {label: "Total change", value: sp.change, color: "#6b7280"},
+    {label: sp.people >= 0 ? "More people" : "Fewer people", value: sp.people, color: "#4b2e83"},
+    {label: sp.perPerson >= 0 ? "More CO₂ per person" : "Less CO₂ per person", value: sp.perPerson, color: "#a63a00"}];
+  const prelim = sp.y1 === meta.co2_year ? ` (${sp.y1} is preliminary)` : "";
+  return html`<div class="split">
+    <h4>What goes with the change in CO₂ since ${sp.y0}</h4>
+    <p>${HERE}, ${c.country}: ${Math.round(sp.c0).toLocaleString("en-GB")} Mt in ${sp.y0}, ${Math.round(sp.c1).toLocaleString("en-GB")} Mt in ${sp.y1}${prelim}. Splitting that change of <b>${mt(sp.change)}</b> by arithmetic: <b>${mt(sp.people)}</b> goes with ${sp.people >= 0 ? "more" : "fewer"} people and <b>${mt(sp.perPerson)}</b> goes with ${sp.perPerson >= 0 ? "more" : "less"} CO₂ per person.</p>
+    ${Plot.plot({width: Math.max(280, width - 40), height: 170, marginLeft: 140, marginRight: 80, style: {fontSize: "12px"},
+      title: `Split of the change in CO₂ released here, ${sp.y0}–${sp.y1}`,
+      x: {label: "Million tonnes of CO₂ →", grid: true}, y: {label: null, domain: bars.map((d) => d.label)},
+      marks: [Plot.barX(bars, {y: "label", x: "value", fill: "color"}), Plot.ruleX([0]),
+        Plot.text(bars.filter((d) => d.value >= 0), {y: "label", x: "value", text: (d) => mt(d.value), textAnchor: "start", dx: 5}),
+        Plot.text(bars.filter((d) => d.value < 0), {y: "label", x: 0, text: (d) => mt(d.value), textAnchor: "start", dx: 6})]})}
+    <p class="foot">This is a split of the change, not a cause. Total CO₂ is people times CO₂ per person, so any change in the total can be written as these two parts. It does not say whether policy, trade, a recession or anything else made either one change. Source: Global Carbon Project via Our World in Data (CO₂, population). Basis: ${CO2_PROD}.</p>
+  </div>`;
 }

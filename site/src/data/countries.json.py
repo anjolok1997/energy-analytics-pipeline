@@ -13,7 +13,7 @@ pw = rows("""select iso_code, window_start, window_end, latest_intensity, latest
     rank_lowest_intensity, ranked, not_ranked_reason from mart_power_carbon_intensity""")
 fair = rows("""select iso_code, basis, year, population_share_pct, co2_share_pct, co2_per_capita_t,
     cumulative_co2_share_pct from mart_fairness""")
-series = rows("""select iso_code, year, co2_mt, consumption_co2_mt, co2_per_capita_t
+series = rows("""select iso_code, year, co2_mt, consumption_co2_mt, co2_per_capita_t, population
     from stg_owid_co2 where year >= 2000""")
 by = {}
 for b in base:
