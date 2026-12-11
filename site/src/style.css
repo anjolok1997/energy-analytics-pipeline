@@ -141,3 +141,9 @@ details.more > form, details.more > div { overflow-x: auto; }
 .why-box .why-note { font-size: 14px; color: var(--theme-foreground-muted); }
 @media (max-width: 640px) { .why-cols { grid-template-columns: 1fr; } }
 h2.finding-group { font-size: 1.1rem; margin: 1.6rem 0 0.6rem; }
+
+.moves { margin: 0.5rem 0 0.75rem; padding: 0.7rem 1rem; border: 1px solid var(--dw-line); border-radius: var(--dw-radius); font-size: 14px; }
+.moves p { margin: 0.25rem 0; max-width: none; }
+.moves .key { display: inline-block; width: 0.8em; height: 0.8em; margin: 0 0.3em 0 0.1em; border: 2.5px solid; vertical-align: -0.05em; }
+.moves .key-leave { border-color: #b42318; }
+.moves .key-join { border-color: #1d4ed8; border-radius: 50%; }

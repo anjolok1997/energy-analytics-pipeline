@@ -6,6 +6,7 @@ title: Decoupling
 import {HERE, USES, USES_HOW, naText, fallUnsure, unsureFall, note, classColor, CLASS_NAMES, CLASS_COLORS, CO2_PROD, CO2_CONS, GDP, dot, plainWords, plainGroup} from "./components/common.js";
 const meta = FileAttachment("data/meta.json").json();
 const all = FileAttachment("data/decoupling.json").json();
+const findings = FileAttachment("data/findings.json").json();
 import {chips, onPick} from "./components/ui.js";
 import {glide} from "./components/motion.js";
 import {labelDots} from "./components/labels.js";
@@ -41,6 +42,21 @@ const summary = CLASS_NAMES.map((name, i) => {
   return {group: name, countries: g.length, share: name === "n/a" ? null : (100 * d3.sum(g, (d) => d.co2_end_year_mt)) / total};
 });
 const abs = summary[0];
+// Countries that move when imports are counted (same definition as finding F2: 2010 start,
+// countries with both counts). Only shown on the imports view.
+const moves = (() => {
+  if (basis !== "consumption" || start !== 2010) return null;
+  const prod = all.filter((d) => d.basis === "production" && d.window_start === 2010 && d.window_end === end);
+  const here = new Map(rows.map((d) => [d.iso_code, d]));
+  const downHere = prod.filter((d) => d.class_name === CLASS_NAMES[0] && here.get(d.iso_code)?.class_id !== 7 && here.has(d.iso_code));
+  const downSet = new Set(downHere.map((d) => d.iso_code));
+  const grouped = new Set(prod.filter((d) => d.class_id !== 7).map((d) => d.iso_code));
+  const leave = downHere.map((d) => here.get(d.iso_code)).filter((d) => d.class_name !== CLASS_NAMES[0]);
+  const join = classified.filter((d) => d.class_name === CLASS_NAMES[0] && grouped.has(d.iso_code) && !downSet.has(d.iso_code));
+  const F2 = findings.rows.find((x) => x.finding_id === "F2" && x.window_start === 2010);
+  if (downHere.length !== F2.n_countries || leave.length !== F2.k || join.length !== F2.k2) throw new Error("Decoupling: the countries that move do not match finding F2");
+  return {leave, join, nDown: downHere.length, leaveSet: new Set(leave.map((d) => d.iso_code)), joinSet: new Set(join.map((d) => d.iso_code))};
+})();
 const unsure = unsureFall(rows.filter((d) => d.class_name === CLASS_NAMES[0]));
 ```
 
@@ -67,7 +83,11 @@ display(resize((width) => {
       Plot.rect([{x1: -6, x2: 9, y1: -0.5, y2: 0.5}], {x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "#000", fillOpacity: 0.05}),
       Plot.ruleX([0.5], {stroke: "#999"}), Plot.line([[0.5, 0.5], [9, 9]], {stroke: "#999", strokeDasharray: "4,3"}),
       Plot.dot(visible, {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", r: "co2_end_year_mt", fill: "class_name", fillOpacity: marked.length ? 0.25 : 0.75, stroke: "white",
-        tip: {format: {fill: false, r: false}}, channels: {Country: "country", Group: (d) => plainGroup(d.class_name), "CO₂, Mt": "co2_end_year_mt", Robust: (d) => (d.robust ? "yes" : "no")}}),
+        tip: {format: {fill: false, r: false}}, channels: {Country: "country", Group: (d) => plainGroup(d.class_name), "CO₂, Mt": "co2_end_year_mt", Robust: (d) => (d.robust ? "yes" : "no"),
+          ...(moves ? {"With imports counted": (d) => (moves.leaveSet.has(d.iso_code) ? "drops off the list" : moves.joinSet.has(d.iso_code) ? "joins the list" : "no change in list")} : {})}}),
+      ...(moves ? [
+        Plot.dot(visible.filter((d) => moves.leaveSet.has(d.iso_code)), {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", symbol: "square", r: 9, fill: "none", stroke: "#b42318", strokeWidth: 2.5, pointerEvents: "none"}),
+        Plot.dot(visible.filter((d) => moves.joinSet.has(d.iso_code)), {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", r: 10, fill: "none", stroke: "#1d4ed8", strokeWidth: 2.5, pointerEvents: "none"})] : []),
       Plot.text(["Economy up, CO₂ down"], {frameAnchor: "bottom-right", dx: -6, dy: -6, fontSize: 13, fontWeight: 700, fill: "#00604f", stroke: "white", strokeWidth: 3, paintOrder: "stroke"}),
       Plot.text(["Dashed line: CO₂ rising as fast as the economy"], {frameAnchor: "top-right", dx: -6, dy: 6, lineWidth: width < 500 ? 10 : 30, fill: "currentColor", stroke: "white", strokeWidth: 3, paintOrder: "stroke"}),
       Plot.dot(marked, {x: "gdp_trend_pct_yr", y: "co2_trend_pct_yr", r: 8, fill: "class_name", stroke: "#000", strokeWidth: 2})
@@ -78,6 +98,11 @@ display(resize((width) => {
   onPick(plot, visible, "gdp_trend_pct_yr", "co2_trend_pct_yr", (d) => { countryInput.value = d.country; countryInput.dispatchEvent(new Event("input", {bubbles: true})); });
   return plot;
 }));
+if (moves) {
+  const names = (list, flag) => list.map((d) => `${d.country}${flag && fallUnsure(d) ? " (fall not certain)" : ""}`).join(", ");
+  display(html`<div class="moves"><p><b>What changes when imports are counted.</b> ${moves.nDown} countries grew their economy while cutting CO₂ released here (${start}–${end}). <span class="key key-leave"></span><b>${moves.leave.length}</b> drop off that list (red squares). <span class="key key-join"></span><b>${moves.join.length}</b> other countries join it (blue rings). ${unsureFall(moves.join)}</p>
+  <p class="foot"><b>Drop off:</b> ${names(moves.leave, false)}.<br><b>Join:</b> ${names(moves.join, true)}.</p></div>`);
+}
 display(html`<p class="foot">${namesNote}; tap any dot for its name.<br>Groups use central estimates. For some countries the rise or fall in CO₂ is within the margin of error: see the CO₂ 95% range in the “All countries” table below. “Robust” is a separate check and does not cover this.</p>`);
 const chosen = rows.find((d) => d.country === highlight);
 if (chosen) display(html`<div class="card"><h3>${chosen.country}</h3><div>${dot(chosen.class_name)}</div>
