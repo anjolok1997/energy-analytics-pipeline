@@ -67,7 +67,7 @@ They answer different questions, so they differ.
 
 <details class="more"><summary>2. El Niño right now</summary>
 
-- NOAA has an **El Niño Advisory** in place. The Niño-3.4 index was **+2.5 °C** above average (the recent average, not pre-industrial). A strong to very strong El Niño is likely through January–March 2027 (more than 79% chance). As of NOAA's update of 12 Nov 2026; next update 10 Dec 2026. [4]
+- NOAA has an **El Niño Advisory** in place. The Niño-3.4 index was **+2.3 °C** above average in November (the recent average, not pre-industrial), slightly lower than the month before. A strong to very strong El Niño is likely through January–March 2027 (more than 81% chance), before weakening in the Northern Hemisphere spring. As of NOAA's update of 10 Dec 2026; next update 14 Jan 2027. [4]
 - El Niño adds short-term heat on top of the long-term trend; it doesn't cause the trend.
 
 </details>
@@ -89,6 +89,7 @@ They answer different questions, so they differ.
 
 - The "lowest possible" path from here would still overshoot: warming peaks at **1.7–1.8 °C** around mid-century and returns to or below 1.5 °C by 2100 (about a 50% chance).
   - It needs greenhouse gas emissions **18% lower by 2030, 45% by 2035 and 69% by 2040**, compared with 2025. [6]
+  - It also needs about **320 billion tonnes of CO₂** taken out of the air and stored permanently over this century, around eight years of 2024's global CO₂ emissions. UNEP says the chances of achieving this are uncertain. [6]
   - Full delivery of the national pledges would cut only 5–8% by 2030. [6]
 - **What 1.5 °C would have needed (IPCC, 2023):** 1.5 °C pathways with no or limited overshoot cut CO₂ by **48%** (range 36–69%) and all greenhouse gases by **43%** by 2030, compared with 2019. [7]
   - This uses a different base year from UNEP (2019, not 2025), so the two aren't directly comparable.
@@ -167,7 +168,7 @@ Ranges below are the IPCC's "likely" or "very likely" ranges, not hard limits.
 1. Forster P.M. et al. (2026), Indicators of Global Climate Change 2025, *ESSD* 18, 3889–3933. doi:10.5194/essd-18-3889-2026
 2. Copernicus C3S, "2025 was the third hottest year on record". https://climate.copernicus.eu/copernicus-2025-was-third-hottest-year-record
 3. Copernicus C3S, October 2026 bulletin. https://climate.copernicus.eu/copernicus-warmest-october-record-2026-virtually-certain-exceed-15degc
-4. NOAA CPC, ENSO Diagnostic Discussion, 12 Nov 2026. https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml
+4. NOAA CPC, ENSO Diagnostic Discussion, 10 Dec 2026. https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml
 5. Global Carbon Budget 2026 press release, 10 Nov 2026. https://globalcarbonbudget.org/fossil-co2-emissions-decrease-in-2026/
 6. UNEP, Emissions Gap Report 2026: *The Point of Return*, press release and report page, 21 Oct 2026. https://www.unep.org/en/news-and-stories/press-release/new-unep-report-lays-out-emission-cuts-needed-return-15degc · https://unep.org/en/publications/report/emissions-gap-report-2026
 7. IPCC AR6 Synthesis Report (2023), SPM, Table SPM.1. doi:10.59327/IPCC/AR6-9789291691647.001
